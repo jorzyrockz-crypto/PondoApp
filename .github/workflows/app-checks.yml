@@ -48,6 +48,8 @@ jobs:
             node tests/my-refunds.browser.cjs
             node tests/refund-transparency.browser.cjs
             node tests/notification-mobile.browser.cjs
+            node tests/notification-zen.browser.cjs
+            node tests/owner-reminder.browser.cjs
             node tests/tablet-dashboard-permission.browser.cjs
             node tests/dashboard-overview-revamp.browser.cjs
             node tests/dashboard-rails.browser.cjs
