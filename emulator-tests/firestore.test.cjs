@@ -434,3 +434,26 @@ test('members may change only their own preset clay avatar, never roles or other
  await assertSucceeds(updateDoc(ref(alice,'users/alice'),{clayAvatar:'sky'}));await assertSucceeds(service.syncWorkspace());assert.equal((await getDoc(ref(bob,root+'/members/alice'))).data().clayAvatar,'sky');
  await assertSucceeds(deleteDoc(ref(bob,root+'/members/alice')));await assertFails(updateDoc(ref(alice,root+'/members/alice'),{clayAvatar:'classic'}));
 });
+
+test('team reminders are bounded presets sent only by workspace owners and read by current members',async()=>{
+ const org='org~school',p=`organizations/${org}/teamReminders`;
+ await seed({[`organizations/${org}`]:{name:'School',createdBy:'owner'},[`organizations/${org}/members/owner`]:{uid:'owner',role:'owner'},[`organizations/${org}/members/officer`]:{uid:'officer',role:'disbursing'},[`organizations/${org}/members/viewer`]:{uid:'viewer',role:'reviewer'}});
+ const owner=client('owner'),officer=client('officer'),viewer=client('viewer'),outsider=client('outsider');
+ const item=(kind,actor='owner')=>({kind,actorUid:actor,sentAt:serverTimestamp()});
+ await assertFails(setDoc(ref(viewer,`${p}/general`),item('general','viewer')));
+ await assertFails(setDoc(ref(officer,`${p}/general`),item('general','officer')));
+ await assertFails(setDoc(ref(outsider,`${p}/general`),item('general','outsider')));
+ await assertFails(setDoc(ref(owner,`${p}/invalid`),item('invalid')));
+ await assertFails(setDoc(ref(owner,`${p}/general`),{...item('general'),body:'Unrestricted content'}));
+ await assertFails(setDoc(ref(owner,`${p}/general`),item('general','officer')));
+ await assertSucceeds(setDoc(ref(owner,`${p}/general`),item('general')));
+ await assertSucceeds(getDoc(ref(viewer,`${p}/general`)));
+ await assertFails(getDoc(ref(outsider,`${p}/general`)));
+ await assertFails(getDocs(collection(viewer,p)));
+ await assertFails(setDoc(ref(owner,`${p}/general`),item('general')));
+ await assertFails(deleteDoc(ref(owner,`${p}/general`)));
+ await seed({[`${p}/general`]:{kind:'general',actorUid:'owner',sentAt:api.Timestamp.fromMillis(Date.now()-120000)}});
+ await assertSucceeds(setDoc(ref(owner,`${p}/general`),item('general')));
+ await assertSucceeds(setDoc(ref(owner,`${p}/death-aid`),item('death-aid')));
+ await assertSucceeds(setDoc(ref(owner,`${p}/contributions`),item('contributions')));
+});

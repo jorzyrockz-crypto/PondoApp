@@ -151,6 +151,25 @@ service cloud.firestore {
         allow delete: if signedIn() && (uid() == memberId || isOwner(orgId));
       }
 
+      // Owner-sent in-app reminders: three fixed slots, no arbitrary text or
+      // recipient lists. The latest of each kind is kept for offline catch-up.
+      match /teamReminders/{kind} {
+        function validReminder() {
+          return kind in ['death-aid','contributions','general']
+            && request.resource.data.keys().hasOnly(['kind','actorUid','sentAt'])
+            && request.resource.data.keys().hasAll(['kind','actorUid','sentAt'])
+            && request.resource.data.kind == kind
+            && request.resource.data.actorUid == uid()
+            && request.resource.data.sentAt == request.time;
+        }
+        allow get: if isMember(orgId) && kind in ['death-aid','contributions','general'];
+        allow list: if false;
+        allow create: if isOwner(orgId) && validReminder();
+        allow update: if isOwner(orgId) && validReminder()
+          && request.time >= resource.data.sentAt + duration.value(1, 'm');
+        allow delete: if false;
+      }
+
       match /members/{memberId} {
         // Members can list each other; a user can always check their own
         // membership doc (even if it doesn't exist, e.g. after being removed).
