@@ -40,6 +40,7 @@ jobs:
             node tests/clay-profile.browser.cjs
             node tests/workspace-role-history.browser.cjs
             node tests/workspace-switcher.browser.cjs
+            node tests/workspace-refresh.browser.cjs
             node tests/team-draft-reconcile.browser.cjs
             node tests/team-recovery-notice.browser.cjs
             node tests/refund-impact.browser.cjs
@@ -48,6 +49,8 @@ jobs:
             node tests/refund-transparency.browser.cjs
             node tests/notification-mobile.browser.cjs
             node tests/tablet-dashboard-permission.browser.cjs
+            node tests/dashboard-overview-revamp.browser.cjs
+            node tests/dashboard-rails.browser.cjs
             node tests/dashboard-quick-actions.browser.cjs
             node tests/quick-actions.browser.cjs
             node tests/quick-action-matching.browser.cjs
