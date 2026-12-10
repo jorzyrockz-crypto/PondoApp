@@ -1,12 +1,30 @@
 // Link metadata is separate from the financial snapshot: IDs and history never change.
 export const identityLinkId=(type,id)=>{
- if(!['contributor','deathAidMember'].includes(type)||typeof id!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(id))throw Error('This legacy source ID cannot be linked safely.');
+ if(!['contributor','deathAidMember','otherPayer','donationDonor','transactionCounterparty','refundRecipient'].includes(type)||typeof id!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(id))throw Error('This legacy source ID cannot be linked safely.');
  return type+'~'+id;
 };
+// Treat ambiguous or externally linked transactions conservatively: never count
+// them as independent just because a reciprocal reference is missing.
+function relatedTransaction(snapshot,t){
+ return !!(t.contributionPaymentId||t.deathAidPaymentId||t.deathAidActivityId||t.payableId||(snapshot?.contributionPayments||[]).some(p=>p?.txId===t.id)||(snapshot?.contributionActivities||[]).some(a=>(a?.deathAid?.payments||[]).some(p=>p?.txId===t.id)));
+}
+export function independentTransaction(snapshot,t){return !!t&&!t.cashDonation&&!relatedTransaction(snapshot,t);}
+function eligibleDonation(snapshot,t){return !!t&&!!t.cashDonation&&!relatedTransaction(snapshot,t);}
+function legacyRefunds(snapshot){
+ const rows=new Map();for(const b of snapshot?.payables||[])if(b?.kind==='advance'&&b.id)rows.set(b.id,b);
+ for(const e of snapshot?.auditLog||[])if(['reject refund request','void payable'].includes(e?.action)&&e.record?.kind==='advance'&&e.record.id&&!rows.has(e.record.id))rows.set(e.record.id,e.record);
+ return [...rows.values()].filter(b=>!b.reimburseToUid);
+}
 export function identitySources(snapshot){
  const list=[];
  for(const p of snapshot?.contributors||[])if(p?.id)list.push({type:'contributor',id:p.id,name:p.name||'',detail:(snapshot.contributionActivities||[]).find(a=>a.id===p.activityId)?.title||'Contribution',period:p.period||''});
  const members=new Map();for(const a of snapshot?.contributionActivities||[])for(const p of a?.deathAid?.payments||[])if(p?.memberId){let entry=members.get(p.memberId);if(!entry){entry={type:'deathAidMember',id:p.memberId,name:p.name||'',detail:p.position||'Death Aid member',count:0,identities:new Set()};members.set(p.memberId,entry)}entry.count++;entry.identities.add(JSON.stringify([p.name||'',p.position||'']));}
+ for(const b of legacyRefunds(snapshot))list.push({type:'refundRecipient',id:b.id,name:b.reimburseTo||'',detail:b.description||'Legacy refund recipient'});
+ for(const p of snapshot?.otherPayments||[])if(p?.id)list.push({type:'otherPayer',id:p.id,name:p.paidBy||'',detail:p.purpose||'Other Funds payment'});
+ for(const t of snapshot?.txs||[])if(t?.id){
+  if(eligibleDonation(snapshot,t))list.push({type:'donationDonor',id:t.id,name:t.cashDonation.donor||'',detail:t.description||'Donation'});
+  else if(independentTransaction(snapshot,t))list.push({type:'transactionCounterparty',id:t.id,name:t.payee||'',detail:t.description||'Transaction'});
+ }
  return list.concat([...members.values()].map(({identities,...entry})=>({...entry,conflictingNames:identities.size>1})));
 }
 // A form-triggered link must confirm the specific saved record, not merely an
@@ -14,6 +32,10 @@ export function identitySources(snapshot){
 export function identitySourceMatches(snapshot,type,sourceId,proof){
  if(!proof||typeof proof!=='object')return false;
  if(type==='contributor')return (snapshot?.contributors||[]).some(p=>p?.id===sourceId&&p.activityId===proof.activityId&&p.name===proof.name&&p.expected===proof.expected&&(p.period||'')===(proof.period||''));
+ if(type==='refundRecipient')return legacyRefunds(snapshot).some(b=>b.id===sourceId&&b.reimburseTo===proof.name&&b.amount===proof.amount&&b.invoiceDate===proof.date);
+ if(type==='otherPayer')return (snapshot?.otherPayments||[]).some(p=>p?.id===sourceId&&p.paidBy===proof.name&&p.amount===proof.amount&&p.date===proof.date&&p.purpose===proof.purpose);
+ if(type==='donationDonor')return (snapshot?.txs||[]).some(t=>t?.id===sourceId&&eligibleDonation(snapshot,t)&&t.cashDonation?.donor===proof.name&&t.amount===proof.amount&&t.date===proof.date&&t.type===proof.transactionType);
+ if(type==='transactionCounterparty')return (snapshot?.txs||[]).some(t=>t?.id===sourceId&&independentTransaction(snapshot,t)&&t.payee===proof.name&&t.amount===proof.amount&&t.date===proof.date&&t.type===proof.transactionType);
  if(type==='deathAidMember')return (snapshot?.contributionActivities||[]).some(a=>a?.id===proof.activityId&&(a.deathAid?.payments||[]).some(p=>p?.id===proof.paymentId&&p.memberId===sourceId&&p.name===proof.name&&p.amount===proof.amount&&p.date===proof.date));
  return false;
 }

@@ -54,6 +54,7 @@ jobs:
             node tests/member-autocomplete.browser.cjs
             node tests/member-autocomplete-widget.browser.cjs
             node tests/account-statement.browser.cjs
+          node tests/phase3-identity-statement.browser.cjs
             node tests/tablet-dashboard-permission.browser.cjs
             node tests/dashboard-overview-revamp.browser.cjs
             node tests/dashboard-rails.browser.cjs
