@@ -16,12 +16,15 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Install browser test dependency
         run: npm install --prefix "$RUNNER_TEMP/app-browser" playwright-core --no-audit --no-fund
+      - name: Install PDF test dependency
+        run: python3 -m pip install --target "$RUNNER_TEMP/print-python" "pypdf==7.3.1"
       - name: Run app browser workflows
         run: |
           set +e
           (
             set -e
             export NODE_PATH="$RUNNER_TEMP/app-browser/node_modules"
+            export PYTHONPATH="$RUNNER_TEMP/print-python"
             export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
             test -n "$CHROMIUM_PATH"
             node tests/death-aid-modal.browser.cjs
@@ -54,7 +57,10 @@ jobs:
             node tests/member-autocomplete.browser.cjs
             node tests/member-autocomplete-widget.browser.cjs
             node tests/account-statement.browser.cjs
-          node tests/phase3-identity-statement.browser.cjs
+            node tests/account-statement-customize.browser.cjs
+            node tests/account-statement-pagination.browser.cjs
+            node tests/contribution-print-pagination.browser.cjs
+            node tests/phase3-identity-statement.browser.cjs
             node tests/tablet-dashboard-permission.browser.cjs
             node tests/dashboard-overview-revamp.browser.cjs
             node tests/dashboard-rails.browser.cjs

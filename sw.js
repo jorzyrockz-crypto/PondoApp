@@ -7,7 +7,7 @@
 // This comment-only change exists solely to produce a new commit so Pages
 // retries the deploy from scratch.
 
-const CACHE_VERSION = 'pondo-v191';
+const CACHE_VERSION = 'pondo-v192';
 // Cache Storage is shared by every app on this origin. Only prune our own versions.
 const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 // Versioned script URLs prevent a new HTML shell from loading stale cached code.
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './assets/clay-avatar-blossom.png',
   './assets/clay-avatar-sky.png',
   './clay-avatar.mjs',
-  './clay-avatar.mjs?v=191',
+  './clay-avatar.mjs?v=192',
   './member-refund-service.mjs',
   './other-fund-handover.mjs',
   './other-fund-handover-ui.js',
@@ -36,26 +36,26 @@ const APP_SHELL = [
   './identity-links.mjs',
   './member-autocomplete.js',
   './identity-link-review.js',
-  './member-autocomplete.js?v=191',
-  './identity-link-review.js?v=191',
+  './member-autocomplete.js?v=192',
+  './identity-link-review.js?v=192',
   './refund-receipt-sync.mjs',
-  './refund-items.js?v=191',
-  './unified-ledger.js?v=191',
-  './account-statement.js?v=191',
-  './offline-sync.js?v=191',
-  './other-fund-handover-ui.js?v=191',
-  './account-statement-ui.js?v=191',
-  './quick-actions.js?v=191',
-  './organization-firestore.mjs?v=191',
-  './workspace-approval.mjs?v=191',
-  './workspace-membership-recovery.mjs?v=191',
-  './member-refund-service.mjs?v=191',
-  './other-fund-handover.mjs?v=191',
-  './refund-receipt-sync.mjs?v=191',
-  './team-draft-reconcile.mjs?v=191',
-  './workspace-role-history.mjs?v=191',
-  './workspace-reminders.mjs?v=191',
-  './identity-links.mjs?v=191',
+  './refund-items.js?v=192',
+  './unified-ledger.js?v=192',
+  './account-statement.js?v=192',
+  './offline-sync.js?v=192',
+  './other-fund-handover-ui.js?v=192',
+  './account-statement-ui.js?v=192',
+  './quick-actions.js?v=192',
+  './organization-firestore.mjs?v=192',
+  './workspace-approval.mjs?v=192',
+  './workspace-membership-recovery.mjs?v=192',
+  './member-refund-service.mjs?v=192',
+  './other-fund-handover.mjs?v=192',
+  './refund-receipt-sync.mjs?v=192',
+  './team-draft-reconcile.mjs?v=192',
+  './workspace-role-history.mjs?v=192',
+  './workspace-reminders.mjs?v=192',
+  './identity-links.mjs?v=192',
   './manifest.webmanifest',
   './favicon.ico',
   './icons/rounded/favicon.ico',
@@ -174,7 +174,7 @@ self.addEventListener('activate', (event) => {
       const obsolete = keys.filter((key) => PONDO_CACHE_NAME.test(key) && key !== CACHE_VERSION);
       if (obsolete.length) {
         // Best-effort marker for the About panel; never prevent activation if storage is unavailable.
-        try { const cache = await caches.open(CACHE_VERSION); await cache.put('./.pondo-update-ready-v191', new Response('updated')); } catch (err) { console.warn('Could not record update marker:', err); }
+        try { const cache = await caches.open(CACHE_VERSION); await cache.put('./.pondo-update-ready-v192', new Response('updated')); } catch (err) { console.warn('Could not record update marker:', err); }
       }
       await Promise.all(obsolete.map((key) => caches.delete(key)));
     }).then(() => self.clients.claim())
