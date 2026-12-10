@@ -91,7 +91,7 @@
   if(id==='fund-balance'||id==='cash-report')return readable();
   if(id==='death-aid')return editable()&&deathAidCanWrite();
   if(id==='member-balance'||id==='member-statement')return statementAllowed();
-  if(id==='refund'&&state()?.orgId&&state().role==='reviewer')return memberRefundAvailable();
+  if(id==='refund'&&state()?.orgId&&['reviewer','member'].includes(state().role))return memberRefundAvailable();
   return editable();
  }
  // Only action IDs are stored locally, separated by signed-in account or guest.
@@ -233,7 +233,7 @@
   if(overlay.hidden||stage==='actions')return;
   if(!sameContext()||!allowed('contribution')){list.replaceChildren();stage='actions';$('quickActionSearchArea').hidden=false;$('quickActionBack').hidden=true;query.value='';status.textContent='Workspace access changed. Close and reopen Quick Action.';if($('appDialogOverlay').hidden)query.focus({preventScroll:true});}
  };
- function availableToOpen(){return window.trackerReady&&!trackerFatal&&!$('pondoApp').inert&&!document.body.classList.contains('modal-open')&&$('appDialogOverlay').hidden&&$('presentation').style.display==='none'&&$('presentModal').style.display==='none'&&$('authGate').style.display==='none';}
+ function availableToOpen(){return state()?.role!=='member'&&window.trackerReady&&!trackerFatal&&!$('pondoApp').inert&&!document.body.classList.contains('modal-open')&&$('appDialogOverlay').hidden&&$('presentation').style.display==='none'&&$('presentModal').style.display==='none'&&$('authGate').style.display==='none';}
  window.openQuickAction=function(){
   if(!overlay.hidden||!availableToOpen())return;
   closeNavMore();closeHeaderMore();window.closeTeamSwitcher?.();window.closeHeaderAvatarMenu?.();window.closeNotifCenter?.();

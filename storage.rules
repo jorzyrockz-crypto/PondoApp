@@ -9,7 +9,7 @@ service firebase.storage {
     }
     function member(orgId) {
       return request.auth != null && firestore.exists(memberPath(orgId))
-        && firestore.get(memberPath(orgId)).data.role in ['owner', 'disbursing', 'project-manager', 'reviewer'];
+        && firestore.get(memberPath(orgId)).data.role in ['owner', 'disbursing', 'project-manager', 'reviewer', 'member'];
     }
     function editor(orgId) {
       return member(orgId)

@@ -52,7 +52,7 @@ service cloud.firestore {
       return isMember(orgId) && roleIn(orgId) == 'owner';
     }
     function canEditData(orgId) {
-      return isMember(orgId) && roleIn(orgId) != 'reviewer';
+      return isMember(orgId) && roleIn(orgId) in ['owner','disbursing','project-manager'];
     }
 
     function orgPath(orgId) { return /databases/$(database)/documents/organizations/$(orgId); }
@@ -189,14 +189,14 @@ service cloud.firestore {
               && getAfter(joinPath(orgId, memberId)).data.status == 'approved'
               && getAfter(joinPath(orgId, memberId)).data.decidedBy == uid()
               && request.resource.data.uid == memberId
-              && request.resource.data.role in ['reviewer','disbursing','project-manager']
+              && request.resource.data.role in ['reviewer','disbursing','project-manager','member']
               && request.resource.data.approvedBy == uid()
               && request.resource.data.email == get(joinPath(orgId, memberId)).data.email
               && request.resource.data.displayName == get(joinPath(orgId, memberId)).data.displayName)
           || (memberId == uid()
                        && request.resource.data.uid == uid()
                        && request.resource.data.inviteCode is string
-                       && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager']
+                       && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager', 'member']
                        && request.resource.data.role == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.role
                        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.orgId == orgId
                        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.revoked == false
@@ -218,8 +218,8 @@ service cloud.firestore {
         // the same commit. Older clients must update before changing roles.
         allow update: if isOwner(orgId)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','_roleChangeId'])
-          && resource.data.role in ['owner','disbursing','project-manager','reviewer']
-          && request.resource.data.role in ['owner','disbursing','project-manager','reviewer']
+          && resource.data.role in ['owner','disbursing','project-manager','reviewer','member']
+          && request.resource.data.role in ['owner','disbursing','project-manager','reviewer','member']
           && request.resource.data.role != resource.data.role
           && request.resource.data.get('_roleChangeId','') is string
           && request.resource.data._roleChangeId.size() > 0 && request.resource.data._roleChangeId.size() <= 128
@@ -286,8 +286,8 @@ service cloud.firestore {
           && request.resource.data.keys().hasAll(['actorUid','memberUid','oldRole','newRole','createdAt'])
           && request.resource.data.actorUid == uid() && request.resource.data.memberUid is string
           && request.resource.data.memberUid.size() > 0 && request.resource.data.memberUid.size() <= 128
-          && request.resource.data.oldRole in ['owner','disbursing','project-manager','reviewer']
-          && request.resource.data.newRole in ['owner','disbursing','project-manager','reviewer']
+          && request.resource.data.oldRole in ['owner','disbursing','project-manager','reviewer','member']
+          && request.resource.data.newRole in ['owner','disbursing','project-manager','reviewer','member']
           && request.resource.data.oldRole != request.resource.data.newRole
           && request.resource.data.createdAt == request.time
           && exists(memberPath(orgId,request.resource.data.memberUid))
@@ -313,7 +313,7 @@ service cloud.firestore {
                   || (request.resource.data.status == 'approved' && !exists(memberPath(orgId, requester))
                       && getAfter(memberPath(orgId, requester)).data.uid == requester
                       && getAfter(memberPath(orgId, requester)).data.approvedBy == uid()
-                      && getAfter(memberPath(orgId, requester)).data.role in ['reviewer','disbursing','project-manager']))));
+                      && getAfter(memberPath(orgId, requester)).data.role in ['reviewer','disbursing','project-manager','member']))));
         allow delete: if false;
       }
 
@@ -427,7 +427,7 @@ service cloud.firestore {
       match /refundReceipts/{requestId} {
         allow get: if isMember(orgId);
         allow list, update, delete: if false;
-        allow create: if isMember(orgId) && roleIn(orgId) == 'reviewer'
+        allow create: if isMember(orgId) && roleIn(orgId) in ['reviewer','member']
           && request.resource.data.keys().hasOnly(['uid','digest','image','createdAt'])
           && request.resource.data.keys().hasAll(['uid','digest','image','createdAt'])
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
@@ -453,6 +453,59 @@ service cloud.firestore {
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
           && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$');
+      }
+
+      // Member claims are separate from financial totals. Rules bind the claim
+      // to an existing link and immutable receipt, but cannot verify snapshot
+      // array aggregates or an exact payment/audit append by an editor.
+      match /memberPaymentClaims/{claimId} {
+        function manager() { return isMember(orgId) && roleIn(orgId) in ['owner','disbursing']; }
+        function receiptPath() { return /databases/$(database)/documents/organizations/$(orgId)/memberPaymentReceipts/$(claimId); }
+        function linkPath() { let linkId = 'contributor~' + request.resource.data.contributorId; return /databases/$(database)/documents/organizations/$(orgId)/identityLinks/$(linkId); }
+        allow get: if isMember(orgId) && (manager() || resource == null || resource.data.uid == uid());
+        allow list: if isMember(orgId) && (manager() || resource.data.uid == uid());
+        allow create: if isMember(orgId) && roleIn(orgId) == 'member'
+          && claimId.matches('^[A-Za-z0-9_-]{12,150}$')
+          && request.resource.data.keys().hasOnly(['uid','contributorId','activityId','amountCents','channel','reference','paymentDate','receiptDigest','status','createdAt'])
+          && request.resource.data.keys().hasAll(['uid','contributorId','activityId','amountCents','channel','reference','paymentDate','status','createdAt'])
+          && request.resource.data.uid == uid()
+          && request.resource.data.contributorId is string && request.resource.data.contributorId.matches('^[A-Za-z0-9_-]{1,160}$')
+          && request.resource.data.activityId is string && request.resource.data.activityId.matches('^[A-Za-z0-9_-]{1,160}$')
+          && request.resource.data.amountCents is int && request.resource.data.amountCents > 0 && request.resource.data.amountCents <= 1000000000
+          && request.resource.data.channel is string && request.resource.data.channel.size() > 0 && request.resource.data.channel.size() <= 160
+          && request.resource.data.reference is string && request.resource.data.reference.size() <= 160
+          && request.resource.data.paymentDate is string && request.resource.data.paymentDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time
+          && exists(linkPath()) && get(linkPath()).data.targetUid == uid()
+          && get(linkPath()).data.sourceType == 'contributor' && get(linkPath()).data.sourceId == request.resource.data.contributorId
+          && (!('receiptDigest' in request.resource.data) || (request.resource.data.receiptDigest is string
+            && request.resource.data.receiptDigest.matches('^[a-f0-9]{64}$') && existsAfter(receiptPath())
+            && getAfter(receiptPath()).data.uid == uid() && getAfter(receiptPath()).data.digest == request.resource.data.receiptDigest));
+        allow update: if manager() && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt','decisionReason','paymentId'])
+          && request.resource.data.status in ['confirmed','rejected']
+          && request.resource.data.decidedBy == uid() && request.resource.data.decidedAt == request.time
+          && request.resource.data.decisionReason is string && request.resource.data.decisionReason.size() <= 300
+          && ((request.resource.data.status == 'rejected' && request.resource.data.decisionReason.size() > 0 && !('paymentId' in request.resource.data))
+           || (request.resource.data.status == 'confirmed' && request.resource.data.paymentId == claimId
+             && existsAfter(/databases/$(database)/documents/organizations/$(orgId)/data/snapshot)
+             && getAfter(/databases/$(database)/documents/organizations/$(orgId)/data/snapshot).data._syncRevision == get(/databases/$(database)/documents/organizations/$(orgId)/data/snapshot).data.get('_syncRevision',0) + 1
+             && getAfter(/databases/$(database)/documents/organizations/$(orgId)/data/snapshot).data.updatedBy == uid()));
+        allow delete: if false;
+      }
+      match /memberPaymentReceipts/{claimId} {
+        function claimPath() { return /databases/$(database)/documents/organizations/$(orgId)/memberPaymentClaims/$(claimId); }
+        allow get: if isMember(orgId) && (roleIn(orgId) in ['owner','disbursing'] || (resource != null && resource.data.uid == uid()) || (resource == null && roleIn(orgId) == 'member'));
+        allow list, update, delete: if false;
+        allow create: if isMember(orgId) && roleIn(orgId) == 'member'
+          && request.resource.data.keys().hasOnly(['uid','digest','image','createdAt'])
+          && request.resource.data.keys().hasAll(['uid','digest','image','createdAt'])
+          && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
+          && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
+          && request.resource.data.image is string && request.resource.data.image.size() <= 600000
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
+          && !exists(claimPath()) && existsAfter(claimPath())
+          && getAfter(claimPath()).data.uid == uid() && getAfter(claimPath()).data.receiptDigest == request.resource.data.digest;
       }
 
       match /data/{docId} {
@@ -483,7 +536,7 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn() && request.resource.data.createdBy == uid() && isOwner(request.resource.data.orgId)
-                    && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager']
+                    && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager', 'member']
                     && request.resource.data.usedCount == 0 && request.resource.data.revoked == false
                     && (request.resource.data.maxUses == null || (request.resource.data.maxUses is int && request.resource.data.maxUses > 0))
                     && (request.resource.data.expiresAt == null || request.resource.data.expiresAt is timestamp);
