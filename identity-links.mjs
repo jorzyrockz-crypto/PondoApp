@@ -41,7 +41,7 @@ export function identitySourceMatches(snapshot,type,sourceId,proof){
 }
 export function createIdentityLinkService({db,api,getState,getUser,online=()=>true}){
  const {doc,collection,query,where,limit,getDocsFromServer,runTransaction,serverTimestamp}=api;
- const ctx=()=>{const s=getState(),u=getUser();if(!online()||!s?.orgId||!u?.uid||s.uid!==u.uid||!s.memberConfirmed||!s.baselineReady||s.recoveryLocked||s.listenerError||s.syncError||s.dirty||s.pushTimer||s.pushesInFlight||s.online===false)throw Error('Connect and confirm a clean workspace before managing identity links.');return {orgId:s.orgId,uid:u.uid,role:s.role};};
+ const ctx=()=>{const s=getState(),u=getUser();if(!online()||!s?.orgId||!u?.uid||s.uid!==u.uid||!s.memberConfirmed||!s.baselineReady||s.recoveryLocked||s.listenerError||s.syncError||s.dirty||s.pushTimer||s.pushesInFlight||s.pendingSnapshot||s.online===false)throw Error('Connect and confirm a clean workspace before managing identity links.');return {orgId:s.orgId,uid:u.uid,role:s.role};};
  const same=c=>{const n=ctx();if(n.orgId!==c.orgId||n.uid!==c.uid||n.role!==c.role)throw Error('Workspace access changed; refresh and retry.');};
  const manager=c=>{if(!['owner','disbursing'].includes(c.role))throw Error('Only owners and Administrative Officers can manage links.');};
  const member=(c,id)=>doc(db,'organizations',c.orgId,'members',id),links=c=>collection(db,'organizations',c.orgId,'identityLinks');
@@ -66,5 +66,25 @@ export function createIdentityLinkService({db,api,getState,getUser,online=()=>tr
   const link=doc(links(c),id),snapshot=doc(db,'organizations',c.orgId,'data','snapshot');
   const result=await runTransaction(db,async tx=>{same(c);const [actor,source,old,target]=await Promise.all([tx.get(member(c,c.uid)),tx.get(snapshot),tx.get(link),tx.get(member(c,targetUid))]);same(c);if(!actor.exists()||actor.data().role!==c.role||!['owner','disbursing'].includes(actor.data().role))throw Error('Your workspace role changed.');return !!(target.exists()&&target.data().uid===targetUid&&source.exists()&&identitySources(source.data()).some(x=>x.type===type&&x.id===sourceId)&&(!proof||identitySourceMatches(source.data(),type,sourceId,proof))&&old.exists()&&old.data().targetUid===targetUid)});same(c);return result;
  }
- return {read,change,verify};
+ // The caller supplies the mapping captured at copy time; no names are used to
+ // infer identity. Every server dependency is read in the same transaction.
+ async function propagateRollover({sourceId,copyId,proof}){
+  const c=ctx();manager(c);const oldId=identityLinkId('contributor',sourceId),newId=identityLinkId('contributor',copyId);
+  if(sourceId===copyId||!proof||!proof.activityId||!proof.sourcePeriod||!proof.period||proof.period<=proof.sourcePeriod)throw Error('Invalid rollover mapping.');
+  const snapshot=doc(db,'organizations',c.orgId,'data','snapshot'),oldRef=doc(links(c),oldId),newRef=doc(links(c),newId),event=doc(collection(db,'organizations',c.orgId,'identityLinkHistory'));
+  let targetUid;
+  try{await runTransaction(db,async tx=>{
+   same(c);const [actor,server,old,newLink]=await Promise.all([tx.get(member(c,c.uid)),tx.get(snapshot),tx.get(oldRef),tx.get(newRef)]);same(c);
+   if(!actor.exists()||actor.data().role!==c.role||!['owner','disbursing'].includes(c.role))throw Error('Your workspace role changed.');
+   const data=server.exists()?server.data():null,rows=data?.contributors||[],original=rows.filter(p=>p.id===sourceId),copies=rows.filter(p=>p.id===copyId);
+   if(original.length!==1||copies.length!==1||original[0].activityId!==proof.activityId||original[0].period!==proof.sourcePeriod||copies[0].activityId!==proof.activityId||copies[0].period!==proof.period||!identitySourceMatches(data,'contributor',copyId,proof))throw Error('The source or copied record is not confirmed as reviewed.');
+   targetUid=old.exists()?old.data().targetUid:null;if(typeof targetUid!=='string'||!targetUid||targetUid.includes('/')||targetUid.length>128)throw Error('The previous record has no confirmed active link.');
+   const target=await tx.get(member(c,targetUid));same(c);if(!target.exists()||target.data().uid!==targetUid)throw Error('The previous linked member is no longer active.');
+   const previous=newLink.exists()?newLink.data().targetUid:null;if(previous===targetUid)return;if(previous)throw Error('The copied record is already linked to another member.');
+   const revision=newLink.exists()?newLink.data().revision+1:1;if(!Number.isSafeInteger(revision)||revision<1)throw Error('Invalid link revision.');
+   tx.set(newRef,{sourceType:'contributor',sourceId:copyId,targetUid,revision,lastEventId:event.id,updatedBy:c.uid,updatedAt:serverTimestamp()});
+   tx.set(event,{linkId:newId,sourceType:'contributor',sourceId:copyId,action:'link',previousUid:null,targetUid,actorUid:c.uid,createdAt:serverTimestamp()});
+  });}catch(e){if(['unavailable','deadline-exceeded','unknown','cancelled','aborted'].includes(e?.code))throw Error('The result was not confirmed. Review the link online before retrying.');throw e;}same(c);return {id:newId,targetUid};
+ }
+ return {read,change,verify,propagateRollover};
 }

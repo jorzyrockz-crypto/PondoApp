@@ -54,6 +54,7 @@ jobs:
             node tests/notification-zen.browser.cjs
             node tests/owner-reminder.browser.cjs
             node tests/identity-links.browser.cjs
+            node tests/identity-rollover.browser.cjs
             node tests/member-autocomplete.browser.cjs
             node tests/member-autocomplete-widget.browser.cjs
             node tests/account-statement.browser.cjs

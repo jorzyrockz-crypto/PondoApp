@@ -3,12 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 const source=html.slice(html.indexOf('// Monthly activities keep separate contributor records'),html.indexOf('function contributionPaid(id)'));
-function setup({month='2026-01',confirm=true}={}){
+function setup({month='2026-01',confirm=true,team=false,carry=true}={}){
  let a={id:'a',title:'School',amount:100,dueDate:'2026-01-31'},people=[{id:'p1',activityId:'a',name:'Ana',expected:100},{id:'p2',activityId:'a',name:'Ben',expected:100}],payments=[{id:'m1',contributorId:'p1',amount:40}];
- let prompts=[month],alerts=[],seq=0,renders=0;
- let c=vm.createContext({contributionSelectedPeriod:{},contributionActivities:[a],contributors:people,contributionPayments:payments,cents:n=>Math.round(n*100),localDate:()=> '2026-01-15',document:{body:{classList:{contains:()=>false}}},appPrompt:async()=>prompts.shift(),appConfirm:async()=>confirm,appAlert:m=>alerts.push(m),makeId:()=>`new${++seq}`,renderAll:()=>renders++});
+ let prompts=[month],alerts=[],seq=0,renders=0,mappings=[];const window={pondoTeamState:team?{orgId:'team',uid:'u'}:null,pondoCurrentUser:team?{uid:'u'}:null,pondoLinkReview:{rememberRollover:(...args)=>mappings.push(args)}};let confirmations=0;
+ let c=vm.createContext({window,donationContext:()=>JSON.stringify(window.pondoTeamState),trackerDB:null,storageWarningOpen:false,contributionSelectedPeriod:{},contributionActivities:[a],contributors:people,contributionPayments:payments,cents:n=>Math.round(n*100),localDate:()=> '2026-01-15',document:{body:{classList:{contains:()=>false}}},appPrompt:async()=>prompts.shift(),appConfirm:async message=>{confirmations++;return message.startsWith('Carry forward')?carry:confirm;},appAlert:m=>alerts.push(m),makeId:()=>`new${++seq}`,renderAll:()=>renders++});
  vm.runInContext(source,c);
- return {a,people,payments,prompts,alerts,c,run:code=>vm.runInContext(code,c),renders:()=>renders};
+ return {a,people,payments,prompts,alerts,mappings,window,c,run:code=>vm.runInContext(code,c),renders:()=>renders};
 }
 test('conversion keeps payments intact in the selected first month',async()=>{
  let t=setup();await t.run("convertContributionToMonthly('a')");
@@ -42,3 +42,5 @@ test('archived activities and cancelled conversions are not changed',async()=>{
  let t=setup({confirm:false});await t.run("convertContributionToMonthly('a')");assert.equal(t.a.monthlyPeriods,undefined);assert.equal(t.people[0].period,undefined);
  t.a.archived=true;t.prompts.push('2026-01');await t.run("convertContributionToMonthly('a')");assert.equal(t.a.monthlyPeriods,undefined);
 });
+
+test('month copy records an exact device-local mapping and optionally requests carry-forward',async()=>{for(const carry of [true,false]){const t=setup({team:true,carry});await t.run("convertContributionToMonthly('a')");t.prompts.push('2026-02');await t.run("addContributionMonth('a')");assert.equal(t.mappings.length,1);const [scope,mapping,,requested]=t.mappings[0];assert.equal(scope.orgId,'team');assert.equal(scope.actor,'u');assert.equal(mapping[0].rolloverSourceId,'p1');assert.equal(mapping[0].sourceId,t.people[2].id);assert.equal(mapping[0].proof.sourcePeriod,'2026-01');assert.equal(mapping[0].proof.period,'2026-02');assert.equal(requested,carry);assert.equal('copiedFromContributorId' in t.people[2],false);}});
