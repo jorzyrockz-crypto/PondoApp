@@ -231,6 +231,53 @@ service cloud.firestore {
         allow delete: if isOwner(orgId) || (signedIn() && memberId == uid());
       }
 
+      // Identity associations are independent of financial records. Link and
+      // immutable history must be committed together, including tombstones.
+      match /identityLinks/{linkId} {
+        function manager() { return isMember(orgId) && roleIn(orgId) in ['owner','disbursing']; }
+        function eventPath() { return /databases/$(database)/documents/organizations/$(orgId)/identityLinkHistory/$(request.resource.data.lastEventId); }
+        function previous() { return resource == null ? null : resource.data.targetUid; }
+        function valid() {
+          let d = request.resource.data;
+          let e = getAfter(eventPath()).data;
+          return d.keys().hasOnly(['sourceType','sourceId','targetUid','revision','lastEventId','updatedBy','updatedAt'])
+            && d.keys().hasAll(['sourceType','sourceId','targetUid','revision','lastEventId','updatedBy','updatedAt'])
+            && d.sourceType in ['contributor','deathAidMember'] && d.sourceId is string
+            && d.sourceId.matches('^[A-Za-z0-9_-]{1,160}$') && linkId == d.sourceType + '~' + d.sourceId
+            && (d.targetUid == null || (d.targetUid is string && d.targetUid.size() > 0 && d.targetUid.size() <= 128 && exists(memberPath(orgId,d.targetUid))))
+            && d.targetUid != previous() && d.updatedBy == uid() && d.updatedAt == request.time
+            && d.revision is int && d.revision == (resource == null ? 1 : resource.data.revision + 1)
+            && d.lastEventId is string && d.lastEventId.size() > 0 && d.lastEventId.size() <= 128
+            && !exists(eventPath()) && existsAfter(eventPath())
+            && e.linkId == linkId && e.sourceType == d.sourceType && e.sourceId == d.sourceId
+            && e.previousUid == previous() && e.targetUid == d.targetUid && e.actorUid == uid()
+            && e.createdAt == request.time
+            && e.action == (d.targetUid == null ? 'unlink' : (previous() == null ? 'link' : 'reassign'));
+        }
+        allow get, list: if isMember(orgId) && (manager() || resource.data.targetUid == uid());
+        allow create, update: if manager() && valid();
+        allow delete: if false;
+      }
+      match /identityLinkHistory/{eventId} {
+        function manager() { return isMember(orgId) && roleIn(orgId) in ['owner','disbursing']; }
+        function linkPath() { return /databases/$(database)/documents/organizations/$(orgId)/identityLinks/$(request.resource.data.linkId); }
+        function previous() { return exists(linkPath()) ? get(linkPath()).data.targetUid : null; }
+        allow read: if manager();
+        allow create: if manager()
+          && request.resource.data.keys().hasOnly(['linkId','sourceType','sourceId','action','previousUid','targetUid','actorUid','createdAt'])
+          && request.resource.data.keys().hasAll(['linkId','sourceType','sourceId','action','previousUid','targetUid','actorUid','createdAt'])
+          && request.resource.data.linkId is string && request.resource.data.linkId.size() <= 180
+          && request.resource.data.actorUid == uid() && request.resource.data.createdAt == request.time
+          && request.resource.data.previousUid == previous()
+          && request.resource.data.targetUid != previous()
+          && existsAfter(linkPath()) && getAfter(linkPath()).data.lastEventId == eventId
+          && getAfter(linkPath()).data.sourceType == request.resource.data.sourceType
+          && getAfter(linkPath()).data.sourceId == request.resource.data.sourceId
+          && getAfter(linkPath()).data.targetUid == request.resource.data.targetUid
+          && request.resource.data.action == (request.resource.data.targetUid == null ? 'unlink' : (previous() == null ? 'link' : 'reassign'));
+        allow update, delete: if false;
+      }
+
       match /roleHistory/{eventId} {
         allow get: if isMember(orgId);
         allow list: if isMember(orgId) && request.query.limit != null && request.query.limit <= 101;
