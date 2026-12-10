@@ -52,7 +52,7 @@ export function createOrganizationDirectory({db,api,getUser}) {
       return {requests:s.docs.map(d=>({uid:d.id,displayName:d.data().displayName,email:d.data().email}))};
     },
     async orgDecideRequest({orgId,uid,decision,role}) {
-      const u=user();if(!['approve','reject'].includes(decision)||decision==='approve'&&!['reviewer','project-manager','disbursing'].includes(role))throw new Error('Choose a valid decision and role.');
+      const u=user();if(!['approve','reject'].includes(decision)||decision==='approve'&&!['reviewer','project-manager','disbursing','member'].includes(role))throw new Error('Choose a valid decision and role.');
       await runTransaction(db,async tx=>{
         const r=await tx.get(request(orgId,uid)),m=await tx.get(member(orgId,uid));
         if(!r.exists()||r.data().status!=='pending')throw new Error('This request is no longer pending. Refresh the list.');

@@ -60,3 +60,5 @@ test('a corrupted or missing receipt blocks both viewing and approval, including
 test('receipt hashes reject unsupported types and oversized data',async()=>{
  const {refundReceiptDigest}=await import('../member-refund-service.mjs');for(const image of ['data:image/svg+xml;base64,AAAA','data:image/jpeg;base64,?bad','data:image/jpeg;base64,'+'A'.repeat(600001)])await assert.rejects(refundReceiptDigest(image),/Invalid/);
 });
+test('member role can submit a refund without snapshot access',async()=>{const {service,state,payload,id,records}=setup();state.role='member';assert.equal(await service.submit('org','member',id,payload),'pending');assert.equal(await service.check('org','member',id,payload),'pending');assert.equal(records.get('organizations/org/data/snapshot').payables.length,0)});
+test('unknown roles cannot submit member refund requests',async()=>{const {service,state,payload,id}=setup();state.role='unknown';await assert.rejects(service.submit('org','member',id,payload),/changed/)});

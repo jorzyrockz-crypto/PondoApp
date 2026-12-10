@@ -42,18 +42,18 @@ export function createMemberRefundService({db,api,getState,getSnapshot,stableJSO
   return {items:docs.slice(0,100).map(d=>({id:d.id,...d.data()})),more:docs.length>100,cursor:docs[99]||null};
  }
  async function submit(org,uid,id,payload,receiptImage){
-  if(!current(org,uid)||getState().role!=='reviewer'||payload.uid!==uid||!valid(payload))throw Error('Workspace, membership or connection changed.');
+  if(!current(org,uid)||!['reviewer','member'].includes(getState().role)||payload.uid!==uid||!valid(payload))throw Error('Workspace, membership or connection changed.');
   if(payload.receiptDigest){if(await refundReceiptDigest(receiptImage)!==payload.receiptDigest)throw Error('Receipt image does not match this request.');}
   else if(receiptImage)throw Error('Receipt reference is missing.');
-  if(!current(org,uid)||getState().role!=='reviewer')throw Error('Workspace, membership or connection changed.');
+  if(!current(org,uid)||!['reviewer','member'].includes(getState().role))throw Error('Workspace, membership or connection changed.');
   const ref=requestRef(org,id),attachment=receiptRef(org,id);
   return runTransaction(db,async tx=>{
    const old=await tx.get(ref),existing=payload.receiptDigest?await tx.get(attachment):null;
-   if(!current(org,uid)||getState().role!=='reviewer')throw Error('Workspace, membership or connection changed.');
+   if(!current(org,uid)||!['reviewer','member'].includes(getState().role))throw Error('Workspace, membership or connection changed.');
    if(old.exists()){
     if(!same(old.data(),payload)||!['pending','approved','rejected'].includes(old.data().status))throw Error('The submission ID is already used for a different or invalid request.');
     if(payload.receiptDigest&&(!existing.exists()||existing.data().uid!==uid||existing.data().digest!==payload.receiptDigest||await refundReceiptDigest(existing.data().image)!==payload.receiptDigest))throw Error('The saved receipt could not be verified.');
-    if(!current(org,uid)||getState().role!=='reviewer')throw Error('Workspace, membership or connection changed.');
+    if(!current(org,uid)||!['reviewer','member'].includes(getState().role))throw Error('Workspace, membership or connection changed.');
     return old.data().status;
    }
    if(existing?.exists())throw Error('The receipt ID is already used.');
@@ -73,12 +73,12 @@ export function createMemberRefundService({db,api,getState,getSnapshot,stableJSO
  }
 
  async function check(org,uid,id,payload){
-  if(!current(org,uid)||getState().role!=='reviewer'||payload.uid!==uid)throw Error('Workspace, membership or connection changed.');
+  if(!current(org,uid)||!['reviewer','member'].includes(getState().role)||payload.uid!==uid)throw Error('Workspace, membership or connection changed.');
   const result=await getDocFromServer(requestRef(org,id));
-  if(!current(org,uid)||getState().role!=='reviewer')throw Error('Workspace, membership or connection changed.');
+  if(!current(org,uid)||!['reviewer','member'].includes(getState().role))throw Error('Workspace, membership or connection changed.');
   if(!result.exists())return 'absent';if(!same(result.data(),payload)||!['pending','approved','rejected'].includes(result.data().status))throw Error('Submission ID belongs to a different or invalid request.');
   if(payload.receiptDigest)await receipt(org,uid,id,payload.receiptDigest);
-  if(!current(org,uid)||getState().role!=='reviewer')throw Error('Workspace, membership or connection changed.');return result.data().status;
+  if(!current(org,uid)||!['reviewer','member'].includes(getState().role))throw Error('Workspace, membership or connection changed.');return result.data().status;
  }
  async function decide(org,uid,id,decision,reason,actorName){
   if(!['approved','rejected'].includes(decision)||!approver(org,uid))throw Error('Confirm your access and wait for team sync before reviewing.');

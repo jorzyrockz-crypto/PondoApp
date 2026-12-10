@@ -4,7 +4,7 @@ function setup({amount='40',project=null,pending=false,available=4000,cash=10000
  const bill={id:'bill',kind:'advance',projectId:project,amount:75,invoiceDate:'2026-01-01',reimburseTo:'Maria',description:'Supplies',pendingApproval:pending?{}:null};
  const nodes={paymentFund:{value:'fund'},paymentAmount:{value:amount},paymentDate:{value:'2026-01-02'},paymentRef:{value:''},paymentMethod:{value:'Cash'}};
  const context={payables:[bill],funds:[{id:'fund',dateReceived:'2026-01-01'}],projects:[{id:'p'}],txs:[],payableContext:{payableId:'bill',projectId:project},document:{getElementById:id=>nodes[id]},parseMoney:v=>Math.round(Number(v)*100),validateActualDate:()=>true,payableOutstanding:()=>7500,wouldOverdrawAtDate:()=>overdraw,allocationRemaining:()=>allocation,fundCash:()=>cash,fundAvailable:()=>available,appAlert:m=>context.alerts.push(m),alerts:[],fmt:n=>'₱'+n,currentActorStamp:()=>null,makeId:()=> 'tx',closePayableModal(){},renderAll(){},returnToProjectDetail(){},soundEvent(){},trackerDB:null,storageWarningOpen:true};
- vm.createContext(context);vm.runInContext(code,context);return {c:context,bill,nodes};
+ context.workspaceEditorAllowed=()=>true;vm.createContext(context);vm.runInContext(code,context);return {c:context,bill,nodes};
 }
 test('project-free refund creates a single linked cash payment without touching project reserves',async()=>{
  const {c}=setup();await c.savePayablePayment();assert.equal(c.txs.length,1);assert.equal(c.txs[0].projectId,null);assert.equal(c.txs[0].payableId,'bill');assert.equal(c.txs[0].amount,40);

@@ -485,3 +485,34 @@ test('phase 3 typed links require managers and immutable paired history with exa
  for(const [type,sourceId,proof] of cases){await assert.rejects(o.service.change({type,sourceId,targetUid:'m',proof:{...proof,amount:999}}),/not confirmed/);await assert.rejects(m.service.change({type,sourceId,targetUid:'m',proof}));await ao.service.change({type,sourceId,targetUid:'m',proof});assert.equal(await o.service.verify({type,sourceId,targetUid:'m',proof}),true);}
  assert.equal((await m.service.read('m')).length,4);const history=await getDocs(collection(o.db,root+'/identityLinkHistory'));assert.equal(history.size,4);await assertFails(updateDoc(history.docs[0].ref,{action:'unlink'}));await assertFails(deleteDoc(ref(o.db,root+'/identityLinks/otherPayer~p')));
 });
+
+test('member claims are own, linked, immutable, and decisions require an owner or AO',async()=>{
+ const root='organizations/claims';
+ await seed({[root]:{name:'Claims'},[`${root}/members/member`]:{uid:'member',role:'member'},[`${root}/members/other`]:{uid:'other',role:'member'},[`${root}/members/owner`]:{uid:'owner',role:'owner'},[`${root}/members/ao`]:{uid:'ao',role:'disbursing'},[`${root}/members/reviewer`]:{uid:'reviewer',role:'reviewer'},[`${root}/members/unknown`]:{uid:'unknown',role:'unknown'},[`${root}/identityLinks/contributor~cp1`]:{sourceType:'contributor',sourceId:'cp1',targetUid:'member'},[`${root}/data/snapshot`]:{_syncRevision:1,updatedBy:'owner'}});
+ const m=client('member'),other=client('other'),owner=client('owner'),ao=client('ao'),reviewer=client('reviewer'),unknown=client('unknown');
+ const snapshot=`${root}/data/snapshot`,id='claim_identifier_123',claim=`${root}/memberPaymentClaims/${id}`;
+ const payload={uid:'member',contributorId:'cp1',activityId:'act1',amountCents:2000,channel:'Cash',reference:'',paymentDate:'2026-01-01',status:'pending',createdAt:serverTimestamp()};
+ await assertSucceeds(getDoc(ref(m,snapshot)));for(const c of [m,reviewer,unknown])await assertFails(updateDoc(ref(c,snapshot),{_syncRevision:2,updatedBy:c===m?'member':c===reviewer?'reviewer':'unknown'}));
+ await assertFails(setDoc(ref(other,`${root}/memberPaymentClaims/claim_identifier_999`),{...payload,uid:'other'}));
+ await assertFails(setDoc(ref(m,`${root}/memberPaymentClaims/claim_identifier_888`),{...payload,status:'confirmed'}));
+ await assertSucceeds(setDoc(ref(m,claim),payload));await assertSucceeds(getDoc(ref(m,claim)));await assertSucceeds(getDoc(ref(owner,claim)));await assertFails(getDoc(ref(other,claim)));await assertFails(getDoc(ref(reviewer,claim)));
+ await assertSucceeds(getDocs(api.query(collection(m,`${root}/memberPaymentClaims`),api.where('uid','==','member'))));await assertFails(getDocs(collection(m,`${root}/memberPaymentClaims`)));
+ await assertFails(updateDoc(ref(m,claim),{amountCents:1}));await assertFails(updateDoc(ref(reviewer,claim),{status:'rejected',decidedBy:'reviewer',decidedAt:serverTimestamp(),decisionReason:'No'}));
+ await assertFails(updateDoc(ref(ao,claim),{status:'confirmed',paymentId:id,decidedBy:'ao',decidedAt:serverTimestamp(),decisionReason:''}));
+ const batch=writeBatch(ao);batch.update(ref(ao,snapshot),{_syncRevision:2,updatedBy:'ao'});batch.update(ref(ao,claim),{status:'confirmed',paymentId:id,decidedBy:'ao',decidedAt:serverTimestamp(),decisionReason:''});await assertSucceeds(batch.commit());
+ await assertFails(updateDoc(ref(owner,claim),{status:'rejected',decidedBy:'owner',decidedAt:serverTimestamp(),decisionReason:'Duplicate'}));
+});
+
+test('claim receipts must be attached atomically and remain immutable and private',async()=>{
+ const root='organizations/receipts',id='claim_receipt_1234',claim=`${root}/memberPaymentClaims/${id}`,image=`${root}/memberPaymentReceipts/${id}`,hash='a'.repeat(64);
+ await seed({[root]:{name:'Receipts'},[`${root}/members/member`]:{uid:'member',role:'member'},[`${root}/members/other`]:{uid:'other',role:'member'},[`${root}/members/owner`]:{uid:'owner',role:'owner'},[`${root}/identityLinks/contributor~cp1`]:{sourceType:'contributor',sourceId:'cp1',targetUid:'member'}});
+ const m=client('member'),other=client('other'),owner=client('owner');const receipt={uid:'member',digest:hash,image:'data:image/jpeg;base64,/9j/AA==',createdAt:serverTimestamp()};const payload={uid:'member',contributorId:'cp1',activityId:'act1',amountCents:2000,channel:'Cash',reference:'',paymentDate:'2026-01-01',receiptDigest:hash,status:'pending',createdAt:serverTimestamp()};
+ await assertFails(setDoc(ref(m,image),receipt));await assertFails(setDoc(ref(m,claim),payload));const batch=writeBatch(m);batch.set(ref(m,image),receipt);batch.set(ref(m,claim),payload);await assertSucceeds(batch.commit());
+ await assertSucceeds(getDoc(ref(m,image)));await assertSucceeds(getDoc(ref(owner,image)));await assertFails(getDoc(ref(other,image)));await assertFails(updateDoc(ref(m,image),{image:'data:image/jpeg;base64,AAAA'}));await assertFails(deleteDoc(ref(owner,image)));
+});
+
+test('only owner and AO may reject pending payment claims with a reason',async()=>{
+ const root='organizations/rejections',id='rejected_claim_123';
+ await seed({[root]:{name:'Rejections'},[`${root}/members/member`]:{uid:'member',role:'member'},[`${root}/members/owner`]:{uid:'owner',role:'owner'},[`${root}/members/ao`]:{uid:'ao',role:'disbursing'},[`${root}/members/pm`]:{uid:'pm',role:'project-manager'},[`${root}/memberPaymentClaims/${id}`]:{uid:'member',contributorId:'cp1',activityId:'act1',amountCents:100,channel:'Cash',reference:'',paymentDate:'2026-01-01',status:'pending'}});
+ const owner=client('owner'),pm=client('pm'),claim=`${root}/memberPaymentClaims/${id}`;await assertFails(updateDoc(ref(pm,claim),{status:'rejected',decidedBy:'pm',decidedAt:serverTimestamp(),decisionReason:'Duplicate'}));await assertFails(updateDoc(ref(owner,claim),{status:'rejected',decidedBy:'owner',decidedAt:serverTimestamp(),decisionReason:''}));await assertSucceeds(updateDoc(ref(owner,claim),{status:'rejected',decidedBy:'owner',decidedAt:serverTimestamp(),decisionReason:'Duplicate'}));
+});

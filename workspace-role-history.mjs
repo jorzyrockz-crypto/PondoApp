@@ -1,6 +1,6 @@
 // Workspace-scoped, server-confirmed role changes. Firestore rules are the
 // authorization boundary and require the role and history entry to commit together.
-export const WORKSPACE_ROLES=Object.freeze(['owner','disbursing','project-manager','reviewer']);
+export const WORKSPACE_ROLES=Object.freeze(['owner','disbursing','project-manager','reviewer','member']);
 export function createWorkspaceRoleHistory({db,api,getState,getUser,online=()=>true}){
  const {doc,collection,runTransaction,serverTimestamp,getDocsFromServer,query,orderBy,limit}=api;
  const context=()=>{const s=getState(),u=getUser();return {orgId:s?.orgId,uid:u?.uid};};
