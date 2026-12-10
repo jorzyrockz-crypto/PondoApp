@@ -43,3 +43,17 @@ Firebase free-tier quotas and possible costs for the actual configuration; no
 paid push service is required. Do not infer cloud confirmation from a local
 cache. Preserve tracker backups and separately stored documents before recovery
 or cleanup; never advise clearing site data as a first step.
+
+## Member refund request visibility
+
+My Account listens for the signed-in member's own refund submissions and
+shows server-confirmed pending, approved and rejected statuses. A newly
+confirmed submission can appear immediately while the listener catches up; an
+unknown outcome is not shown as confirmed. Approval creates an unpaid payable,
+not an immediate cash payment. Refunds never change contribution balances.
+
+The own-request listener uses a single-field UID query to avoid a composite
+index requirement. It reads the member's entire request history and displays
+only the latest 100, with an overflow notice. Large histories can increase
+Firestore reads and costs. Existing rules allow workspace members to read all
+refund requests; filtering in this view is not a privacy boundary.
