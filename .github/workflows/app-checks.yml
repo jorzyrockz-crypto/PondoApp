@@ -50,6 +50,7 @@ jobs:
             node tests/member-refund.browser.cjs
             node tests/member-role-guards.browser.cjs
             node tests/member-account.browser.cjs
+            node tests/member-school-fund.browser.cjs
             node tests/my-refunds.browser.cjs
             node tests/refund-transparency.browser.cjs
             node tests/notification-mobile.browser.cjs

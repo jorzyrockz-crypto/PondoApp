@@ -34,7 +34,8 @@ const { chromium } = require('playwright-core');
       await page.addStyleTag({ content:'*,*::before,*::after{animation:none!important;transition:none!important}' });
       await page.waitForTimeout(250);
       const initial = await page.locator('.bottomnav').evaluate(nav => {
-        const buttons = [...nav.querySelectorAll('.nav-btn')];
+        // Role-specific navigation buttons may be present but hidden.
+        const buttons = [...nav.querySelectorAll('.nav-btn')].filter(button => button.getBoundingClientRect().width > 0 && button.getBoundingClientRect().height > 0);
         return { bg:getComputedStyle(nav).backgroundColor, nav:nav.getBoundingClientRect().toJSON(),
           buttons:buttons.map(button => { const rect=button.getBoundingClientRect(), label=button.querySelector('.nav-label'), l=label.getBoundingClientRect(); return { width:rect.width,height:rect.height,left:rect.left,right:rect.right,labelLeft:l.left,labelRight:l.right,color:getComputedStyle(label).color,background:getComputedStyle(button).backgroundColor,icon:getComputedStyle(button.querySelector('svg')).stroke }; }) };
       });
