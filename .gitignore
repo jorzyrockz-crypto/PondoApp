@@ -7,3 +7,8 @@ organization-functions/*.log
 emulator-tests/node_modules/
 emulator-tests/*-debug.log
 emulator-tests/firestore.generated.rules
+
+# Isolated, unverified structural consolidation prototype — do not ship.
+/work-in-progress/
+/identity-merge-plan.mjs
+/tests/identity-merge-plan.test.cjs
