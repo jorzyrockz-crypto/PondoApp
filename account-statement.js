@@ -33,5 +33,14 @@
   for(const e of data.audits||[]){if(!selected.has(key('void',e?.id))||!inRange(e.timestamp))continue;const p=e.action==='void contribution payment'?e.record:e.linkedContribution||e.record;result.voids.push({date:text(e.timestamp),title:text(e.record?.description)||'Voided payment',amount:money(p?.amount),reason:text(e.reason),sample:!!(e.sampleData||p?.sampleData)});}
   return result;
  }
- return {candidates,project};
+ // Presentation only: never change the projection or the user's record selections.
+ function visibleSections(report,sections,hideEmpty){
+  const has={contributions:report.contributions.length>0,contributionPayments:report.contributions.some(c=>c.payments.length>0),death:report.death.length>0,refunds:report.refunds.some(r=>r.showRequest||r.events.some(e=>sections.voids||!/voided/i.test(e.label))),other:report.other.length>0,donations:report.donations.length>0,transactions:report.transactions.length>0,handovers:report.handovers.length>0,voids:report.voids.length>0};
+  const visible={};for(const key of Object.keys(sections))visible[key]=!!sections[key]&&(!hideEmpty||has[key]);
+  visible.contributionPayments=visible.contributions&&(!hideEmpty||has.contributionPayments);
+  const empty=hideEmpty?Object.keys(sections).filter(key=>sections[key]&&!has[key]):[];
+  if(hideEmpty&&visible.contributions&&!has.contributionPayments)empty.unshift('contributionPayments');
+  return {visible,empty};
+ }
+ return {candidates,project,visibleSections};
 });
