@@ -1,5 +1,5 @@
 // Only these local assets may be selected or rendered from workspace data.
-export const CLAY_AVATAR_IDS=Object.freeze(['classic','sunny','blossom','sky']);
+export const CLAY_AVATAR_IDS=Object.freeze(['classic','sunny','blossom','sky','river','ember','olive','lilac']);
 export function createClayAvatarService({db,api,getUser,getState,online=()=>true}){
  const {doc,getDocFromServer,runTransaction}=api;
  const valid=id=>id==='account'||CLAY_AVATAR_IDS.includes(id);
