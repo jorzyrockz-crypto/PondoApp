@@ -24,7 +24,7 @@ const APP_SHELL = [
   './assets/clay-avatar-olive.svg',
   './assets/clay-avatar-lilac.svg',
   './clay-avatar.mjs',
-  './clay-avatar.mjs?v=200',
+  './clay-avatar.mjs?v=201',
   './member-account-ui.js',
   './member-account-ui.js?v=200',
   './member-payment-claims.mjs',
