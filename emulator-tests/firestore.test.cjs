@@ -432,6 +432,8 @@ test('members may change only their own preset clay avatar, never roles or other
  await assertSucceeds(service.save('sunny'));assert.equal((await getDoc(ref(alice,'users/alice'))).data().clayAvatar,'sunny');assert.equal((await getDoc(ref(bob,root+'/members/alice'))).data().clayAvatar,'sunny');
  await assertFails(updateDoc(ref(alice,root+'/members/alice'),{clayAvatar:'../../unsafe'}));await assertFails(updateDoc(ref(alice,root+'/members/bob'),{clayAvatar:'sky'}));await assertFails(updateDoc(ref(alice,root+'/members/alice'),{clayAvatar:'sky',role:'owner'}));
  await assertSucceeds(updateDoc(ref(alice,'users/alice'),{clayAvatar:'sky'}));await assertSucceeds(service.syncWorkspace());assert.equal((await getDoc(ref(bob,root+'/members/alice'))).data().clayAvatar,'sky');
+ user.photoURL='https://example.test/alice.png';await assertSucceeds(service.save('account'));let member=(await getDoc(ref(bob,root+'/members/alice'))).data();assert.equal(member.clayAvatar,'account');assert.equal(member.photoURL,user.photoURL);
+ await assertSucceeds(service.save('river'));member=(await getDoc(ref(bob,root+'/members/alice'))).data();assert.equal(member.clayAvatar,'river');assert.equal(member.photoURL,null);
  await assertSucceeds(deleteDoc(ref(bob,root+'/members/alice')));await assertFails(updateDoc(ref(alice,root+'/members/alice'),{clayAvatar:'classic'}));
 });
 
