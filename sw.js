@@ -7,7 +7,7 @@
 // This comment-only change exists solely to produce a new commit so Pages
 // retries the deploy from scratch.
 
-const CACHE_VERSION = 'pondo-v201';
+const CACHE_VERSION = 'pondo-v202';
 // Cache Storage is shared by every app on this origin. Only prune our own versions.
 const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 // Versioned script URLs prevent a new HTML shell from loading stale cached code.
@@ -19,10 +19,10 @@ const APP_SHELL = [
   './assets/clay-avatar-sunny.png',
   './assets/clay-avatar-blossom.png',
   './assets/clay-avatar-sky.png',
-  './assets/clay-avatar-river.svg',
-  './assets/clay-avatar-ember.svg',
-  './assets/clay-avatar-olive.svg',
-  './assets/clay-avatar-lilac.svg',
+  './assets/clay-avatar-river.png',
+  './assets/clay-avatar-ember.png',
+  './assets/clay-avatar-olive.png',
+  './assets/clay-avatar-lilac.png',
   './clay-avatar.mjs',
   './clay-avatar.mjs?v=200',
   './member-account-ui.js',
