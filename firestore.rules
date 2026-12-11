@@ -208,11 +208,12 @@ service cloud.firestore {
                        && getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.usedCount
                           == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.usedCount + 1));
 
-        // A member may update only their own preset avatar; this never changes
+        // A member may update only their own preset avatar and photoURL; this never changes
         // role, identity, or any other membership field.
         allow update: if isMember(orgId) && uid() == memberId
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clayAvatar'])
-          && request.resource.data.clayAvatar in ['classic','sunny','blossom','sky'];
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clayAvatar','photoURL'])
+          && (!('clayAvatar' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.clayAvatar in ['classic','sunny','blossom','sky'])
+          && (!('photoURL' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.photoURL == null || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500));
 
         // Role changes must create their immutable workspace history entry in
         // the same commit. Older clients must update before changing roles.
