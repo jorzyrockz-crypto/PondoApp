@@ -213,7 +213,7 @@ service cloud.firestore {
         allow update: if isMember(orgId) && uid() == memberId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clayAvatar','photoURL'])
           && (!('clayAvatar' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.clayAvatar in ['classic','sunny','blossom','sky','river','ember','olive','lilac','account'])
-          && (!('photoURL' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.photoURL == null || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500));
+          && (!('photoURL' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.photoURL == null || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2048));
 
         // Role changes must create their immutable workspace history entry in
         // the same commit. Older clients must update before changing roles.
