@@ -8,7 +8,7 @@ export function createClayAvatarService({db,api,getUser,getState,online=()=>true
  const memberRef=(org,uid)=>doc(db,'organizations',org,'members',uid);
  async function load(){const u=getUser(),uid=u?.uid;if(!uid||!online())return null;const snap=await getDocFromServer(userRef(uid));if(getUser()?.uid!==uid)return null;const id=snap.exists()?snap.data().clayAvatar:null;return valid(id)?id:(u.photoURL?'account':'classic');}
  async function save(id){const u=getUser(),s=getState(),uid=u?.uid,orgId=s?.orgId||null;if(!valid(id)||!uid||!online()||!current(uid,orgId))throw Error('Connect and confirm your workspace to change your avatar.');if(id==='account'&&!u.photoURL)throw Error('Your online account does not have a profile photo.');
-  await runTransaction(db,async tx=>{if(!current(uid,orgId))throw Error('Account or workspace changed.');if(orgId){const member=await tx.get(memberRef(orgId,uid));if(!member.exists())throw Error('Workspace membership could not be confirmed.');}if(!current(uid,orgId))throw Error('Account or workspace changed.');tx.set(userRef(uid),{clayAvatar:id},{merge:true});if(orgId)tx.update(memberRef(orgId,uid),{clayAvatar:id});});
+  await runTransaction(db,async tx=>{if(!current(uid,orgId))throw Error('Account or workspace changed.');if(orgId){const member=await tx.get(memberRef(orgId,uid));if(!member.exists())throw Error('Workspace membership could not be confirmed.');}if(!current(uid,orgId))throw Error('Account or workspace changed.');tx.set(userRef(uid),{clayAvatar:id},{merge:true});if(orgId)tx.update(memberRef(orgId,uid),{clayAvatar:id,photoURL:id==='account'?(u.photoURL||null):null});});
   return {uid,orgId,id};
  }
  // Refresh each workspace when opened, reading the authoritative profile inside
