@@ -14,7 +14,7 @@ export function createClayAvatarService({db,api,getUser,getState,online=()=>true
  // Refresh each workspace when opened, reading the authoritative profile inside
  // the transaction so a stale device cannot overwrite a newer selection.
  async function syncWorkspace(){const u=getUser(),s=getState(),uid=u?.uid,orgId=s?.orgId||null;if(!uid||!orgId||!online()||!current(uid,orgId))return false;
-  await runTransaction(db,async tx=>{if(!current(uid,orgId))throw Error('Account or workspace changed.');const [profile,member]=await Promise.all([tx.get(userRef(uid)),tx.get(memberRef(orgId,uid))]);if(!current(uid,orgId)||!member.exists())throw Error('Workspace membership changed.');const id=profile.exists()?profile.data().clayAvatar:null,nextPhoto=u.photoURL||null,updates={};if(valid(id)&&member.data().clayAvatar!==id)updates.clayAvatar=id;if((member.data().photoURL||null)!==nextPhoto)updates.photoURL=nextPhoto;if(Object.keys(updates).length)tx.update(memberRef(orgId,uid),updates);});
+  await runTransaction(db,async tx=>{if(!current(uid,orgId))throw Error('Account or workspace changed.');const [profile,member]=await Promise.all([tx.get(userRef(uid)),tx.get(memberRef(orgId,uid))]);if(!current(uid,orgId)||!member.exists())throw Error('Workspace membership changed.');const storedId=profile.exists()?profile.data().clayAvatar:null,id=valid(storedId)?storedId:(u.photoURL?'account':'classic'),nextPhoto=id==='account'?(u.photoURL||null):null,updates={};if(member.data().clayAvatar!==id)updates.clayAvatar=id;if((member.data().photoURL||null)!==nextPhoto)updates.photoURL=nextPhoto;if(Object.keys(updates).length)tx.update(memberRef(orgId,uid),updates);});
   return true;
  }
  return {load,save,syncWorkspace};
