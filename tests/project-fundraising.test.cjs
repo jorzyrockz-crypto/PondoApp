@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
 const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,`${a} to ${b}`);return html.slice(i,j)};
-const accounting=slice('function fundCash(', 'function payablePaid(')+slice('function fundraisingAllocated(', 'function setAllocation(');
+const accounting=slice('function fundCash(', 'function payablePaid(')+slice('function fundraisingAllocated(', 'async function assignExistingTransaction(');
 const paid=slice('function contributionPaid(', 'function contributionDueInfo(');
 const handler=slice('let contributionReceiptReading=false;', 'async function voidContributionPayment(');
 const voidFns=slice('function canVoidFundraising(', 'function renderAudit(');
@@ -23,6 +23,23 @@ test('voiding an unspent fundraising receipt reverses payment, cash and allocati
 });
 test('voiding a fundraiser receipt is blocked if project spending depends on it',async()=>{
  const t=setup(),c=t.context;await submit(t);c.txs.push({id:'spent',fundId:'f',projectId:'p',type:'OUT',amount:60,date:'2026-02-04'});await c.voidTransaction(c.txs[0].id);assert.equal(c.txs.length,2);assert.equal(c.contributionPayments.length,1);assert.equal(c.allocationAmount('f','p'),11550);assert.match(t.alerts[0],/Cannot void/);
+});
+test('allocateFromContribution allocates from personal collections, rejects overdrafts, and cleans up on unallocate',()=>{
+ const t=setup(),c=t.context;
+ c.contributionActivities.push({id:'std',title:'Dues',fundraising:false});
+ c.contributors.push({id:'p1',activityId:'std',name:'Sam',expected:200});
+ c.contributionPayments.push({id:'m1',contributorId:'p1',amount:120,method:'personal',date:'2026-02-01'});
+ c.localDate=()=>'2026-02-02';c.isDonationFund=()=>false;c.CARD_COLOR_NAMES=['emerald'];
+ assert.equal(c.allocateFromContribution('p','std','150'),false);
+ assert.ok(t.alerts.length>0);
+ assert.equal(c.allocateFromContribution('p','std','80'),true);
+ assert.equal(c.contributionAvailableForFund('std'),4000);
+ const createdFund=c.funds.find(f=>f.sourceType==='contribution'&&f.sourceId==='std');
+ assert.ok(createdFund);
+ assert.equal(c.allocationAmount(createdFund.id,'p'),8000);
+ assert.equal(c.setAllocation('p',createdFund.id,'0'),true);
+ assert.equal(c.funds.some(f=>f.id===createdFund.id),false);
+ assert.equal(c.contributionAvailableForFund('std'),12000);
 });
 test('the project activity choice, safe cascade guard and backup invariants remain explicit',()=>{
  assert.match(html,/fundraiser-btn/);assert.match(html,/a\.fundraising&&method!=='raised'/);assert.match(html,/checkFundraisingDeletion\('project',id\)/);assert.match(html,/Fundraising receipts exceed their project allocation/);assert.match(html,/Record fundraising payments individually/);assert.match(html,/a\.fundraising\?'Fundraising for project: '/);
