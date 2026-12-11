@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync('index.html','utf8');
 const slice=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,`${a} to ${b}`);return html.slice(i,j)};
 const accounting=slice('function fundCash(', 'function payablePaid(')+slice('function fundraisingAllocated(', 'function setAllocation(');
-const paid=slice('function contributionPaid(', 'function contributionTotals(');
+const paid=slice('function contributionPaid(', 'function contributionDueInfo(');
 const handler=slice('let contributionReceiptReading=false;', 'async function voidContributionPayment(');
 const voidFns=slice('function canVoidFundraising(', 'function renderAudit(');
 function setup(){
@@ -26,6 +26,19 @@ test('voiding a fundraiser receipt is blocked if project spending depends on it'
 });
 test('the project activity choice, safe cascade guard and backup invariants remain explicit',()=>{
  assert.match(html,/fundraiser-btn/);assert.match(html,/a\.fundraising&&method!=='raised'/);assert.match(html,/checkFundraisingDeletion\('project',id\)/);assert.match(html,/Fundraising receipts exceed their project allocation/);assert.match(html,/Record fundraising payments individually/);assert.match(html,/a\.fundraising\?'Fundraising for project: '/);
+});
+test('contributionAvailableForFund and projectLinkedPersonalTotal enforce invariants without double counting',()=>{
+ const t=setup(),c=t.context;
+ c.contributionActivities.push({id:'std',title:'Dues',fundraising:false,projectId:'p'});
+ c.contributors.push({id:'p1',activityId:'std',name:'Sam',expected:200});
+ c.contributionPayments.push({id:'m1',contributorId:'p1',amount:150,method:'personal',date:'2026-02-01'});
+ assert.equal(c.contributionAvailableForFund('std'),15000);
+ assert.equal(c.projectLinkedPersonalTotal('p'),15000);
+ assert.equal(c.allocationAmount('f','p'),4000);
+ assert.equal(c.fundCash('f'),10000);
+ c.funds.push({id:'f2',initialAmount:60,sourceType:'contribution',sourceId:'std'});
+ assert.equal(c.contributionAvailableForFund('std'),9000);
+ assert.equal(c.contributionAvailableForFund('std','f2'),15000);
 });
 
 test('manual allocation cannot release funds backed by fundraising receipts',async()=>{
