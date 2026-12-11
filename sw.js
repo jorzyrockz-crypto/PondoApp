@@ -24,7 +24,7 @@ const APP_SHELL = [
   './assets/clay-avatar-olive.svg',
   './assets/clay-avatar-lilac.svg',
   './clay-avatar.mjs',
-  './clay-avatar.mjs?v=201',
+  './clay-avatar.mjs?v=200',
   './member-account-ui.js',
   './member-account-ui.js?v=200',
   './member-payment-claims.mjs',
@@ -182,7 +182,7 @@ self.addEventListener('activate', (event) => {
       const obsolete = keys.filter((key) => PONDO_CACHE_NAME.test(key) && key !== CACHE_VERSION);
       if (obsolete.length) {
         // Best-effort marker for the About panel; never prevent activation if storage is unavailable.
-        try { const cache = await caches.open(CACHE_VERSION); await cache.put('./.pondo-update-ready-v201', new Response('updated')); } catch (err) { console.warn('Could not record update marker:', err); }
+        try { const cache = await caches.open(CACHE_VERSION); await cache.put('./.pondo-update-ready-v200', new Response('updated')); } catch (err) { console.warn('Could not record update marker:', err); }
       }
       await Promise.all(obsolete.map((key) => caches.delete(key)));
     }).then(() => self.clients.claim())
