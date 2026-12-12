@@ -15,8 +15,9 @@
  function row(parent,title,details,options={}){const r=document.createElement('div');r.className='member-row';const icon=document.createElement('span');icon.className='member-row-icon';icon.setAttribute('aria-hidden','true');if(options.avatar){const img=document.createElement('img');img.src=options.avatar;img.alt='';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';icon.append(img);}else{icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[options.icon||'person']+'</svg>';}const content=document.createElement('div');content.className='member-row-main';content.append(text('strong',title),text('p',details));r.append(icon,content);if(options.status)r.append(badge(options.status,options.tone));parent.append(r);return r;}
  function resetSummary(label='Unavailable until confirmed online.'){
   for(const id of ['memberExpected','memberPaid','memberOutstanding','memberDeathTotal'])$(id).textContent='Unavailable';
-  $('memberExpectedDetail').textContent=label;$('memberPaidDetail').textContent=label;$('memberProgress').style.width='0%';
-  $('memberOutstandingCard').classList.remove('member-kpi-due');for(const id of ['memberOutstandingStatus','memberDeathStatus']){$(id).textContent='Review needed';$(id).className='dashboard-contribution-badge';}
+  $('memberLinks').textContent='—';
+  $('memberExpectedDetail').textContent=label;$('memberPaidDetail').textContent=label;$('memberLinksDetail').textContent=label;$('memberProgress').style.width='0%';
+  $('memberOutstandingCard').classList.remove('member-kpi-due');for(const id of ['memberOutstandingStatus','memberDeathStatus','memberLinksStatus']){$(id).textContent='Review needed';$(id).className='dashboard-contribution-badge';}
  }
  function setBadge(id,label,tone=''){const e=$(id);e.textContent=label;e.className='dashboard-contribution-badge'+(tone?' '+tone:'');}
  function sumSafe(items,field){return items.reduce((n,x)=>n===null||!Number.isSafeInteger(x[field])||!Number.isSafeInteger(n+x[field])?null:n+x[field],0);}
@@ -43,12 +44,19 @@
   const s=team();if(!refundReady()||captured?.org!==s.orgId||captured.uid!==s.uid||payload?.uid!==s.uid||!['pending','approved','rejected'].includes(result))return;
   if(refundWatchScope!==scope())syncRefundWatch();if(!refundView.items?.some(x=>x.id===id&&x.uid===s.uid))confirmedRefunds.set(id,{...payload,id,status:result});renderOwnRefunds();
  }
- function projection(snapshot,links,member){
+ function statementData(snapshot,links){
   const history=window.memberRefundHistorySummary?.(),pending=window.memberRefundPendingSummary?.();
   const refunds=buildRefundTransparencyRows(snapshot.payables,snapshot.txs,snapshot.auditLog,[...(history?.items||[]),...(pending?.items||[])]);
-  const data={activities:snapshot.contributionActivities,contributors:snapshot.contributors,payments:snapshot.contributionPayments,transactions:snapshot.txs,otherPayments:snapshot.otherPayments,handovers:[],audits:snapshot.auditLog,refundRows:refunds,identityLinks:links};
+  return {activities:snapshot.contributionActivities,contributors:snapshot.contributors,payments:snapshot.contributionPayments,transactions:snapshot.txs,otherPayments:snapshot.otherPayments,handovers:[],audits:snapshot.auditLog,refundRows:refunds,identityLinks:links};
+ }
+ function projection(snapshot,links,member){
+  const data=statementData(snapshot,links);
   const candidates=window.PondoAccountStatement.candidates(data,member,'').filter(c=>c.linked&&c.linkKind==='identity');
   return window.PondoAccountStatement.project(data,candidates.map(c=>c.key),'','');
+ }
+ // Records that match this member but are not identity-linked yet.
+ function unlinkedCandidateCount(snapshot,links,member){
+  return window.PondoAccountStatement.candidates(statementData(snapshot,links),member,'').filter(c=>!c.linked).length;
  }
  function noData(target,message,claim=false){const box=document.createElement('div');box.className='member-empty';box.append(text('p',message));if(claim)box.append(button('+ Claim',openClaim));target.replaceChildren(box);}
  function renderMember(){
@@ -68,6 +76,10 @@
   const deathComplete=deathLinks.length>0&&deathLinks.every(x=>sourceSet?.has(x.sourceType+'~'+x.sourceId))&&report.death.length>0,deathTotal=deathComplete?sumSafe(report.death,'amount'):null;
   $('memberDeathTotal').textContent=money(deathTotal);const awaiting=report.death.some(d=>d.status==='Awaiting handover'),awaitingPayment=report.death.some(d=>d.status==='Awaiting payment'),handed=report.death.some(d=>d.status.startsWith('Handed over'));
   setBadge('memberDeathStatus',!deathLinks.length?'No linked payments':deathTotal===null?'Review needed':handed&&(awaiting||awaitingPayment)?'Mixed handover status':awaiting?'Awaiting handover':awaitingPayment?'Awaiting payment':'Completed',deathTotal===null?'':awaiting||awaitingPayment?'soon':'complete');
+  const linkCount=view.links.length,missingSources=sourceSet?view.links.filter(l=>!sourceSet.has(l.sourceType+'~'+l.sourceId)).length:0,unlinked=unlinkedCandidateCount(snap,view.links,mine),possible=linkCount+unlinked;
+  $('memberLinks').textContent=linkCount+' / '+possible;
+  $('memberLinksDetail').textContent=!possible?'No matching records found yet.':!unlinked&&!missingSources?'All matched records are linked.':[linkCount+' linked',unlinked?unlinked+' not linked yet':'',missingSources?missingSources+' missing source':''].filter(Boolean).join(' · ');
+  setBadge('memberLinksStatus',!possible?'No records':!unlinked&&!missingSources?'All linked':'Review needed',!possible?'':!unlinked&&!missingSources?'complete':'soon');
   const list=$('memberContributions');list.replaceChildren();
   if(!report.contributions.length)noData(list,'No confirmed contribution links. Ask an Owner or AO to review your records.');
   for(const c of report.contributions){const ps=pending.filter(p=>p.contributorId===c.id),p=sumSafe(ps,'amountCents'),status=ps.length?'Pending review':view.more?'Claims incomplete':c.balance===null?'Review needed':c.balance>0?'Unpaid':c.balance<0?'Credit balance':'Paid',a=snap.contributionActivities.find(x=>x.id===c.activityId),eligible=!!(a&&!a.fundraising&&!a.archived&&c.balance!==null&&c.balance>0),r=row(list,c.title+(c.period?' · '+c.period:''),(c.archived?'Archived · ':'')+'Expected '+money(c.expected)+' · Recorded paid '+money(c.paid)+' · Outstanding '+money(c.balance)+' · Pending claims '+(view.more?'incomplete':money(p)),{icon:'contribution',status,tone:c.balance===null||view.more&&!ps.length?'':ps.length||c.balance>0?'soon':'complete'});if(eligible){r.classList.add('member-row-clickable');r.setAttribute('role','button');r.tabIndex=0;r.setAttribute('aria-label',c.title+(c.period?' '+c.period:'')+', Outstanding '+money(c.balance)+'. Report a payment');r.querySelector('.member-row-main').append(text('span','Report a payment','member-row-cue'));r.onclick=()=>openClaim(c.id,r);r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openClaim(c.id,r);}};}}
