@@ -21,6 +21,28 @@
   for(const r of data.refundRows||[]){if(typeof r?.id!=='string'||r.conflict)continue;const target=status('refundRecipient',r.id);if(r.payeeUid&&target&&r.payeeUid!==target)continue;const recipient=r.payeeUid||target,linked=!!member?.uid&&recipient===member.uid;if(!linked&&(recipient||!matches(r.payee)))continue;out.push({key:key('refund',r.id),kind:'refund',name:r.payee||'Recorded recipient',description:(r.description||'Refund')+' · Record '+r.id,date:text(r.date),amount:Number.isSafeInteger(r.amount)?r.amount:null,linked,linkKind:target?'identity':'',sample:!!r.bill?.sampleData});}
   return out.sort((a,b)=>a.kind.localeCompare(b.kind)||a.description.localeCompare(b.description)||a.date.localeCompare(b.date)||a.key.localeCompare(b.key));
  }
+ // A confirmed empty register is different from an unconfirmed/missing source.
+ // Name matches are review candidates only; they never contribute to the total.
+ function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true}={}){
+  const reasons=[],links=(Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid===member?.uid),entries=[],unresolved=[];
+  if(!linksConfirmed)reasons.push(reason||'Death Aid identity links have not been confirmed online.');
+  if(!member?.uid)reasons.push('Your workspace member profile is not confirmed. Refresh Team after joining or switching workspaces.');
+  const activities=data?.activities;
+  let valid=complete&&Array.isArray(activities)&&Array.isArray(data?.identityLinks),total=0;
+  const activityIds=new Set(),ids=new Set(),linked=new Set(links.map(l=>l.sourceId)),targets=new Map((Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid).map(l=>[l.sourceId,l.targetUid]));
+  for(const a of Array.isArray(activities)?activities:[]){if(!a||typeof a!=='object'){valid=false;continue;}if(a.deathAid==null)continue;if(typeof a.id!=='string'||!a.id||activityIds.has(a.id))valid=false;activityIds.add(a.id);if(!Array.isArray(a.deathAid?.payments)){valid=false;continue;}
+   for(const p of a.deathAid.payments){if(!p||typeof p!=='object'){valid=false;continue;}if(typeof p.id!=='string'||!p.id||typeof p.memberId!=='string'||!p.memberId)valid=false;const mine=linked.has(p.memberId),suggested=!targets.has(p.memberId)&&norm(member?.displayName)&&norm(p.name)===norm(member.displayName);if(!mine&&!suggested)continue;
+    if(suggested)unresolved.push({activityId:a.id,paymentId:p.id,memberId:p.memberId,name:p.name});
+    if(!mine)continue;entries.push({activity:a,payment:p});const n=money(p.amount),id=key(a.id,p.id);
+    if(typeof a.id!=='string'||!a.id||typeof p.id!=='string'||!p.id||ids.has(id)||n===null||n<0||!Number.isSafeInteger(total+n)){valid=false;continue;}ids.add(id);total+=n;
+   }
+  }
+  if(!valid)reasons.push('Death Aid records are incomplete, truncated, or contain invalid/duplicate payment entries. Sync and review the register before relying on a total.');
+  const missing=links.filter(l=>!entries.some(e=>e.payment.memberId===l.sourceId));
+  for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' has no payment entries in the loaded register. Review this exact source ID; confirming the link alone does not restore its entries.');
+  if(unresolved.length)reasons.push(unresolved.length+' unreviewed Death Aid name-match candidate(s): '+unresolved.map(p=>'member ID '+(p.memberId||'missing')+' in activity '+(p.activityId||'missing')).join('; ')+'. Review the recorded identity in Team; a name match is not a verified link.');
+  return {total:reasons.length?null:total,reasons,links,missing,unresolved,entries,empty:!reasons.length&&!entries.length};
+ }
  function project(data,choices,from,to){
   const selected=new Set(choices),result={contributions:[],death:[],other:[],refunds:[],donations:[],transactions:[],handovers:[],voids:[],undatedExcluded:0};
   function inRange(value){const date=text(value).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){if(from||to){result.undatedExcluded++;return false}return true;}return (!from||date>=from)&&(!to||date<=to);}
@@ -42,5 +64,5 @@
   if(hideEmpty&&visible.contributions&&!has.contributionPayments)empty.unshift('contributionPayments');
   return {visible,empty};
  }
- return {candidates,project,visibleSections};
+ return {candidates,project,visibleSections,deathSummary};
 });
