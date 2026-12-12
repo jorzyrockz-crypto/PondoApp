@@ -519,3 +519,22 @@ test('only owner and AO may reject pending payment claims with a reason',async()
  await seed({[root]:{name:'Rejections'},[`${root}/members/member`]:{uid:'member',role:'member'},[`${root}/members/owner`]:{uid:'owner',role:'owner'},[`${root}/members/ao`]:{uid:'ao',role:'disbursing'},[`${root}/members/pm`]:{uid:'pm',role:'project-manager'},[`${root}/memberPaymentClaims/${id}`]:{uid:'member',contributorId:'cp1',activityId:'act1',amountCents:100,channel:'Cash',reference:'',paymentDate:'2026-01-01',status:'pending'}});
  const owner=client('owner'),pm=client('pm'),claim=`${root}/memberPaymentClaims/${id}`;await assertFails(updateDoc(ref(pm,claim),{status:'rejected',decidedBy:'pm',decidedAt:serverTimestamp(),decisionReason:'Duplicate'}));await assertFails(updateDoc(ref(owner,claim),{status:'rejected',decidedBy:'owner',decidedAt:serverTimestamp(),decisionReason:''}));await assertSucceeds(updateDoc(ref(owner,claim),{status:'rejected',decidedBy:'owner',decidedAt:serverTimestamp(),decisionReason:'Duplicate'}));
 });
+
+// Restoration remains account-bound even when a client bypasses the UI.
+test('restore checkpoints require atomic removal and restore invites reject forwarded or stale acceptance',async()=>{
+ const org='restore-org',base='organizations/'+org;
+ await seed({[base]:{name:'Restore workspace',createdBy:'owner'},[base+'/members/owner']:{uid:'owner',role:'owner'},[base+'/members/member']:{uid:'member',role:'member',email:'member@example.test',displayName:'Member'},[base+'/members/reviewer']:{uid:'reviewer',role:'reviewer'}});
+ const owner=client('owner'),member=client('member'),other=client('other'),reviewer=client('reviewer');
+ const checkpoint={uid:'member',email:'member@example.test',displayName:'Member',previousRole:'member',removedBy:'owner',removedAt:serverTimestamp(),removalId:'removal1'};
+ await assertFails(setDoc(ref(owner,base+'/removedMembers/member'),checkpoint));
+ const remove=writeBatch(owner);remove.set(ref(owner,base+'/removedMembers/member'),checkpoint);remove.delete(ref(owner,base+'/members/member'));await assertSucceeds(remove.commit());
+ await assertSucceeds(getDoc(ref(member,base+'/removedMembers/member')));await assertFails(getDocs(collection(member,base+'/removedMembers')));await assertFails(getDocs(collection(reviewer,base+'/removedMembers')));
+ const invitation={orgId:org,role:'member',createdBy:'owner',createdAt:serverTimestamp(),usedCount:0,maxUses:1,revoked:false,expiresAt:null,targetUid:'member',removalId:'removal1'};
+ await assertFails(setDoc(ref(reviewer,'invites/restore'),invitation));await assertFails(setDoc(ref(owner,'invites/wrong-checkpoint'),{...invitation,removalId:'old'}));await assertSucceeds(setDoc(ref(owner,'invites/restore'),invitation));
+ const redeem=(db,uid)=>{const b=writeBatch(db);b.set(ref(db,base+'/members/'+uid),{uid,role:'member',inviteCode:'restore'});b.update(ref(db,'invites/restore'),{usedCount:1});return b.commit()};
+ await assertFails(redeem(other,'other'));await assertFails(setDoc(ref(member,base+'/members/member'),{uid:'member',role:'member',inviteCode:'restore'}));
+ // A later removal checkpoint makes an otherwise unused link stale.
+ await seed({[base+'/removedMembers/member']:{...checkpoint,removedAt:new Date(),removalId:'removal2'}});await assertFails(redeem(member,'member'));
+ await seed({[base+'/removedMembers/member']:{...checkpoint,removedAt:new Date()}});await assertSucceeds(redeem(member,'member'));
+ await assertFails(updateDoc(ref(member,'invites/restore'),{usedCount:2}));
+});

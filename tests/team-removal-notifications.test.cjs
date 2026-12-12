@@ -8,7 +8,7 @@ function removal(){
  vm.runInNewContext(src,c);return {c,state,ops,messages,pushed,pending};
 }
 test('confirmed owner removal atomically writes a notice and revokes membership',async()=>{
- const t=removal();await t.c.removeMember('member');assert.equal(t.ops.length,2);assert.equal(t.ops[0][2].kind,'removed');assert.equal(t.ops[0][2].actorUid,'owner');assert.equal(t.ops[1][0],'delete');assert.equal(t.ops[1][1][1],'org');assert.match(t.messages[0],/Member removed/);assert.equal(t.pushed.length,1);
+ const t=removal();await t.c.removeMember('member');assert.equal(t.ops.length,3);assert.equal(t.ops[0][2].kind,'removed');assert.equal(t.ops[0][2].actorUid,'owner');assert.equal(t.ops[1][1][2],'removedMembers');assert.equal(t.ops[1][2].uid,'member');assert.equal(t.ops[2][0],'delete');assert.equal(t.ops[2][1][1],'org');assert.match(t.messages[0],/Member removed/);assert.equal(t.pushed.length,1);
 });
 test('failed removal never claims success and unconfirmed/offline actors cannot write',async()=>{
  const t=removal();t.c.runTransaction=async()=>{throw Error('denied')};await t.c.removeMember('member');assert.match(t.messages[0],/could not be confirmed/i);assert.equal(t.pushed.length,0);assert.equal(t.pending.size,0);

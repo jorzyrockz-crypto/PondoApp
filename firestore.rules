@@ -58,6 +58,15 @@ service cloud.firestore {
     function orgPath(orgId) { return /databases/$(database)/documents/organizations/$(orgId); }
     function memberPath(orgId, userId) { return /databases/$(database)/documents/organizations/$(orgId)/members/$(userId); }
     function joinPath(orgId, userId) { return /databases/$(database)/documents/organizations/$(orgId)/joinRequests/$(userId); }
+    // Target-bound restoration invites cannot be redeemed by a forwarded recipient,
+    // or reused after a subsequent removal of the same account.
+    function validInviteRecipient(invite, userId) {
+      return invite.get('targetUid', null) == null || (
+        invite.targetUid == userId
+        && exists(/databases/$(database)/documents/organizations/$(invite.orgId)/removedMembers/$(userId))
+        && get(/databases/$(database)/documents/organizations/$(invite.orgId)/removedMembers/$(userId)).data.removalId == invite.removalId
+        && invite.maxUses == 1);
+    }
     function validOrgName(name, orgId) {
       return name is string && name.size() > 0 && name.size() <= 120
              && name.matches('^[^/\\s]+( [^/\\s]+)*$')
@@ -170,6 +179,26 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // Current removal checkpoint, not financial data. Updated atomically with
+      // removal; a later removal invalidates every earlier restoration invite.
+      match /removedMembers/{memberId} {
+        allow get: if isOwner(orgId) || (signedIn() && uid() == memberId);
+        allow list: if isOwner(orgId);
+        allow create, update: if isOwner(orgId) && memberId != uid()
+          && exists(memberPath(orgId, memberId))
+          && !existsAfter(memberPath(orgId, memberId))
+          && request.resource.data.keys().hasOnly(['uid','email','displayName','previousRole','removedBy','removedAt','removalId'])
+          && request.resource.data.uid == memberId
+          && request.resource.data.email == get(memberPath(orgId, memberId)).data.get('email', null)
+          && request.resource.data.displayName == get(memberPath(orgId, memberId)).data.get('displayName', null)
+          && request.resource.data.previousRole == get(memberPath(orgId, memberId)).data.role
+          && request.resource.data.removedBy == uid()
+          && request.resource.data.removedAt == request.time
+          && request.resource.data.removalId is string
+          && request.resource.data.removalId.size() > 0 && request.resource.data.removalId.size() <= 128;
+        allow delete: if false;
+      }
+
       match /members/{memberId} {
         // Members can list each other; a user can always check their own
         // membership doc (even if it doesn't exist, e.g. after being removed).
@@ -198,6 +227,7 @@ service cloud.firestore {
                        && request.resource.data.inviteCode is string
                        && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager', 'member']
                        && request.resource.data.role == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.role
+                       && validInviteRecipient(get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data, memberId)
                        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.orgId == orgId
                        && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.revoked == false
                        && (get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.expiresAt == null
@@ -538,6 +568,8 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn() && request.resource.data.createdBy == uid() && isOwner(request.resource.data.orgId)
                     && request.resource.data.role in ['reviewer', 'disbursing', 'project-manager', 'member']
+                    && validInviteRecipient(request.resource.data, request.resource.data.get('targetUid', uid()))
+                    && (request.resource.data.get('targetUid', null) == null || !exists(memberPath(request.resource.data.orgId, request.resource.data.targetUid)))
                     && request.resource.data.usedCount == 0 && request.resource.data.revoked == false
                     && (request.resource.data.maxUses == null || (request.resource.data.maxUses is int && request.resource.data.maxUses > 0))
                     && (request.resource.data.expiresAt == null || request.resource.data.expiresAt is timestamp);
@@ -545,6 +577,7 @@ service cloud.firestore {
       allow update: if signedIn()
                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedCount'])
                      && request.resource.data.usedCount == resource.data.usedCount + 1
+                     && validInviteRecipient(resource.data, uid())
                      && resource.data.revoked == false
                      && (resource.data.expiresAt == null || request.time < resource.data.expiresAt)
                      && (resource.data.maxUses == null || resource.data.usedCount < resource.data.maxUses)
