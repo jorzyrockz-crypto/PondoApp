@@ -12156,7 +12156,7 @@ function renderPersonalDeathTransactions(query,filter){
  const rows=deathAidActivities().flatMap(a=>a.deathAid.payments.filter(p=>p.source!=='fund').map(p=>({a,p}))).filter(({a,p})=>!query||[a.deathAid.subject,p.name,p.position,p.method,p.collectedBy].some(v=>String(v||'').toLowerCase().includes(query))).sort((x,y)=>y.p.date.localeCompare(x.p.date));
  count.textContent=rows.length+' personal payment'+(rows.length===1?'':'s');
  if(!rows.length){const note=document.createElement('p');note.className='personal-death-empty';note.textContent='No personal Death Aid payments match this view.';list.appendChild(note);return;}
- rows.forEach(({a,p})=>{const row=document.createElement('article');row.className='personal-death-entry';const primary=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),amount=document.createElement('span');primary.className='personal-death-primary';icon.className='tx-icon personal-death-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=LICON('heart','currentColor',20);info.className='personal-death-copy';title.textContent=p.name+' · Death Aid: '+a.deathAid.subject;meta.textContent=[p.date,'Personal payment · no fund impact',p.method,p.remittance?'Handed over '+p.remittance.date:'Awaiting handover'].filter(Boolean).join(' · ');amount.className='personal-death-amount';amount.textContent=fmt(p.amount);info.append(title,meta);primary.append(icon,info);row.append(primary,amount);list.appendChild(row)});
+ rows.forEach(({a,p})=>{const row=document.createElement('article');row.className='personal-death-entry';const primary=document.createElement('div'),icon=document.createElement('span'),info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),amount=document.createElement('span');primary.className='personal-death-primary';icon.className='tx-icon personal-death-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=LICON('heart','currentColor',20);info.className='personal-death-copy';title.textContent=p.name+' · Death Aid: '+a.deathAid.subject;meta.textContent=[p.date,'Personal payment · no fund impact',p.method,p.remittance?'Handed over '+p.remittance.date:(Number(p.amount)||0)>0?'Awaiting handover':'Awaiting payment'].filter(Boolean).join(' · ');amount.className='personal-death-amount';amount.textContent=fmt(p.amount);info.append(title,meta);primary.append(icon,info);row.append(primary,amount);list.appendChild(row)});
 }
 function cashDonationUsage(rows){
  const ids=new Set(rows.filter(t=>isDonationFund(funds.find(f=>f.id===t.fundId))).map(t=>t.fundId));
@@ -13735,7 +13735,7 @@ function renderDeathAidDetail(){
  const wrap=document.createElement('div');wrap.className='death-detail-table-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Member payment table; scroll sideways for all columns');
  const table=document.createElement('table');table.className='death-detail-table';table.setAttribute('aria-label','Payments for '+d.subject);table.innerHTML='<thead><tr><th scope="col">Member</th><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Source / channel</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody></tbody>';
  const body=table.querySelector('tbody');p.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(payment=>{
-  const source=payment.source==='fund'?'Fund: '+(funds.find(f=>f.id===payment.fundId)?.name||'Unknown fund'):'Personal contribution',status=payment.remittance?'Handed over '+payment.remittance.date:'Awaiting handover',row=document.createElement('tr');row.className='death-detail-row';
+  const source=payment.source==='fund'?'Fund: '+(funds.find(f=>f.id===payment.fundId)?.name||'Unknown fund'):'Personal contribution',status=payment.remittance?'Handed over '+payment.remittance.date:(Number(payment.amount)||0)>0?'Awaiting handover':'Awaiting payment',row=document.createElement('tr');row.className='death-detail-row';
   row.innerHTML=`<td><strong>${escapeText(payment.name)}</strong>${payment.position?`<small>${escapeText(payment.position)}</small>`:''}</td><td>${escapeText(payment.date)}</td><td class="death-detail-amount">${escapeText(fmt(payment.amount))}</td><td>${escapeText(source)}${payment.method?`<small>Channel: ${escapeText(payment.method)}</small>`:''}${payment.collectedBy?`<small>Collected by: ${escapeText(payment.collectedBy)}</small>`:''}</td><td class="death-detail-status">${escapeText(status)}</td><td><div class="death-detail-row-actions"></div></td>`;
   const actions=row.querySelector('.death-detail-row-actions'),description=payment.name+' · '+fmt(payment.amount)+' · '+payment.date,receipt=document.createElement('button');receipt.type='button';receipt.className='btn btn-light';receipt.textContent='Print';receipt.setAttribute('aria-label','Print receipt for '+description);receipt.onclick=()=>printDeathAidPaymentReceipt(a.id,payment.id);actions.appendChild(receipt);
   if(!payment.remittance&&deathAidCanWrite()){const undo=document.createElement('button');undo.type='button';undo.className='btn btn-light death-aid-write';undo.textContent='Void';undo.setAttribute('aria-label','Void payment for '+description);undo.onclick=()=>voidDeathAidPayment(a.id,payment.id);actions.appendChild(undo)}body.appendChild(row);
@@ -13775,9 +13775,9 @@ async function prepopulateDeathAidOnlineMembers(id){
  if(!toAdd.length){appAlert('All online workspace members are already listed in this record.');return;}
  if(!await appConfirm('Add '+toAdd.length+' online workspace member(s) with ₱0.00?'))return;
  if(!deathAidCanWrite()||context!==deathAidContext()||!deathAidActivities().includes(a))return;
- const actor=currentActorStamp(),date=localDate();
- for(const m of toAdd){a.deathAid.payments.push({id:makeId('dap'),memberId:makeId('dam'),name:m.name,position:'',amount:0,date,method:'',collectedBy:'',source:'personal',...(actor?{createdBy:actor}:{})});}
- renderAll();openDeathAidDetail(id);
+ const actor=currentActorStamp(),date=localDate(),added=[];
+ for(const m of toAdd){const payment={id:makeId('dap'),memberId:makeId('dam'),name:m.name,position:'',amount:0,date,method:'',collectedBy:'',source:'personal',...(actor?{createdBy:actor}:{})};a.deathAid.payments.push(payment);added.push({type:'deathAidMember',sourceId:payment.memberId,targetUid:m.uid,name:payment.name,proof:{activityId:a.id,paymentId:payment.id,name:payment.name,amount:payment.amount,date:payment.date},memberName:m.name});}
+ renderAll();const s=window.pondoTeamState,saveTask=deathAidStorageSettled();if(added.length&&s?.orgId&&s.uid)window.pondoLinkReview?.afterSave({orgId:s.orgId,actor:s.uid},added,saveTask);const saved=await saveTask;openDeathAidDetail(id);if(!saved)appAlert('The payment list could not be safely saved. Export a backup and resolve the saving error before continuing; do not retry.');
 }
 async function saveDeathAidPayment(e,id){
  e.preventDefault();const form=e.currentTarget,context=deathAidContext(),session=form.dataset.session;if(form.dataset.saving||!deathAidCanWrite()||form.dataset.workspace!==context)return;form.dataset.saving='true';try{
@@ -15750,7 +15750,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v211';
+const PONDO_RECOVERY_SHELL='pondo-v212';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
