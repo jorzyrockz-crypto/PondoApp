@@ -10942,15 +10942,17 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./account-statement.js?v=200"></script>
 <script src="./offline-sync.js?v=200"></script>
 <script>
-// Keep this release number and the worker's cache version in sync each release.
+// release stays frozen for shell versioning; What's New reads the worker's live cache version.
 (function setupAboutPondo(){
  const release='200', seenKey='pondo_whats_new_seen', marker='./.pondo-update-ready-v'+release;
  const overlay=document.getElementById('aboutOverlay'), dialog=overlay.querySelector('.about-dialog');
  const close=document.getElementById('aboutClose'),check=document.getElementById('aboutCheckUpdate'),apply=document.getElementById('aboutApplyUpdate');
  const status=document.getElementById('aboutUpdateStatus'),shareStatus=document.getElementById('aboutShareStatus');
  let previousFocus=null, pending=false, timer=null, automatic=false;
- function seen(){try{return localStorage.getItem(seenKey)===release}catch(e){return false}}
- function acknowledge(){try{localStorage.setItem(seenKey,release)}catch(e){}}
+ let cacheVersion=null;
+ function workerCacheVersion(worker){return new Promise(resolve=>{if(!worker){resolve(null);return}const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data&&e.data.version||null);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}})}
+ function seen(){try{return localStorage.getItem(seenKey)===(cacheVersion||'pondo-v'+release)}catch(e){return false}}
+ function acknowledge(){try{localStorage.setItem(seenKey,cacheVersion||'pondo-v'+release)}catch(e){}}
  function refresh(){let updates=window.pondoAppUpdates;apply.hidden=!(updates&&updates.available());if(!apply.hidden)status.textContent='An app update is ready. Finish or save open forms before updating.'}
  window.pondoUpdateStateChanged=refresh;
  window.openPondoAbout=function(fromUpdate=false){
@@ -10974,7 +10976,9 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
     function changed(){if(worker.state==='activated'||worker.state==='redundant'){worker.removeEventListener('statechange',changed);resolve()}}
     worker.addEventListener('statechange',changed);changed();
    });
-   const cache=await caches.open('pondo-v'+release);
+   cacheVersion=await workerCacheVersion(worker);
+   if(seen())return;
+   const cache=await caches.open(cacheVersion||'pondo-v'+release);
    if(await cache.match(marker)){pending=true;clearTimeout(timer);showWhenSafe()}
   }catch(e){/* Optional release notes must never block the tracker. */}
  }
@@ -15752,7 +15756,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v207';
+const PONDO_RECOVERY_SHELL='pondo-v208';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
