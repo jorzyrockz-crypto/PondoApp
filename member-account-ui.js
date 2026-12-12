@@ -15,9 +15,9 @@
  function row(parent,title,details,options={}){const r=document.createElement('div');r.className='member-row';const icon=document.createElement('span');icon.className='member-row-icon';icon.setAttribute('aria-hidden','true');if(options.avatar){const img=document.createElement('img');img.src=options.avatar;img.alt='';img.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';icon.append(img);}else{icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[options.icon||'person']+'</svg>';}const content=document.createElement('div');content.className='member-row-main';content.append(text('strong',title),text('p',details));r.append(icon,content);if(options.status)r.append(badge(options.status,options.tone));parent.append(r);return r;}
  function resetSummary(label='Unavailable until confirmed online.'){
   for(const id of ['memberExpected','memberPaid','memberOutstanding','memberDeathTotal'])$(id).textContent='Unavailable';
-  $('memberLinks').textContent='—';
-  $('memberExpectedDetail').textContent=label;$('memberPaidDetail').textContent=label;$('memberLinksDetail').textContent=label;$('memberProgress').style.width='0%';
-  $('memberOutstandingCard').classList.remove('member-kpi-due');for(const id of ['memberOutstandingStatus','memberDeathStatus','memberLinksStatus']){$(id).textContent='Review needed';$(id).className='dashboard-contribution-badge';}
+  $('memberDeathDiagnostics').hidden=true;$('memberDeathSourceList').replaceChildren();$('memberDeathSyncStatus').textContent='';
+  $('memberExpectedDetail').textContent=label;$('memberPaidDetail').textContent=label;$('memberProgress').style.width='0%';
+  $('memberOutstandingCard').classList.remove('member-kpi-due');for(const id of ['memberOutstandingStatus','memberDeathStatus']){$(id).textContent='Review needed';$(id).className='dashboard-contribution-badge';}
  }
  function setBadge(id,label,tone=''){const e=$(id);e.textContent=label;e.className='dashboard-contribution-badge'+(tone?' '+tone:'');}
  function sumSafe(items,field){return items.reduce((n,x)=>n===null||!Number.isSafeInteger(x[field])||!Number.isSafeInteger(n+x[field])?null:n+x[field],0);}
@@ -54,11 +54,23 @@
   const candidates=window.PondoAccountStatement.candidates(data,member,'').filter(c=>c.linked&&c.linkKind==='identity');
   return window.PondoAccountStatement.project(data,candidates.map(c=>c.key),'','');
  }
- // Records that match this member but are not identity-linked yet.
- function unlinkedCandidateCount(snapshot,links,member){
-  return window.PondoAccountStatement.candidates(statementData(snapshot,links),member,'').filter(c=>!c.linked).length;
- }
  function noData(target,message,claim=false){const box=document.createElement('div');box.className='member-empty';box.append(text('p',message));if(claim)box.append(button('+ Claim',openClaim));target.replaceChildren(box);}
+ $('memberDeathInspect').onclick=()=>{if(!view||view.scope!==scope()||!ready()||$('memberDeathDiagnostics').hidden)return;const panel=$('memberDeathDiagnostics');panel.open=true;$('memberDeathDiagnosticsTitle').focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'smooth'})};
+ function renderDeathDiagnostics(snapshot,links){
+  const panel=$('memberDeathDiagnostics'),list=$('memberDeathSourceList'),s=team(),captured=scope();list.replaceChildren();panel.hidden=false;
+  const rows=(data,id)=>(data?.contributionActivities||[]).flatMap(a=>(a?.deathAid?.payments||[]).filter(p=>p.memberId===id).map(p=>({activity:a,payment:p})));
+  let synced=null;try{const parsed=JSON.parse(s.lastSyncedJSON);if(Array.isArray(parsed?.contributionActivities))synced=parsed}catch{}
+  const unsettled=!!(s.dirty||s.pushTimer||s.pushesInFlight||s.pendingSnapshot||s.syncError||s.listenerError||s.recoveryLocked||s.online===false||!navigator.onLine),missing=links.filter(l=>!rows(snapshot,l.sourceId).length);
+  $('memberDeathDiagnosticsTitle').textContent=missing.length?'Review Death Aid sources · '+missing.length+' linked ID(s) not found':'Death Aid record sources';panel.open=missing.length>0;
+  $('memberDeathSyncStatus').textContent=unsettled?'Workspace changes or connectivity are not settled. A missing entry in this view is not proof of deletion. Sync and refresh before changing links.':!synced?'The last server-synced snapshot is unavailable for comparison. Links are confirmed, but missing records cannot be diagnosed from this view alone.':'Compared with the last server-synced workspace snapshot, not a fresh server read. Refresh after syncing if records may have changed.';
+  if(!links.length)list.append(text('p','No Death Aid identities are linked to your account. No total can be established from name matches alone.'));
+  for(const link of links){const found=rows(snapshot,link.sourceId),saved=synced?rows(synced,link.sourceId):null,entry=document.createElement('div');entry.className='member-death-source';entry.append(text('strong',found.length?'Linked source found in this view':'Link exists · source not found in this view'),text('code','Death Aid member ID: '+link.sourceId));
+   if(!found.length)entry.append(text('p',saved?.length?'This ID exists in the last synced snapshot but not in the current view. This suggests a local-view difference; do not unlink it just to clear this warning.':saved?'This ID is also absent from the last synced snapshot. The link remains, but its referenced entries may have been removed or use a different member ID. This does not identify which named record was affected.':'No comparison snapshot is available. This may be a loading or sync issue; the link itself is still present.'));
+   for(const {activity,payment} of found)entry.append(text('p',[(activity.deathAid.subject||activity.title||'Death Aid record'),'Activity ID: '+activity.id,'Payment entry: '+payment.id,payment.name,payment.date,money(Math.round(Number(payment.amount)*100)),Number(payment.amount)>0?(payment.source==='fund'?'Fund-supported on your behalf':'Personal contribution'):'Listed only · awaiting payment'].filter(Boolean).join(' · ')));
+   list.append(entry);
+  }
+  const review=$('memberDeathReviewLinks');review.textContent=manager(s)?'Review my links in Team':'Open Team for link review';review.onclick=()=>{if(captured!==scope()||!ready())return;if(manager(team()))window.pondoManageMemberLink?.(team().uid);else window.openTeamModal?.()};
+ }
  function renderMember(){
   const s=team(),snap=currentSnapshot(),mine=(s.members||[]).find(x=>x.uid===s.uid);if(!view||!mine){resetSummary('Member details unavailable.');return;}
   const report=projection(snap,view.links,mine),pending=view.claims.filter(x=>x.status==='pending');
@@ -76,10 +88,7 @@
   const deathComplete=deathLinks.length>0&&deathLinks.every(x=>sourceSet?.has(x.sourceType+'~'+x.sourceId))&&report.death.length>0,deathTotal=deathComplete?sumSafe(report.death,'amount'):null;
   $('memberDeathTotal').textContent=money(deathTotal);const awaiting=report.death.some(d=>d.status==='Awaiting handover'),awaitingPayment=report.death.some(d=>d.status==='Awaiting payment'),handed=report.death.some(d=>d.status.startsWith('Handed over'));
   setBadge('memberDeathStatus',!deathLinks.length?'No linked payments':deathTotal===null?'Review needed':handed&&(awaiting||awaitingPayment)?'Mixed handover status':awaiting?'Awaiting handover':awaitingPayment?'Awaiting payment':'Completed',deathTotal===null?'':awaiting||awaitingPayment?'soon':'complete');
-  const linkCount=view.links.length,missingSources=sourceSet?view.links.filter(l=>!sourceSet.has(l.sourceType+'~'+l.sourceId)).length:0,unlinked=unlinkedCandidateCount(snap,view.links,mine),possible=linkCount+unlinked;
-  $('memberLinks').textContent=linkCount+' / '+possible;
-  $('memberLinksDetail').textContent=!possible?'No matching records found yet.':!unlinked&&!missingSources?'All matched records are linked.':[linkCount+' linked',unlinked?unlinked+' not linked yet':'',missingSources?missingSources+' missing source':''].filter(Boolean).join(' · ');
-  setBadge('memberLinksStatus',!possible?'No records':!unlinked&&!missingSources?'All linked':'Review needed',!possible?'':!unlinked&&!missingSources?'complete':'soon');
+  renderDeathDiagnostics(snap,deathLinks);
   const list=$('memberContributions');list.replaceChildren();
   if(!report.contributions.length)noData(list,'No confirmed contribution links. Ask an Owner or AO to review your records.');
   for(const c of report.contributions){const ps=pending.filter(p=>p.contributorId===c.id),p=sumSafe(ps,'amountCents'),status=ps.length?'Pending review':view.more?'Claims incomplete':c.balance===null?'Review needed':c.balance>0?'Unpaid':c.balance<0?'Credit balance':'Paid',a=snap.contributionActivities.find(x=>x.id===c.activityId),eligible=!!(isMember(s)&&a&&!a.fundraising&&!a.archived&&c.balance!==null&&c.balance>0),r=row(list,c.title+(c.period?' · '+c.period:''),(c.archived?'Archived · ':'')+'Expected '+money(c.expected)+' · Recorded paid '+money(c.paid)+' · Outstanding '+money(c.balance)+' · Pending claims '+(view.more?'incomplete':money(p)),{icon:'contribution',status,tone:c.balance===null||view.more&&!ps.length?'':ps.length||c.balance>0?'soon':'complete'});if(eligible){r.classList.add('member-row-clickable');r.setAttribute('role','button');r.tabIndex=0;r.setAttribute('aria-label',c.title+(c.period?' '+c.period:'')+', Outstanding '+money(c.balance)+'. Report a payment');r.querySelector('.member-row-main').append(text('span','Report a payment','member-row-cue'));r.onclick=()=>openClaim(c.id,r);r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openClaim(c.id,r);}};}}

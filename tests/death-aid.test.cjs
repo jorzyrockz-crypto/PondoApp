@@ -107,3 +107,7 @@ test('Contributions dashboard and two step modal expose the new flow',()=>{
  assert.ok(!overlay.includes('id="deathAidRegister"'));assert.match(overlay,/Save &amp; add another/);assert.match(overlay,/Save &amp; close/);
  assert.match(html,/new Set\(p.map\(x=>x.memberId\)\).size/);
 });
+
+test('zero-value listed members are excluded from handover and payment reports without deletion',()=>{
+ const t=setup(),c=t.ctx,a=activity('a','Subject',50);a.deathAid.payments.push(pay('zero','listed','Awaiting member',0),pay('actual','paid','Paid member',20));c.contributionActivities.push(a);t.run("deathAidSelection=new Set(['a'])");const selected=c.deathAidSelectedPayments();assert.equal(selected.length,1);assert.equal(selected[0].payment.id,'actual');c.printDeathAidIndividual('a');assert.match(c.printed,/Paid member/);assert.doesNotMatch(c.printed,/Awaiting member/);assert.equal(a.deathAid.payments.length,2);
+});
