@@ -18,4 +18,9 @@ test('header uses the Pondo icon and allows long workspace and account labels to
   assert.match(html, /\.topbar \.app-tagline \{max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis\}/);
   assert.match(html, /body\.app-update-available \.topbar-inner \{flex-wrap:wrap!important/);
   assert.match(html, /\.pondo-header-actions \{position:relative\}\s*\.header-avatar-wrap \{position:static\}\s*\.header-avatar-menu \{right:0;max-width:calc\(100vw - 24px\)\}/);
+  // Header sync pins formerly in team-presence.test.cjs (presence itself was removed).
+  assert.match(html,/if \(chip\) chip\.hidden = !!pondoTeamState\.orgId/);
+  assert.match(html,/if \(!mine\) \{ if\(memberConfirmed\) handleRemovedFromOrg\(\)/);
+  assert.match(html,/window\.buildTeamFacepileHtml=buildTeamFacepileHtml/);
+  assert.doesNotMatch(html,/headerTeamPresence|header-team-presence|renderHeaderTeamPresence|startTeamPresence/);
 });

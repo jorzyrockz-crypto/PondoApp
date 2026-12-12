@@ -4695,11 +4695,6 @@ body.dark-mode .team-member-row{background:#111827;}
 .team-member-row .tm-meta{font-size:11px;color:var(--ink2,#6b7280)}
 .team-member-row .tm-avatar{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--accent,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
 .team-collab-facepile{display:flex;align-items:center;}
-.header-team-presence{display:flex;align-items:center;border:0;background:transparent;padding:3px 2px;cursor:pointer;flex:none;min-height:38px;color:var(--ink,#141414)}
-.header-team-presence[hidden]{display:none!important}.header-team-presence:focus-visible{outline:2px solid var(--accent);border-radius:12px}
-.header-team-presence .team-collab-avatar,.header-team-presence .team-collab-more{width:30px;height:30px;margin-left:-8px}.header-team-presence .team-collab-avatar:first-child{margin-left:0}
-.header-presence-empty{font-size:11px;font-weight:600;color:var(--ink2)}
-@media(max-width:480px){.header-team-presence .team-collab-avatar,.header-team-presence .team-collab-more{width:26px;height:26px;margin-left:-10px}.header-team-presence .team-collab-avatar:first-child{margin-left:0}}
 .team-collab-facepile[hidden]{display:none!important}
 .team-collab-avatar,.team-collab-more{width:26px;height:26px;border-radius:50%;border:2px solid var(--surface,#fff);margin-left:-8px;object-fit:cover;background:var(--accent,#059669);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
 .team-collab-facepile img.team-collab-avatar{background:var(--surface2,#f0f0f0);}
@@ -9792,7 +9787,6 @@ body.dark-mode.oled-mode .team-current-summary,body.dark-mode.oled-mode .team-ac
  #workspaceStatusButton[data-state="warning"]{background:#fff7e9;border-color:#ebc88d}
  body.dark-mode #workspaceStatusButton{background:#1d3452;border-color:#385579}
  body.dark-mode #workspaceStatusButton[data-state="warning"]{background:#3b2b14;border-color:#8c713e}
- #headerTeamPresence{min-height:44px}
  body.app-update-available #pondoApp .pondo-header-actions{flex-wrap:wrap}
 }
 @media screen and (min-width:481px) and (max-width:600px){
@@ -9810,8 +9804,8 @@ body.dark-mode.oled-mode .team-current-summary,body.dark-mode.oled-mode .team-ac
 }
 /* When extra controls are present, wrap rather than clip any interactive target. */
 @media screen and (max-width:400px){
- #pondoApp .topbar-inner:has(#headerTeamPresence:not([hidden])),body.app-update-available #pondoApp .topbar-inner{flex-wrap:wrap!important;padding-top:8px!important;padding-bottom:8px!important}
- #pondoApp .topbar-inner:has(#headerTeamPresence:not([hidden]))>.pondo-header-actions,body.app-update-available #pondoApp .topbar-inner>.pondo-header-actions{flex:1 1 100%!important;justify-content:flex-end;flex-wrap:wrap}
+ body.app-update-available #pondoApp .topbar-inner{flex-wrap:wrap!important;padding-top:8px!important;padding-bottom:8px!important}
+ body.app-update-available #pondoApp .topbar-inner>.pondo-header-actions{flex:1 1 100%!important;justify-content:flex-end;flex-wrap:wrap}
 }
 
 /* Overview: reference-inspired financial cards, without changing data scope. */
@@ -10161,7 +10155,6 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
         <div id="teamSwitcherMenu" class="header-more-menu team-switcher-menu" hidden></div>
       </div>
       <div id="userChip" class="user-chip" hidden><img id="userChipAvatar" alt="" hidden><span id="userChipName"></span></div>
-      <button id="headerTeamPresence" class="header-team-presence" type="button" hidden aria-label="Team presence" title="Team presence" onclick="openTeamModal()"></button>
       <div class="header-avatar-wrap">
         <button id="headerAvatarBtn" type="button" class="header-avatar-btn" hidden aria-expanded="false" aria-controls="headerAvatarMenu" onclick="toggleHeaderAvatarMenu()" title="Account &amp; workspace">
           <span id="headerAvatarDot" class="header-avatar-dot"></span>
@@ -10898,7 +10891,7 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
     <h2 id="aboutTitle">Pondo · Fund Tracker</h2>
     <p>Track fund sources, projects, contributions and transactions in one place.</p>
     <div class="about-version"><div><strong>App version 200</strong><p id="aboutUpdateStatus" role="status">Check for a newer version when online.</p></div><button type="button" class="btn btn-light" id="aboutCheckUpdate">Check for updates</button><button type="button" class="btn btn-dark" id="aboutApplyUpdate" hidden>Update now</button></div>
-    <div class="about-release"><h3>What’s new</h3><h4>December 2026</h4><ul><li>The phone top bar has fewer buttons, with tracker status moved into the More menu.</li><li>Update your profile photo from the workspace switcher or account menu in a new Profile photo dialog.</li><li>My Account now uses the same Overview design: hero balance panel with tinted stat tiles and matching page header.</li><li>The member side and bottom navigation now matches the dashboard design, with the same active pill, icons and labels.</li><li>Owners and Administrative Officers can link historical contribution and Death Aid identities to workspace members.</li><li>The mobile header has clearer spacing and more room for workspace names.</li><li>Overview balance cards now show compact icons on phones.</li><li>Notifications have a clearer layout and owners can send preset online team reminders.</li><li>Overview and workspace pages have refreshed financial cards and actions, including an Overview spending breakdown.</li></ul><details class="about-release-archive"><summary>Earlier updates</summary><h4>November 2026</h4><ul><li>Tracker save status is available from the information icon in the header; warnings remain visible.</li><li>Tracker status is more compact, and role ideas can be turned off or opened in Team without changing permissions.</li><li>Choose from four clay-style profile avatars when your account has no profile photo.</li><li>Team role changes now appear in workspace role history, recorded together with the change.</li><li>Pin favorite Quick actions, revisit recent actions, see tracker save status and undo a recent activity archive or restore.</li><li>The floating Quick action button is shown on touch-capable devices; keyboard users can still open Quick action with Enter.</li><li>Quick action search recognizes form purposes, and its Enter shortcut no longer repeats into a newly opened form.</li><li>Team management groups workspace and member details, with create, find and invite actions in compact dialogs.</li><li>Workspace owners can preview team icons and colors instantly, with matching icons in the workspace switcher.</li><li>Contribution activity details use a calmer emerald and slate layout; the floating Quick action appears for touch and hides when keyboard use is detected.</li><li>Dialogs share a softer glass-inspired appearance, and the floating plus opens Quick action with an inline suggestion as you type.</li><li>Quick action helps you find a form, check fund balances or prepare statements from any workspace.</li><li>The desktop sidebar now shows your fund cash balance. Pondo Artwork is more visible on True black backgrounds.</li><li>Workspace actions now sit below the headers, giving the illustrations a dedicated space at every screen size.</li><li>Workspace headers share a clearer style and clay-inspired graphics, with a compact sidebar. Account statements are now in Financial Statements alongside cash reports.</li><li>Navigate sections and presentations with horizontal trackpad swipes or mouse dragging; bottom-sheet handles also support desktop gestures on narrow screens.</li><li>Choose True black in Appearance for deep-black surfaces and subtle black-based backgrounds. Choose White for a solid black background.</li><li>Prepare a read-only account statement from selected workspace records, with a separate refund section and print or Save as PDF.</li><li>The welcome screen has a refreshed frosted-glass design, clearer sign-in buttons and the same separate offline tracker.</li><li>The notification menu has compact filters, clearer unread alerts and an expandable browser-alert settings section.</li><li>Reviewer access is shown as a compact expandable indicator instead of covering the page.</li><li>Team collaboration settings have a clearer layout for workspace appearance, discovery, invitations and members.</li><li>Browse fund and contribution cards with new rail controls and compact summaries on Overview.</li><li>Overview has clearer balance, period and recent-activity cards; totals still include all recorded dates.</li><li>Switch workspaces with a clearer, keyboard-friendly menu and a confirmation after a successful switch.</li><li>Reuse saved Other Funds purposes and explore receipt summaries by purpose on Overview and the Other Funds page.</li><li>Accent colors now personalize navigation, controls and previews with improved contrast in light and dark modes.</li><li>Present a clearer workspace overview with separate donation and Other Funds balances, refund and contribution summaries, and scoped fund slides.</li><li>Existing sample sets can add missing Other Funds examples without clearing other records.</li><li>Sample data now includes multiple examples across the available financial forms, including Other Funds.</li><li>Record Other Funds teacher payments separately and request a two-person, account-confirmed handover with a printable acknowledgment.</li><li>Funds has a simpler shared layout and a shortcut to transaction history, while keeping each fund separate.</li><li>Transactions has compact filters, cleaner rows and a streamlined details dialog.</li><li>Transaction names open full record details, with alternating row colors for easier scanning.</li><li>Fund cards use a compact layout and automatic rotating colors.</li><li>Donation receipts now have a searchable table with 20 receipts per page.</li><li>Donation fund cards now match the Funds page layout on desktop and mobile.</li><li>Transactions brings fund activity, contribution payments and refund requests into a searchable history without changing balances.</li><li>Record individual cash donations in a chosen donation fund, save and add another, and review or print receipts.</li><li>Refund forms now distinguish personal reimbursements from unpaid supplier bills, with clearer itemized entries.</li><li>Edit the description, source and date of individual regular-fund income entries, with corrections kept in history.</li><li>Fund details now offer a Fund settings dialog for descriptions, opening details and deletion.</li><li>Owners can update a shared workspace display name; the original registered search name stays the same.</li><li>Refunds can include item quantities and unit prices, with a calculated total.</li><li>Workspace lists stay steady while membership checks finish or a connection is interrupted.</li><li>Refunds can link a recipient to a team member for clearer transparency review.</li><li>My refund requests shows account-linked payments and reversals without creating extra expenses.</li><li>In wide landscape layouts, Needs your review appears at the top of the activity column.</li><li>Overview now focuses on the review queue, with requester photos and clearer action colors. Cash and refund comparison is in Refunds.</li><li>Pay approved refunds without a project using uncommitted fund cash; project allocations remain protected.</li><li>Approved refunds stay unpaid while awaiting funding, with clearer funding guidance.</li><li>While Pondo is open, alerts show an in-app banner and can play your selected app sound. Android system alerts use the app service worker when supported.</li><li>Active member refund requests now highlight the submitter with a profile photo when available.</li><li>Refund requests are consolidated, and viewers are notified when a recent member request is rejected.</li><li>On sign-in, confirmed workspaces referenced by your requests are restored to your list when missing.</li><li>Confirmed member refund requests now appear in dashboard counts and the approver review queue, with a notification for owners and disbursing officers.</li><li>Recognize due and overdue reminders, refunds, and financial activity with category icons where supported. Attributed team updates may show member photos.</li><li>Follow a clearer Death Aid path from creating a record through payments, review, printing and handover.</li><li>Rotate your device to use Pondo in portrait or landscape when supported.</li><li>Team alerts show member profiles when available and open the relevant workspace.</li><li>Long contribution and other office-style reports now continue across pages instead of being cut off when printed from a dialog.</li><li>See recently active team members in a stacked profile view when connected. Presence is approximate.</li><li>Messenger and Instagram in-app browsers now show guidance to open invitation links in Chrome or Safari.</li><li>Expand the names field when adding contributors in bulk.</li><li>Use the resize handle on supported devices to choose a comfortable size.</li><li>Contributor cards on phones have clearer balances, easy-to-reach actions and persistent filters.</li><li>The desktop contributor table keeps its headings visible while scrolling, and the top bar adapts better to narrow windows.</li><li>Record cash donations in donation funds, track their use and find receipts in the Funds register.</li><li>Track Death Aid personal contributions and prepare BaPSTEA remittance reports.</li></ul></details></div>
+    <div class="about-release"><h3>What’s new</h3><h4>December 2026</h4><ul><li>The phone top bar has fewer buttons, with tracker status moved into the More menu.</li><li>Team presence photos no longer take over the top bar or split it into two rows; open Team from the More menu to see your workspace.</li><li>Update your profile photo from the workspace switcher or account menu in a new Profile photo dialog.</li><li>My Account now uses the same Overview design: hero balance panel with tinted stat tiles and matching page header.</li><li>The member side and bottom navigation now matches the dashboard design, with the same active pill, icons and labels.</li><li>Owners and Administrative Officers can link historical contribution and Death Aid identities to workspace members.</li><li>The mobile header has clearer spacing and more room for workspace names.</li><li>Overview balance cards now show compact icons on phones.</li><li>Notifications have a clearer layout and owners can send preset online team reminders.</li><li>Overview and workspace pages have refreshed financial cards and actions, including an Overview spending breakdown.</li></ul><details class="about-release-archive"><summary>Earlier updates</summary><h4>November 2026</h4><ul><li>Tracker save status is available from the information icon in the header; warnings remain visible.</li><li>Tracker status is more compact, and role ideas can be turned off or opened in Team without changing permissions.</li><li>Choose from four clay-style profile avatars when your account has no profile photo.</li><li>Team role changes now appear in workspace role history, recorded together with the change.</li><li>Pin favorite Quick actions, revisit recent actions, see tracker save status and undo a recent activity archive or restore.</li><li>The floating Quick action button is shown on touch-capable devices; keyboard users can still open Quick action with Enter.</li><li>Quick action search recognizes form purposes, and its Enter shortcut no longer repeats into a newly opened form.</li><li>Team management groups workspace and member details, with create, find and invite actions in compact dialogs.</li><li>Workspace owners can preview team icons and colors instantly, with matching icons in the workspace switcher.</li><li>Contribution activity details use a calmer emerald and slate layout; the floating Quick action appears for touch and hides when keyboard use is detected.</li><li>Dialogs share a softer glass-inspired appearance, and the floating plus opens Quick action with an inline suggestion as you type.</li><li>Quick action helps you find a form, check fund balances or prepare statements from any workspace.</li><li>The desktop sidebar now shows your fund cash balance. Pondo Artwork is more visible on True black backgrounds.</li><li>Workspace actions now sit below the headers, giving the illustrations a dedicated space at every screen size.</li><li>Workspace headers share a clearer style and clay-inspired graphics, with a compact sidebar. Account statements are now in Financial Statements alongside cash reports.</li><li>Navigate sections and presentations with horizontal trackpad swipes or mouse dragging; bottom-sheet handles also support desktop gestures on narrow screens.</li><li>Choose True black in Appearance for deep-black surfaces and subtle black-based backgrounds. Choose White for a solid black background.</li><li>Prepare a read-only account statement from selected workspace records, with a separate refund section and print or Save as PDF.</li><li>The welcome screen has a refreshed frosted-glass design, clearer sign-in buttons and the same separate offline tracker.</li><li>The notification menu has compact filters, clearer unread alerts and an expandable browser-alert settings section.</li><li>Reviewer access is shown as a compact expandable indicator instead of covering the page.</li><li>Team collaboration settings have a clearer layout for workspace appearance, discovery, invitations and members.</li><li>Browse fund and contribution cards with new rail controls and compact summaries on Overview.</li><li>Overview has clearer balance, period and recent-activity cards; totals still include all recorded dates.</li><li>Switch workspaces with a clearer, keyboard-friendly menu and a confirmation after a successful switch.</li><li>Reuse saved Other Funds purposes and explore receipt summaries by purpose on Overview and the Other Funds page.</li><li>Accent colors now personalize navigation, controls and previews with improved contrast in light and dark modes.</li><li>Present a clearer workspace overview with separate donation and Other Funds balances, refund and contribution summaries, and scoped fund slides.</li><li>Existing sample sets can add missing Other Funds examples without clearing other records.</li><li>Sample data now includes multiple examples across the available financial forms, including Other Funds.</li><li>Record Other Funds teacher payments separately and request a two-person, account-confirmed handover with a printable acknowledgment.</li><li>Funds has a simpler shared layout and a shortcut to transaction history, while keeping each fund separate.</li><li>Transactions has compact filters, cleaner rows and a streamlined details dialog.</li><li>Transaction names open full record details, with alternating row colors for easier scanning.</li><li>Fund cards use a compact layout and automatic rotating colors.</li><li>Donation receipts now have a searchable table with 20 receipts per page.</li><li>Donation fund cards now match the Funds page layout on desktop and mobile.</li><li>Transactions brings fund activity, contribution payments and refund requests into a searchable history without changing balances.</li><li>Record individual cash donations in a chosen donation fund, save and add another, and review or print receipts.</li><li>Refund forms now distinguish personal reimbursements from unpaid supplier bills, with clearer itemized entries.</li><li>Edit the description, source and date of individual regular-fund income entries, with corrections kept in history.</li><li>Fund details now offer a Fund settings dialog for descriptions, opening details and deletion.</li><li>Owners can update a shared workspace display name; the original registered search name stays the same.</li><li>Refunds can include item quantities and unit prices, with a calculated total.</li><li>Workspace lists stay steady while membership checks finish or a connection is interrupted.</li><li>Refunds can link a recipient to a team member for clearer transparency review.</li><li>My refund requests shows account-linked payments and reversals without creating extra expenses.</li><li>In wide landscape layouts, Needs your review appears at the top of the activity column.</li><li>Overview now focuses on the review queue, with requester photos and clearer action colors. Cash and refund comparison is in Refunds.</li><li>Pay approved refunds without a project using uncommitted fund cash; project allocations remain protected.</li><li>Approved refunds stay unpaid while awaiting funding, with clearer funding guidance.</li><li>While Pondo is open, alerts show an in-app banner and can play your selected app sound. Android system alerts use the app service worker when supported.</li><li>Active member refund requests now highlight the submitter with a profile photo when available.</li><li>Refund requests are consolidated, and viewers are notified when a recent member request is rejected.</li><li>On sign-in, confirmed workspaces referenced by your requests are restored to your list when missing.</li><li>Confirmed member refund requests now appear in dashboard counts and the approver review queue, with a notification for owners and disbursing officers.</li><li>Recognize due and overdue reminders, refunds, and financial activity with category icons where supported. Attributed team updates may show member photos.</li><li>Follow a clearer Death Aid path from creating a record through payments, review, printing and handover.</li><li>Rotate your device to use Pondo in portrait or landscape when supported.</li><li>Team alerts show member profiles when available and open the relevant workspace.</li><li>Long contribution and other office-style reports now continue across pages instead of being cut off when printed from a dialog.</li><li>See recently active team members in a stacked profile view when connected. Presence is approximate.</li><li>Messenger and Instagram in-app browsers now show guidance to open invitation links in Chrome or Safari.</li><li>Expand the names field when adding contributors in bulk.</li><li>Use the resize handle on supported devices to choose a comfortable size.</li><li>Contributor cards on phones have clearer balances, easy-to-reach actions and persistent filters.</li><li>The desktop contributor table keeps its headings visible while scrolling, and the top bar adapts better to narrow windows.</li><li>Record cash donations in donation funds, track their use and find receipts in the Funds register.</li><li>Track Death Aid personal contributions and prepare BaPSTEA remittance reports.</li></ul></details></div>
     <div class="about-actions"><button type="button" class="btn btn-dark" id="aboutShare">Share app link</button><a class="btn btn-light" href="https://github.com/jorzyrockz-crypto/PondoApp" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     <p id="aboutShareStatus" class="about-feedback" role="status"></p>
   </section>
@@ -15757,7 +15750,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v209';
+const PONDO_RECOVERY_SHELL='pondo-v210';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -16427,8 +16420,6 @@ const pondoTeamState = {
   unsubMembers: null,
   unsubOrgDoc: null,
   unsubData: null,
-  presenceReady: false,
-  presenceTimes: new Map(),
   lastSyncedJSON: null,
   lastSyncedHasOtherPayments: null,
   lastSyncedRevision: 0,
@@ -16605,19 +16596,16 @@ function updateHeaderTeamBadge() {
   const avatarBtn = document.getElementById('headerAvatarBtn');
   const notifBellBtn = document.getElementById('notifBellBtn');
   const chip = document.getElementById('userChip');
-  const presence = document.getElementById('headerTeamPresence');
   if (!badge || !text) return;
   if (!window.pondoCurrentUser) {
     badge.hidden = true;
     if (avatarBtn) avatarBtn.hidden = true;
     if (notifBellBtn) notifBellBtn.hidden = true;
     if (chip) chip.hidden = true;
-    if (presence) presence.hidden = true;
     return;
   }
   badge.hidden = false;
   if (chip) chip.hidden = !!pondoTeamState.orgId;
-  renderHeaderTeamPresence();
   badge.classList.remove('live', 'offline');
   badge.classList.toggle('local', !pondoTeamState.orgId);
   if (avatarBtn) { avatarBtn.hidden = false; avatarBtn.classList.remove('live', 'offline'); }
@@ -16664,62 +16652,6 @@ function buildTeamFacepileHtml(members, max = 4) {
 
 window.buildTeamFacepileHtml=buildTeamFacepileHtml;
 
-function onlineTeamMembers(state,now=Date.now()) {
-  if(!state.orgId || !state.memberConfirmed || !state.presenceReady || !navigator.onLine)return [];
-  return (state.members||[]).filter(m=>{
-    const time=state.presenceTimes?.get(m.uid);
-    return Number.isFinite(time) && time<=now+30000 && now-time<150000;
-  }).sort((a,b)=>(a.uid===state.uid)-(b.uid===state.uid));
-}
-function renderHeaderTeamPresence(){
-  const button=document.getElementById('headerTeamPresence');
-  if(!button)return;
-  const state=pondoTeamState;
-  button.hidden=!window.pondoCurrentUser||!state.orgId;
-  if(button.hidden){button.replaceChildren();return;}
-  const ready=state.memberConfirmed&&state.presenceReady&&navigator.onLine;
-  const members=onlineTeamMembers(state);
-  const label=!ready?'Team presence unavailable':members.length?members.length+' recently active team member'+(members.length===1?'':'s'):'No recently active team members';
-  button.setAttribute('aria-label',label+'. Open team settings.');button.title=label+' · Status is approximate';
-  const max=window.matchMedia?.('(max-width: 480px)').matches?1:4;
-  button.innerHTML=members.length?buildTeamFacepileHtml(members,max):'<span class="header-presence-empty">Team</span>';
-}
-
-window.matchMedia?.('(max-width: 480px)').addEventListener?.('change',renderHeaderTeamPresence);
-
-// Presence is a best-effort heartbeat, not proof a person is currently active.
-// One timestamp per member/org avoids unbounded per-tab documents. Multiple
-// tabs can refresh it; we never delete it on sign-out since another tab may run.
-let presenceUnsubscribe=null,presenceTimer=null,presenceInFlight=false,presenceGeneration=0;
-function stopTeamPresence(){
-  presenceGeneration++;if(presenceUnsubscribe){presenceUnsubscribe();presenceUnsubscribe=null;}
-  clearInterval(presenceTimer);presenceTimer=null;presenceInFlight=false;
-  pondoTeamState.presenceReady=false;pondoTeamState.presenceTimes=new Map();renderHeaderTeamPresence();
-}
-function startTeamPresence(orgId,uid){
-  if(presenceUnsubscribe||!orgId||!uid||!pondoTeamState.memberConfirmed)return;
-  const generation=++presenceGeneration;
-  let lastBeat=0;
-  renderHeaderTeamPresence();
-  const current=()=>generation===presenceGeneration&&pondoTeamState.orgId===orgId&&pondoTeamState.uid===uid&&pondoTeamState.memberConfirmed;
-  const beat=()=>{
-    if(!current()||!navigator.onLine||presenceInFlight||Date.now()-lastBeat<60000)return;
-    presenceInFlight=true;lastBeat=Date.now();
-    setDoc(doc(firestoreDb,'organizations',orgId,'presence',uid),{lastSeen:serverTimestamp()}).catch(e=>{
-      if(current()){lastBeat=0;pondoTeamState.presenceReady=false;pondoTeamState.presenceTimes=new Map();renderHeaderTeamPresence();console.warn('Team presence unavailable:',e);}
-    }).finally(()=>{if(generation===presenceGeneration)presenceInFlight=false;});
-  };
-  presenceUnsubscribe=onSnapshot(collection(firestoreDb,'organizations',orgId,'presence'),{includeMetadataChanges:true},snap=>{
-    if(!current()||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-    const times=new Map();snap.forEach(d=>{const ms=d.data()?.lastSeen?.toMillis?.();if(Number.isFinite(ms))times.set(d.id,ms)});
-    pondoTeamState.presenceTimes=times;pondoTeamState.presenceReady=true;renderHeaderTeamPresence();
-  },e=>{if(current()){pondoTeamState.presenceReady=false;pondoTeamState.presenceTimes=new Map();renderHeaderTeamPresence();console.warn('Team presence listener unavailable:',e);}});
-  beat();presenceTimer=setInterval(()=>{beat();renderHeaderTeamPresence()},30000);
-}
-window.addEventListener('resize',renderHeaderTeamPresence);
-window.addEventListener('offline',()=>{pondoTeamState.presenceReady=false;pondoTeamState.presenceTimes=new Map();renderHeaderTeamPresence();});
-window.addEventListener('online',()=>{if(pondoTeamState.orgId&&pondoTeamState.memberConfirmed){stopTeamPresence();startTeamPresence(pondoTeamState.orgId,pondoTeamState.uid);}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pondoTeamState.orgId&&pondoTeamState.memberConfirmed){stopTeamPresence();startTeamPresence(pondoTeamState.orgId,pondoTeamState.uid);}});
 
 // Compare document contents, not property insertion order. Metadata is not
 // part of the financial snapshot and server timestamps are not comparable.
@@ -16872,7 +16804,6 @@ function teardownOrgSubscriptions() {
 
   stopJoinRequestWatch();
 
-  stopTeamPresence();
   if (pondoTeamState.unsubMembers) { pondoTeamState.unsubMembers(); pondoTeamState.unsubMembers = null; }
   if (pondoTeamState.unsubOrgDoc) { pondoTeamState.unsubOrgDoc(); pondoTeamState.unsubOrgDoc = null; }
   if (pondoTeamState.unsubData) { pondoTeamState.unsubData(); pondoTeamState.unsubData = null; }
@@ -16886,7 +16817,7 @@ function handleTeamListenerError(orgId, label, err) {
   window.pondoMemberAccount?.refreshSchool?.();
   window.renderSidebarBalance?.();
   window.pondoPresentationCheckAccess?.();
-  if(label==='Members'){workspaceReminderService.stop();pondoTeamState.memberConfirmed=false;window.pondoValidateNotificationBanner?.();stopJoinRequestWatch();stopTeamPresence();applyRoleUI();window.refreshNotifCenterIfOpen?.();}
+  if(label==='Members'){workspaceReminderService.stop();pondoTeamState.memberConfirmed=false;window.pondoValidateNotificationBanner?.();stopJoinRequestWatch();applyRoleUI();window.refreshNotifCenterIfOpen?.();}
   setSyncBadge('error');
   if (firstFailure) notify('Team updates are unavailable. Your data may be out of date. Export a backup and check your connection and access.');
 }
@@ -16982,9 +16913,8 @@ function subscribeToOrg(orgId) {
     if (memberConfirmed) teamActivityMemory.membersByOrg[orgId] = members;
     pondoTeamState.members = members;
     const mine = members.find((m) => m.uid === pondoTeamState.uid);
-    if (!mine) { if(memberConfirmed) handleRemovedFromOrg(); else renderHeaderTeamPresence(); return; }
-    if(memberConfirmed){startTeamPresence(orgId,pondoTeamState.uid);syncClayAvatarWorkspace(orgId,pondoTeamState.uid);}
-    else if(presenceUnsubscribe)stopTeamPresence();
+    if (!mine) { if(memberConfirmed) handleRemovedFromOrg(); return; }
+    if(memberConfirmed){syncClayAvatarWorkspace(orgId,pondoTeamState.uid);}
     pondoTeamState.role = mine.role;
     window.pondoValidateNotificationBanner?.();
     workspaceReminderService.start();
@@ -16998,7 +16928,6 @@ function subscribeToOrg(orgId) {
     renderTeamPanel();
     window.renderMemberRefundInbox?.();
     window.refreshNotifCenterIfOpen?.();
-    renderHeaderTeamPresence();
     // Members load from Firestore asynchronously and can arrive after the
     // header badge/dropdown have already rendered (e.g. right after sign-in,
     // or while the dropdown happens to be open) -- keep the open dropdown's
