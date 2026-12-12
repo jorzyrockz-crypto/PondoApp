@@ -30,14 +30,14 @@ export function createMemberRefundService({db,api,getState,getSnapshot,stableJSO
  // composite index; sorting/capping is client-side, so large histories incur
  // reads for all of this member's requests (not other members' requests).
  function watchOwn(org,uid,notify){
-  if(typeof org!=='string'||!org||typeof uid!=='string'||!uid||!current(org,uid)||getState().role!=='member')throw Error('Workspace or membership changed.');
+  if(typeof org!=='string'||!org||typeof uid!=='string'||!uid||!current(org,uid)||!['member','owner','disbursing'].includes(getState().role))throw Error('Workspace or membership changed.');
   const q=query(collection(db,'organizations',org,'memberRefundRequests'),where('uid','==',uid));
   return onSnapshot(q,{includeMetadataChanges:true},snap=>{
-   if(!current(org,uid)||getState().role!=='member'||snap.metadata.fromCache||snap.metadata.hasPendingWrites){notify({status:'unconfirmed',items:[]});return;}
+   if(!current(org,uid)||!['member','owner','disbursing'].includes(getState().role)||snap.metadata.fromCache||snap.metadata.hasPendingWrites){notify({status:'unconfirmed',items:[]});return;}
    const stamp=x=>{try{return x.createdAt?.toMillis?.()||0}catch{return 0}};
    const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.uid===uid).sort((a,b)=>stamp(b)-stamp(a)||String(b.expenseDate||'').localeCompare(String(a.expenseDate||''))||String(b.id).localeCompare(String(a.id)));
    notify({status:'ready',items:items.slice(0,100),ids:items.map(x=>x.id),more:items.length>100});
-  },()=>{if(current(org,uid)&&getState().role==='member')notify({status:'error',items:[]});});
+  },()=>{if(current(org,uid)&&['member','owner','disbursing'].includes(getState().role))notify({status:'error',items:[]});});
  }
  // Pending-only query ensures old pending items are not hidden behind the
  // latest 100 decided requests. Cap results and disclose overflow to the UI.

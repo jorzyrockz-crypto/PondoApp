@@ -7,7 +7,7 @@
 // This comment-only change exists solely to produce a new commit so Pages
 // retries the deploy from scratch.
 
-const CACHE_VERSION = 'pondo-v213';
+const CACHE_VERSION = 'pondo-v218';
 // Cache Storage is shared by every app on this origin. Only prune our own versions.
 const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 // Versioned script URLs prevent a new HTML shell from loading stale cached code.
@@ -42,6 +42,7 @@ const APP_SHELL = [
   './workspace-role-history.mjs',
   './workspace-reminders.mjs',
   './identity-links.mjs',
+  './member-restoration.mjs',
   './member-autocomplete.js',
   './identity-link-review.js',
   './member-autocomplete.js?v=200',
@@ -64,6 +65,7 @@ const APP_SHELL = [
   './workspace-role-history.mjs?v=200',
   './workspace-reminders.mjs?v=200',
   './identity-links.mjs?v=200',
+  './member-restoration.mjs?v=200',
   './manifest.webmanifest',
   './favicon.ico',
   './icons/rounded/favicon.ico',
