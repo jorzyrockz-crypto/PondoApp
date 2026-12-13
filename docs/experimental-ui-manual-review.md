@@ -1,6 +1,6 @@
 # Experimental UI: live-browser and device review
 
-Target working build: release 201 / shell v254.
+Target working build: release 201 / shell v257.
 
 ## Before testing
 
