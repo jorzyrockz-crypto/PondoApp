@@ -10,19 +10,16 @@ test('new and partial settings use light mode, lavender and Pondo Artwork while 
  assert.equal(saved.appearance.mode,'dark');assert.equal(saved.appearance.accent,'teal');assert.equal(saved.appearance.background,'softWave');
  assert.doesNotMatch(html,/if\(appSettings\.version<4\)[^\n]*appearance\.(accent|background)/);
 });
-test('optional artwork background uses muted overlays and switches with orientation',()=>{
+test('optional artwork uses orientation-specific images and a readable top strip',()=>{
  assert.match(html,/data-bg="pondoArtwork"/);assert.match(html,/@media \(orientation:portrait\)\{:root\{--pondo-artwork-light:url\('assets\/branding\/pondo-clay-light-portrait.jpg'\)/);
- assert.match(html,/body:not\(\.dark-mode\)\[data-background="pondoArtwork"\][^\n]*\.85/);
- assert.match(html,/body\.dark-mode\[data-background="pondoArtwork"\][^\n]*\.86/);
+ assert.match(html,/--pondo-art-top:12%;--pondo-art-mid:35%/);
+ assert.match(html,/body\.dark-mode \{[^}]*--pondo-art-top:22%/);
  assert.match(html,/a\.background==='pondoArtwork'/);
 });
 
-test('light artwork keeps secondary text readable over the darkest image pixels',()=>{
- assert.match(html,/body:not\(\.dark-mode\)\[data-background="pondoArtwork"\]\{--ink2:#53545a/);
- const linear=c=>{c/=255;return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4};
- const luminance=rgb=>0.2126*linear(rgb[0])+0.7152*linear(rgb[1])+0.0722*linear(rgb[2]);
- const darkestBackground=[248,247,252].map(c=>Math.floor(c*0.85));
- assert.ok((luminance(darkestBackground)+0.05)/(luminance([83,84,90])+0.05)>=4.5);
+test('artwork headings retain solid surfaces rather than relying on an opaque image veil',()=>{
+ assert.match(html,/body\[data-background="pondoArtwork"\] #pondoApp :is\(\.member-section-head,\.fund-list-heading,\.section-title,\.tracker-scope-notice\) \{background:var\(--surface\)/);
+ assert.match(html,/@media\(prefers-reduced-transparency:reduce\)/);
 });
 
 test('hero skin defaults to classic and preserves valid saved choices',()=>{

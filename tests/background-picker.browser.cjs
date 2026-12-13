@@ -33,6 +33,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   await page.setViewportSize({width,height});
   await page.evaluate(({preview,mode})=>{const t=document.getElementById('experimentalUiToggle');if(t.checked!==preview)t.click();setAppearance('mode',mode);setAppearance('background','pondoArtwork')},{preview,mode});
   const expected='pondo-clay-'+(mode==='light'?'light':'dark')+'-'+orientation+'.jpg';
+  const strip=await page.locator('body').evaluate(e=>{const c=getComputedStyle(e);return {size:c.backgroundSize,position:c.backgroundPosition,veil:c.getPropertyValue('--pondo-art-top').trim(),attachment:c.backgroundAttachment}});
+  assert.ok(!strip.size.includes('cover'),'art is sized separately from page length');
+  assert.equal(strip.veil,mode==='light'?'12%':mode==='dark'?'22%':'45%');
+  assert.ok(!strip.attachment.includes('fixed'));
   const images=await page.evaluate(()=>({body:getComputedStyle(document.body).backgroundImage,auth:getComputedStyle(document.getElementById('authGate')).backgroundImage,swatch:getComputedStyle(document.querySelector('[data-bg="pondoArtwork"] .background-option-swatch')).backgroundImage}));
   for(const [surface,image] of Object.entries(images))assert.ok(image.includes(expected),surface+' uses '+expected+' in '+mode+': '+image);
   assert.equal(await page.evaluate(async name=>{const img=new Image();img.src='assets/branding/'+name;await img.decode();return img.naturalWidth>0},expected),true);

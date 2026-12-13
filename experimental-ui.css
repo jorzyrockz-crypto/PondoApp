@@ -588,11 +588,12 @@
 /* Optional, static artwork. No overlay layer: controls remain fully interactive.
    Background images scroll with the page, avoiding fixed-image repaint on phones. */
 @media screen {
- html:root:root[data-pondo-ui="inventory"] body {--preview-art-canvas:#f1f5f9;--preview-art-veil:#f1f5f9e0}
- html:root:root[data-pondo-ui="inventory"] body.dark-mode {--preview-art-canvas:#0b1220;--preview-art-veil:#0b1220e8}
- html:root:root[data-pondo-ui="inventory"] body.oled-mode {--preview-art-canvas:#000;--preview-art-veil:#000000e8}
+ html:root:root[data-pondo-ui="inventory"] body {--preview-art-canvas:#f1f5f9;--pondo-art-canvas:#f1f5f9}
+ html:root:root[data-pondo-ui="inventory"] body.dark-mode {--preview-art-canvas:#0b1220;--pondo-art-canvas:#0b1220}
+ html:root:root[data-pondo-ui="inventory"] body.oled-mode {--preview-art-canvas:#000;--pondo-art-canvas:#000}
  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) {
-  background:linear-gradient(to bottom,var(--preview-art-veil),var(--preview-art-canvas) 44rem),var(--pondo-artwork) center top/cover no-repeat var(--preview-art-canvas)!important;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--pondo-art-canvas) var(--pondo-art-top),transparent),color-mix(in srgb,var(--pondo-art-canvas) var(--pondo-art-mid),transparent) 16rem,var(--pondo-art-canvas) var(--pondo-art-end)),var(--pondo-artwork) var(--pondo-art-canvas)!important;
+  background-size:100% 100%,var(--pondo-art-size)!important;background-position:0 0,var(--pondo-art-position)!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
  }
  html:root:root[data-pondo-ui="inventory"] body[data-preview-artwork="existing"][data-background="softWave"] {background-attachment:scroll!important}
  html:root:root[data-pondo-ui="inventory"] body[data-preview-artwork="none"] {background:var(--preview-art-canvas)!important}
@@ -601,9 +602,6 @@
    radial-gradient(ellipse 48rem 25rem at 100% -6rem,transparent 62%,color-mix(in srgb,var(--preview-primary) 9%,transparent) 62.3%,transparent 62.7%,transparent 70%,color-mix(in srgb,var(--preview-primary) 7%,transparent) 70.3%,transparent 70.7%,transparent 79%,color-mix(in srgb,var(--preview-primary) 5%,transparent) 79.3%,transparent 79.7%),
    radial-gradient(ellipse 35rem 20rem at 0 0,color-mix(in srgb,var(--preview-primary) 7%,transparent),transparent 80%),var(--preview-art-canvas)!important;
   background-repeat:no-repeat!important;
- }
- @media (max-width:600px) {
-  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) {background-size:auto,auto 36rem!important;background-position:center top!important}
  }
  @media (prefers-reduced-transparency:reduce) {
   html:root:root[data-pondo-ui="inventory"] body[data-preview-artwork] {background:var(--preview-art-canvas)!important}

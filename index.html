@@ -10111,8 +10111,8 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 .school-fund-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.school-fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<link rel="stylesheet" href="./experimental-ui.css?shell=268&v=203" media="screen">
-<script src="./experimental-ui.js?shell=268&v=203"></script>
+<link rel="stylesheet" href="./experimental-ui.css?shell=269&v=203" media="screen">
+<script src="./experimental-ui.js?shell=269&v=203"></script>
 <style>.team-workspace-picker{display:none}</style>
 <style media="screen">.member-dashboard-hub,.member-contribution-archive{display:none}</style>
 <style>
@@ -10163,6 +10163,27 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
  body.dark-mode.oled-mode #settingsModal .bg-option[data-bg="pondoArtwork"] .background-option-swatch {background:linear-gradient(#0003,#0003),var(--pondo-artwork) center/cover no-repeat!important}
 }
 @media print {.background-option-swatch{display:none!important}}
+</style>
+<style>
+/* CustodianPro's artwork-strip approach: independent image sizing/position and
+   a light top fade instead of washing the entire illustration out. */
+@media screen {
+ body {--pondo-art-canvas:#f8f7fc;--pondo-art-top:12%;--pondo-art-mid:35%;--pondo-art-end:max(32rem,55vw);--pondo-art-size:100% auto;--pondo-art-position:center top}
+ body.dark-mode {--pondo-art-canvas:#101318;--pondo-art-top:22%;--pondo-art-mid:48%}
+ body.oled-mode {--pondo-art-canvas:#000;--pondo-art-top:45%;--pondo-art-mid:68%}
+ html:root:root:not([data-pondo-ui="inventory"]) body[data-background][data-background="pondoArtwork"] {
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--pondo-art-canvas) var(--pondo-art-top),transparent),color-mix(in srgb,var(--pondo-art-canvas) var(--pondo-art-mid),transparent) 16rem,var(--pondo-art-canvas) var(--pondo-art-end)),var(--pondo-artwork) var(--pondo-art-canvas)!important;
+  background-size:100% 100%,var(--pondo-art-size)!important;background-position:0 0,var(--pondo-art-position)!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
+ }
+ @media(orientation:portrait) {
+  body {--pondo-art-position:center calc(10rem - 125vw);--pondo-art-end:34rem}
+ }
+ /* Headings that otherwise sit directly on the image retain an opaque backing. */
+ body[data-background="pondoArtwork"] #pondoApp :is(.member-section-head,.fund-list-heading,.section-title,.tracker-scope-notice) {background:var(--surface);border-radius:12px;padding:10px 12px}
+ @media(prefers-reduced-transparency:reduce) {
+  html:root:root:not([data-pondo-ui="inventory"]) body[data-background][data-background="pondoArtwork"] {background:var(--pondo-art-canvas)!important}
+ }
+}
 </style>
 </head>
 <body>
@@ -11017,7 +11038,7 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./identity-link-review.js?v=203"></script>
 <script src="./refund-items.js?v=203"></script>
 <script src="./unified-ledger.js?v=203"></script>
-<script src="./account-statement.js?shell=268&v=203"></script>
+<script src="./account-statement.js?shell=269&v=203"></script>
 <script src="./offline-sync.js?v=203"></script>
 <script>
 // release stays frozen for shell versioning; What's New reads the worker's live cache version.
@@ -15877,7 +15898,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v268';
+const PONDO_RECOVERY_SHELL='pondo-v269';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -15889,7 +15910,7 @@ async function recoveryOfflineShellReady(){
  const version=await new Promise(resolve=>{const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}});
  if(version!==PONDO_RECOVERY_SHELL)return false;
  const cache=await caches.open(PONDO_RECOVERY_SHELL);
- for(const path of ['./index.html','./member-autocomplete.js?v=203','./identity-link-review.js?v=203','./refund-items.js?v=203','./offline-sync.js?v=203','./other-fund-handover-ui.js?v=203','./other-fund-handover.mjs?v=203','./account-statement.js?shell=268&v=203','./account-statement-ui.js?shell=268&v=203','./member-account-ui.js?shell=268&v=203','./member-payment-claims.mjs?v=203','./quick-actions.js?v=203','./workspace-role-history.mjs?v=203','./identity-links.mjs?v=203'])if(!await cache.match(new URL(path,location.href).href))return false;
+ for(const path of ['./index.html','./member-autocomplete.js?v=203','./identity-link-review.js?v=203','./refund-items.js?v=203','./offline-sync.js?v=203','./other-fund-handover-ui.js?v=203','./other-fund-handover.mjs?v=203','./account-statement.js?shell=269&v=203','./account-statement-ui.js?shell=269&v=203','./member-account-ui.js?shell=269&v=203','./member-payment-claims.mjs?v=203','./quick-actions.js?v=203','./workspace-role-history.mjs?v=203','./identity-links.mjs?v=203'])if(!await cache.match(new URL(path,location.href).href))return false;
  return true;
 }
 async function continueRecoveryOffline(){
@@ -16044,8 +16065,8 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 });
 </script>
 <script src="./other-fund-handover-ui.js?v=203"></script>
-<script src="./account-statement-ui.js?shell=268&v=203"></script>
-<script src="./member-account-ui.js?shell=268&v=203"></script>
+<script src="./account-statement-ui.js?shell=269&v=203"></script>
+<script src="./member-account-ui.js?shell=269&v=203"></script>
 <script src="./quick-actions.js?v=203"></script>
 <script>
 // PWA updates are offered explicitly: never reload an editing window merely
