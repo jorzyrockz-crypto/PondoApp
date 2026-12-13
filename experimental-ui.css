@@ -238,3 +238,27 @@
  html:root:root[data-pondo-ui="inventory"] #pondoApp .topbar .pondo-identity-text .org-meta {color:#cbd5e1!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #workspaceStatusButton {color:#e0e7ff!important}
 }
+
+/* Secondary destinations are sidebar rows on desktop, a popup only on mobile. */
+@media screen and (min-width:1024px) and (not (pointer:coarse)), screen and (pointer:coarse) and (orientation:landscape) and (min-width:1000px) and (min-height:600px) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu {background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:4px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button {position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-height:42px!important;padding:0 10px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--ink2)!important;font-weight:650!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button :is(.nav-more-icon,.nav-icon) {display:grid!important;place-items:center!important;flex:0 0 22px!important;width:22px!important;height:22px!important;margin:0!important;color:inherit!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button svg {width:22px!important;height:22px!important;stroke:currentColor!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button.active {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;box-shadow:inset 3px 0 0 var(--accent-strong)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button.active > span {color:inherit!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button.active::before {content:none!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button:hover:not(.active) {background:var(--surface2)!important;color:var(--ink)!important}
+ /* Preserve role-based hiding: do not promote the manager-only Members row. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu .member-record-nav {display:none!important}
+ html:root:root[data-pondo-ui="inventory"] body.role-manager #pondoApp .bottomnav #navMoreMenu .member-record-nav {display:flex!important}
+}
+
+/* Populated mobile project cards: keep currency values together, not split decimals. */
+@media screen and (max-width:700px) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-card .project-metrics {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-card .project-metrics > :last-child:nth-child(odd) {grid-column:1/-1!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-filter-controls {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:start!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-search-wrap {height:44px!important;width:100%!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects :is(#projectSearch,#projectStatusFilter) {height:44px!important;min-height:44px!important;width:100%!important}
+}
