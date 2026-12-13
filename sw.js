@@ -7,7 +7,7 @@
 // This comment-only change exists solely to produce a new commit so Pages
 // retries the deploy from scratch.
 
-const CACHE_VERSION = 'pondo-v224';
+const CACHE_VERSION = 'pondo-v230';
 // Cache Storage is shared by every app on this origin. Only prune our own versions.
 const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 // Versioned script URLs prevent a new HTML shell from loading stale cached code.
@@ -15,6 +15,7 @@ const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 const APP_SHELL = [
   './',
   './index.html',
+  './assets/fonts/inter-latin-wght-normal.woff2',
   './experimental-ui.css',
   './experimental-ui.css?v=200',
   './experimental-ui.js',
