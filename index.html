@@ -10111,8 +10111,8 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 .school-fund-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.school-fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<link rel="stylesheet" href="./experimental-ui.css?shell=272&v=203" media="screen">
-<script src="./experimental-ui.js?shell=272&v=203"></script>
+<link rel="stylesheet" href="./experimental-ui.css?shell=273&v=203" media="screen">
+<script src="./experimental-ui.js?shell=273&v=203"></script>
 <style>.team-workspace-picker{display:none}</style>
 <style media="screen">.member-dashboard-hub,.member-contribution-archive{display:none}</style>
 <style>
@@ -11038,7 +11038,7 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./identity-link-review.js?v=203"></script>
 <script src="./refund-items.js?v=203"></script>
 <script src="./unified-ledger.js?v=203"></script>
-<script src="./account-statement.js?shell=272&v=203"></script>
+<script src="./account-statement.js?shell=273&v=203"></script>
 <script src="./offline-sync.js?v=203"></script>
 <script>
 // release stays frozen for shell versioning; What's New reads the worker's live cache version.
@@ -15898,7 +15898,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v272';
+const PONDO_RECOVERY_SHELL='pondo-v273';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -15910,7 +15910,7 @@ async function recoveryOfflineShellReady(){
  const version=await new Promise(resolve=>{const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}});
  if(version!==PONDO_RECOVERY_SHELL)return false;
  const cache=await caches.open(PONDO_RECOVERY_SHELL);
- for(const path of ['./index.html','./member-autocomplete.js?v=203','./identity-link-review.js?v=203','./refund-items.js?v=203','./offline-sync.js?v=203','./other-fund-handover-ui.js?v=203','./other-fund-handover.mjs?v=203','./account-statement.js?shell=272&v=203','./account-statement-ui.js?shell=272&v=203','./member-account-ui.js?shell=272&v=203','./member-payment-claims.mjs?v=203','./quick-actions.js?v=203','./workspace-role-history.mjs?v=203','./identity-links.mjs?v=203'])if(!await cache.match(new URL(path,location.href).href))return false;
+ for(const path of ['./index.html','./member-autocomplete.js?v=203','./identity-link-review.js?v=203','./refund-items.js?v=203','./offline-sync.js?v=203','./other-fund-handover-ui.js?v=203','./other-fund-handover.mjs?v=203','./account-statement.js?shell=273&v=203','./account-statement-ui.js?shell=273&v=203','./member-account-ui.js?shell=273&v=203','./member-payment-claims.mjs?v=203','./quick-actions.js?v=203','./workspace-role-history.mjs?v=203','./identity-links.mjs?v=203'])if(!await cache.match(new URL(path,location.href).href))return false;
  return true;
 }
 async function continueRecoveryOffline(){
@@ -16065,8 +16065,8 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 });
 </script>
 <script src="./other-fund-handover-ui.js?v=203"></script>
-<script src="./account-statement-ui.js?shell=272&v=203"></script>
-<script src="./member-account-ui.js?shell=272&v=203"></script>
+<script src="./account-statement-ui.js?shell=273&v=203"></script>
+<script src="./member-account-ui.js?shell=273&v=203"></script>
 <script src="./quick-actions.js?v=203"></script>
 <script>
 // PWA updates are offered explicitly: never reload an editing window merely

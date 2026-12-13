@@ -14,7 +14,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  const style=selector=>page.locator(selector).first().evaluate(e=>{const c=getComputedStyle(e);return {background:c.backgroundColor,image:c.backgroundImage,blur:c.backdropFilter}});
  for(const mode of ['light','dark','black'])for(const width of [390,1200]){
   await page.setViewportSize({width,height:900});await page.evaluate(m=>setAppearance('mode',m),mode);
-  for(const selector of ['#tab-dashboard .dashboard-page-head','#tab-dashboard .hero']){const c=await style(selector);assert.match(c.background,mode==='light'?/0\.83\)/:/0\.88\)/);assert.equal(c.blur,'blur(10px)');}
+  for(const selector of ['#tab-dashboard .dashboard-page-head','#tab-dashboard .hero']){const c=await style(selector);assert.match(c.background,mode==='light'?/0\.78\)/:/0\.88\)/);assert.equal(c.blur,'blur(10px)');}
   assert.doesNotMatch((await style('#tab-dashboard .hero .hero-stat')).background,/0\.88/);
  }
 
@@ -26,7 +26,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  for(const mode of ['light','dark','black'])for(const width of [320,768,1200])for(const [route,header] of Object.entries(routes)){
   await page.setViewportSize({width,height:900});
   await page.evaluate(({route,mode})=>{setAppearance('mode',mode);document.querySelectorAll('.tab-section').forEach(e=>e.style.display='none');document.getElementById('tab-'+route).style.display='block'},{route,mode});
-  const selector='#tab-'+route+' '+header,c=await style(selector);assert.match(c.background,mode==='light'?/0\.83\)/:/0\.88\)/,route+' '+mode+' '+width);assert.equal(c.blur,'blur(10px)',route+' frosted header');
+  const selector='#tab-'+route+' '+header,c=await style(selector);assert.match(c.background,mode==='light'?/0\.78\)/:/0\.88\)/,route+' '+mode+' '+width);assert.equal(c.blur,'blur(10px)',route+' frosted header');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' fits '+width);
   layouts++;
  }

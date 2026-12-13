@@ -971,8 +971,8 @@
 /* Shell 270: softly frosted top cards, only over active Pondo Artwork.
    Backdrop support is required; unsupported browsers keep the solid base. */
 @media screen {
- /* Shell 272: five percentage points more transparent in light mode only. */
- html:root:root[data-pondo-ui="inventory"] body {--preview-top-card-opacity:83%}
+ /* Shell 273: light-mode top-card opacity reduced to 78%; dark unchanged. */
+ html:root:root[data-pondo-ui="inventory"] body {--preview-top-card-opacity:78%}
  html:root:root[data-pondo-ui="inventory"] body.dark-mode {--preview-top-card-opacity:88%}
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head,.reports-page-head,.member-page-header),
