@@ -50,11 +50,11 @@ test('header menus display loading and avoid replacing identical markup',()=>{
 });
 test('Team workspace list shows progress and preserves identical rows on rerender',()=>{
  const begin=html.indexOf('function renderTeamPanel()'),end=html.indexOf('  const activeOrgPanel =',begin),source=html.slice(begin,end)+'}\n';
- function element(){let inner='',count=0;return {children:[],style:{},set innerHTML(v){inner=v;count++;this.children=[]},get innerHTML(){return inner},get writes(){return count},appendChild(el){this.children.push(el)},append(...els){this.children.push(...els)},setAttribute(){},addEventListener(){}}}
+ function element(){let inner='',count=0;return {children:[],style:{},set innerHTML(v){inner=v;count++;this.children=[]},get innerHTML(){return inner},get writes(){return count},prepend(el){this.children.unshift(el)},appendChild(el){this.children.push(el)},append(...els){this.children.push(...els)},setAttribute(){},addEventListener(){}}}
  const ids={teamLoading:element(),teamSignedInPanel:element(),teamSignedOutNotice:element(),teamWorkspaceList:element()};
  const state={uid:'u',orgId:null,memberships:[],membershipsLoading:true};const c={pondoTeamState:state,window:{pondoCurrentUser:{uid:'u'}},ROLE_LABELS:{owner:'Owner'},document:{getElementById:id=>ids[id],createElement:element},updateHeaderTeamBadge(){},switchActiveWorkspace(){}};vm.runInNewContext(source,c);
  c.renderTeamPanel();let list=ids.teamWorkspaceList;assert.equal(list.children.at(-1).textContent,'Checking workspaces…');c.renderTeamPanel();assert.equal(list.writes,1);
- state.membershipsLoading=false;state.memberships=[{orgId:'a',name:'Alpha',role:'owner'}];c.renderTeamPanel();assert.equal(list.children[1].children[0].children[0].textContent,'Alpha');c.renderTeamPanel();assert.equal(list.writes,2);
+ state.membershipsLoading=false;state.memberships=[{orgId:'a',name:'Alpha',role:'owner'}];c.renderTeamPanel();assert.equal(list.children[2].children[0].children[0].textContent,'Alpha');c.renderTeamPanel();assert.equal(list.writes,2);
 });
 test('a removal finishing after an account switch cannot switch the new account',async()=>{
  const src=html.slice(html.indexOf('async function handleRemovedFromOrg()'),html.indexOf('\nfunction randomInviteCode()'));
