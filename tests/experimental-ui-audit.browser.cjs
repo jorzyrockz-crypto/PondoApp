@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  await page.route('https://www.gstatic.com/**',r=>r.abort());
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('#authOfflineBtn').click();await page.waitForFunction(()=>window.trackerReady);
- await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();openSettings();switchSettingsTab('appearance')});
+ await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();setCustomAccent('#4f46e5');setAppearance('background','white');openSettings();switchSettingsTab('appearance')});
  await page.locator('#experimentalUiToggle').check();
  await page.evaluate(()=>closeSettings());
  await page.evaluate(()=>document.fonts.load('500 14px "Pondo Preview Inter"'));
@@ -16,7 +16,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   for(const tab of ['dashboard','contributions','funds','projects','refunds','transactions','report']) {
    await page.evaluate(t=>switchTab(t),tab);await page.waitForTimeout(180);
    const check=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,font:getComputedStyle(document.querySelector('.tab-section:not([style*="display: none"]) h2')||document.querySelector('.dashboard-page-head h1')).fontFamily,loaded:document.fonts.check('500 14px "Pondo Preview Inter"')}));
-   results.push({width,mode,tab,...check});
+   const contrast=await page.evaluate(require('./helpers/preview-contrast.cjs'));assert.ok(contrast.length>0);assert.deepEqual(contrast.filter(c=>c.ratio<c.minimum),[],JSON.stringify({width,mode,tab}));
+   results.push({width,mode,tab,...check,contrast});
    if(width===1200){const menu=await page.locator('#navMoreMenu').evaluate(e=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderTopWidth,shadow:getComputedStyle(e).boxShadow}));assert.deepEqual(menu,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'});if(['refunds','transactions','report'].includes(tab)){const active=page.locator('#navMoreMenu button.active');assert.equal(await active.count(),1);assert.match(await active.evaluate(e=>getComputedStyle(e).boxShadow),/inset/);}}
 
    await page.screenshot({path:path.join(root,`work-in-progress/ui-audit/${tab}-${width}-${mode}.png`)});

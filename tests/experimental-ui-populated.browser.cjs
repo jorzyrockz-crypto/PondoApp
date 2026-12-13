@@ -13,13 +13,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   data.projects=[{id:'audit-p',name:long,status:'Active'},{id:'audit-p2',name:'Completed learning materials distribution',status:'Completed'}];
   data.allocations=[{id:'audit-a',fundId:'audit-f',projectId:'audit-p',amount:125000}];
   data.txs=[{id:'audit-t',fundId:'audit-f',projectId:'audit-p',type:'OUT',amount:12345.67,date:'2026-10-01',description:long,category:'Education'},{id:'audit-g',fundId:'audit-d',type:'IN',amount:25000,date:'2026-10-02',description:long,cashDonation:{donor:'Synthetic community donor with an extended organization name',project:'',dpdsRef:'AUDIT-2026-0001',dpdsStatus:'not-checked',notes:long}}];
+  data.payables=[{id:'audit-refund',kind:'advance',projectId:'audit-p',description:long,reimburseTo:'Synthetic requester with an extended family name',amount:112654.33,invoiceDate:'2026-10-01'}];
   data.contributionActivities=[{id:'audit-c',title:long,amount:1500},{id:'audit-death',title:'Death Aid',amount:0,deathAid:{version:1,subject:'Synthetic assistance recipient with an extended family name',payments:[{id:'audit-dp',memberId:'audit-dm',name:'Synthetic member with an extended family name',amount:500,date:'2026-10-02',source:'personal'}]}}];
   data.contributors=[{id:'audit-person',activityId:'audit-c',name:'Synthetic member with an extended family name',expected:1500},{id:'audit-person2',activityId:'audit-c',name:'Second synthetic member',expected:1500}];
   data.contributionPayments=[{id:'audit-cp',contributorId:'audit-person',amount:500,date:'2026-10-01',receivedBy:'Synthetic Treasurer',method:'personal'}];
   applySnapshot(data);renderAll();window.auditSnapshot=JSON.stringify(currentSnapshot());
  });
 
- await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();openSettings();switchSettingsTab('appearance')});
+ await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();setCustomAccent('#4f46e5');setAppearance('background','white');openSettings();switchSettingsTab('appearance')});
  await page.locator('#experimentalUiToggle').check();
  await page.evaluate(()=>closeSettings());
  await page.evaluate(()=>document.fonts.load('500 14px "Pondo Preview Inter"'));
@@ -30,7 +31,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   for(const tab of ['dashboard','contributions','funds','projects','refunds','transactions','report']) {
    await page.evaluate(t=>switchTab(t),tab);await page.waitForTimeout(180);
    const check=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,font:getComputedStyle(document.querySelector('.tab-section:not([style*="display: none"]) h2')||document.querySelector('.dashboard-page-head h1')).fontFamily,loaded:document.fonts.check('500 14px "Pondo Preview Inter"')}));
-   results.push({width,mode,tab,...check});
+   const contrast=await page.evaluate(require('./helpers/preview-contrast.cjs'));assert.ok(contrast.length>0);assert.deepEqual(contrast.filter(c=>c.ratio<c.minimum),[],JSON.stringify({width,mode,tab}));
+   results.push({width,mode,tab,...check,contrast});
    if(width===1200){const menu=await page.locator('#navMoreMenu').evaluate(e=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderTopWidth,shadow:getComputedStyle(e).boxShadow}));assert.deepEqual(menu,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'});if(['refunds','transactions','report'].includes(tab)){const active=page.locator('#navMoreMenu button.active');assert.equal(await active.count(),1);assert.match(await active.evaluate(e=>getComputedStyle(e).boxShadow),/inset/);}}
 
    await page.screenshot({fullPage:true,path:path.join(root,`work-in-progress/populated-ui-audit/${tab}-${width}-${mode}.png`)});

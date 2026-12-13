@@ -2,18 +2,44 @@
 (function(){
  'use strict';
  const key='pondo_experimental_ui_v1';
- let enabled=false;
+ const artworkKey='pondo_experimental_artwork_v1';
+ const artworkValue=v=>['existing','pondo','contours','none'].includes(v)?v:'existing';
+ let enabled=false,artwork='existing',lastTeamMode;
+ const managed=['--accent','--accent-strong','--accent-deep','--accent-readable','--accent-dark','--accent-soft','--accent-light-surface','--accent-dark-surface','--accent-on-dark','--tint','--tint2','--preview-primary','--preview-primary-hover'].map(k=>k.startsWith('--preview-')?k:k.replace('--','--preview-'));
+ function sync(a,palette){
+  const body=document.body;if(!body)return;
+  if(!enabled){managed.forEach(k=>body.style.removeProperty(k));document.documentElement.style.removeProperty('--preview-background');delete body.dataset.previewHero;delete body.dataset.previewArtwork;return;}
+  const dark=body.classList.contains('dark-mode');
+  const values={'--accent':dark?palette.onDark:palette.strong,'--accent-strong':dark?palette.onDark:palette.strong,'--accent-deep':palette.deep,'--accent-dark':palette.deep,'--accent-readable':palette.strong,'--accent-soft':palette.lightBg,'--accent-light-surface':dark?palette.darkBg:palette.lightBg,'--accent-dark-surface':palette.darkBg,'--accent-on-dark':palette.onDark,'--tint':dark?palette.darkBg:palette.lightBg,'--tint2':dark?palette.darkBg:palette.lightBg,'--preview-primary':palette.strong,'--preview-primary-hover':palette.deep};
+  Object.entries(values).forEach(([k,v])=>body.style.setProperty(k.startsWith('--preview-')?k:k.replace('--','--preview-'),v));
+  // Read the original theme's computed background, including dark/OLED variants.
+  // Temporarily unscoping the preview is synchronous and does not change preferences.
+  document.documentElement.removeAttribute('data-pondo-ui');
+  const background=getComputedStyle(body).background;
+  document.documentElement.dataset.pondoUi='inventory';
+  document.documentElement.style.setProperty('--preview-background',a.background==='white'?(body.classList.contains('oled-mode')?'#000':dark?'#0b1220':'#f1f5f9'):background);
+  body.dataset.previewHero=a.heroSkin||'classic';
+  body.dataset.previewArtwork=artwork;
+ }
+ window.pondoExperimentalUI={sync};
  function render(message=''){
   if(enabled)document.documentElement.dataset.pondoUi='inventory';
   else document.documentElement.removeAttribute('data-pondo-ui');
   const input=document.getElementById('experimentalUiToggle'),status=document.getElementById('experimentalUiStatus');
   if(input)input.checked=enabled;
+  const art=document.getElementById('experimentalArtwork');if(art){art.value=artwork;art.disabled=!enabled;art.title=enabled?'Choose background artwork for the preview':'Turn on Inventory-inspired UI · Preview above to choose artwork';}
+  if(window.trackerReady&&typeof window.applyAppearance==='function')window.applyAppearance();
+  if(lastTeamMode!==enabled){lastTeamMode=enabled;window.pondoTeam?.refreshPanel?.();}
   if(status)status.textContent=message||(enabled?'Preview on · Inventory-inspired styling on this device.':'Preview off · Original Pondo styling.');
  }
- try{enabled=localStorage.getItem(key)==='inventory'}catch{/* Storage blocked: original UI remains the default. */}
+ try{enabled=localStorage.getItem(key)==='inventory';artwork=artworkValue(localStorage.getItem(artworkKey))}catch{/* Storage blocked: original UI remains the default. */}
  render();
  function bind(){
   render();
+  document.getElementById('experimentalArtwork')?.addEventListener('change',e=>{
+   artwork=artworkValue(e.target.value);
+   try{localStorage.setItem(artworkKey,artwork);render()}catch{render('Artwork changed for this session only. Your browser could not save the preference.')}
+  });
   document.getElementById('experimentalUiToggle')?.addEventListener('change',e=>{
    enabled=e.target.checked;
    try{if(enabled)localStorage.setItem(key,'inventory');else localStorage.removeItem(key);render()}
@@ -21,5 +47,5 @@
   });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null){enabled=e.key===null?false:e.newValue==='inventory';render()}});
+ window.addEventListener('storage',e=>{if(e.key===artworkKey){artwork=artworkValue(e.newValue);render()}else if(e.key===key||e.key===null){enabled=e.key===null?false:e.newValue==='inventory';if(e.key===null)artwork='existing';render()}});
 })();
