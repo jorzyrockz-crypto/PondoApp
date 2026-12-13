@@ -17,6 +17,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
    await page.evaluate(t=>switchTab(t),tab);await page.waitForTimeout(180);
    const check=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,font:getComputedStyle(document.querySelector('.tab-section:not([style*="display: none"]) h2')||document.querySelector('.dashboard-page-head h1')).fontFamily,loaded:document.fonts.check('500 14px "Pondo Preview Inter"')}));
    results.push({width,mode,tab,...check});
+   if(width===1200){const menu=await page.locator('#navMoreMenu').evaluate(e=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderTopWidth,shadow:getComputedStyle(e).boxShadow}));assert.deepEqual(menu,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'});if(['refunds','transactions','report'].includes(tab)){const active=page.locator('#navMoreMenu button.active');assert.equal(await active.count(),1);assert.match(await active.evaluate(e=>getComputedStyle(e).boxShadow),/inset/);}}
+
    await page.screenshot({path:path.join(root,`work-in-progress/ui-audit/${tab}-${width}-${mode}.png`)});
   }
   await page.evaluate(()=>{openSettings();switchSettingsTab('appearance')});await page.waitForTimeout(180);
