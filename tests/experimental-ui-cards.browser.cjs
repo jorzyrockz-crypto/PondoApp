@@ -34,7 +34,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
     const s=getComputedStyle(el),icon=el.querySelector('.fund-icon'),svg=icon?.querySelector('svg');return {radius:s.borderTopLeftRadius,padding:s.paddingTop,display:s.display,overflow:el.scrollWidth>el.clientWidth+1,icon:icon?{width:getComputedStyle(icon).width,height:getComputedStyle(icon).height,color:getComputedStyle(icon).color}:null,svg:svg?{width:getComputedStyle(svg).width,height:getComputedStyle(svg).height}:null};
    }));
    assert.ok(cards.length>0,tab+' has populated cards');
-   for(const card of cards){assert.equal(card.radius,'16px');assert.equal(card.padding,width<=700?'16px':'20px');assert.equal(card.display,'flex');assert.equal(card.overflow,false,JSON.stringify({width,mode,tab,card}));assert.equal(card.icon.width,'40px');assert.equal(card.icon.height,'40px');assert.deepEqual(card.svg,{width:'20px',height:'20px'});}
+   for(const card of cards){assert.equal(card.radius,'16px');assert.equal(card.padding,width<=600?'12px':width<=1199?'16px':'20px');assert.equal(card.display,'flex');assert.equal(card.overflow,false,JSON.stringify({width,mode,tab,card}));assert.equal(card.icon.width,'40px');assert.equal(card.icon.height,'40px');assert.deepEqual(card.svg,{width:'20px',height:'20px'});}
    results.push({width,mode,tab,cards:cards.length});
   }
  }

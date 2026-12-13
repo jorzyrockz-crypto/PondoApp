@@ -700,3 +700,33 @@
  html:root:root[data-pondo-ui="inventory"] body.role-manager:not(.role-member) #pondoApp .bottomnav>.nav-more-wrap>.nav-btn {height:64px!important;min-height:64px!important;padding:8px 2px!important;box-sizing:border-box!important}
  html:root:root[data-pondo-ui="inventory"] body.role-manager:not(.role-member) #pondoApp .bottomnav .nav-label {white-space:normal!important;overflow-wrap:anywhere;line-height:1.25!important;font-size:clamp(8px,1.6vw,11px)!important;text-align:center}
 }
+
+/* Workspace spacing: reference-page inset on desktop, no nested mobile gutters.
+   Only workspace containers/panels participate; dialog and paper internals do not. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp {--preview-workspace-inset:12px;--preview-workspace-top:28px;--preview-panel-padding:22px;--preview-section-gap:20px}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp main.wrap>:is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) {box-sizing:border-box!important;width:100%!important;max-width:1240px!important;margin-inline:auto!important;padding:var(--preview-workspace-top) var(--preview-workspace-inset) 0!important;min-width:0}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.reports-page-head) {padding:var(--preview-panel-padding)!important;margin-bottom:var(--preview-section-gap)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.hero,.contribution-health-card,.contribution-summary-print-card,.transaction-filters-panel,.report-filters,.member-record-card) {padding:var(--preview-panel-padding)!important}
+ @media(max-width:1199px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp {--preview-workspace-inset:8px;--preview-workspace-top:20px;--preview-panel-padding:18px;--preview-section-gap:16px;--preview-card-padding:16px}
+ }
+ @media(max-width:600px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp {--preview-workspace-inset:0px;--preview-workspace-top:0px;--preview-panel-padding:12px;--preview-section-gap:14px;--preview-card-padding:12px;--preview-card-gap:12px}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp main.wrap {width:100%!important;box-sizing:border-box!important;padding-inline:12px!important;padding-top:14px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects,#tab-contributions,#tab-refunds) :is(.fund-page-summary,.projects-page-summary,.contribution-page-summary,.refunds-page-summary)>div:nth-child(n) {padding:12px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-refunds #refundActiveList .payable-row {padding:12px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero .hero-stat {padding:12px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #memberOutstandingCard .hero-stat {padding:12px!important}
+  html:root:root[data-pondo-ui="inventory"] body.density-compact #pondoApp {--preview-card-padding:10px}
+  html:root:root[data-pondo-ui="inventory"] body.density-extra-compact #pondoApp {--preview-card-padding:8px}
+ }
+}
+@media screen and (max-width:600px) {
+ /* Keep long currency values intact inside two-column mobile summaries. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects,#tab-contributions,#tab-refunds) :is(.fund-page-summary,.projects-page-summary,.contribution-page-summary,.refunds-page-summary)>div strong {font-size:clamp(14px,4vw,20px)!important;white-space:nowrap!important}
+}
+@media screen and (max-width:600px) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-myaccount .dashboard-hero-actions {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-myaccount .dashboard-hero-actions .btn {display:flex;align-items:center;justify-content:center;min-width:0!important;min-height:44px!important;height:auto!important;padding:10px!important;white-space:normal!important;font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere}
+}
