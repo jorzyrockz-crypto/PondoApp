@@ -1,7 +1,7 @@
 'use strict';
 // Runs in the browser. Audit selected common text, not a full accessibility certification.
 module.exports = function previewContrast() {
- const rgb = value => (value.match(/[\d.]+/g) || []).map(Number);
+ const rgb = value => {const parts=(value.match(/[\d.]+/g)||[]).map(Number);return value.startsWith('color(srgb ')?parts.map((v,i)=>i<3?v*255:v):parts;};
  const blend = (front, back) => front.slice(0,3).map((c,i)=>c*(front[3]??1)+back[i]*(1-(front[3]??1)));
  function background(el) {
   if(!el) return [255,255,255];
