@@ -67,3 +67,174 @@
  @media(max-width:700px){html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay .death-aid-dialog,.team-dialog,.contribution-form-dialog,.detail-dialog,.member-refund-dialog,.death-aid-dialog) {border-radius:24px 24px 0 0!important}}
  @media(prefers-reduced-motion:reduce){html:root:root[data-pondo-ui="inventory"] body :is(.card,.btn,.nav-btn) {transition:none!important}}
 }
+
+/* Phase two: dashboard and navigation. Existing layout/semantic colors stay intact. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-page-head {padding:22px!important;margin-bottom:20px!important;border:1px solid var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-page-head h1 {font-family:inherit!important;font-size:clamp(28px,3.5vw,38px)!important;line-height:1.15!important;font-weight:750!important;letter-spacing:-.04em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-page-head > div > p:last-child {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-period,.dashboard-actions-count) {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-actions-card,.dashboard-category-empty,.dashboard-empty-state) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-actions-head,.dashboard-contributions-head) {gap:12px!important;flex-wrap:wrap}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-rail-title,.dashboard-actions-head h2,.dashboard-empty-title,.section-title) {color:var(--ink)!important;font-family:inherit!important;letter-spacing:-.02em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-rail-link,.dashboard-history-link,.dashboard-contribution-open,.card-open-hint) {color:var(--accent-strong)!important;font-weight:650!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-contribution-open,.card-open-hint) {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:10px 12px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .tx-row {border-color:var(--line)!important;padding-block:14px!important;gap:12px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .tx-title {color:var(--ink)!important;font-size:13px!important;font-weight:650!important;line-height:1.45!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .tx-meta {color:var(--ink2)!important;font-size:11px!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.tx-amount,.dashboard-category-legend strong,.fund-amount b,.dashboard-contribution-values strong) {font-variant-numeric:tabular-nums!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-category-ring-center,.dashboard-category-legend) {background:var(--surface)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-category-ring-center span {color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-category-legend li {border-color:var(--line)!important;line-height:1.5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav .nav-btn .nav-label {color:inherit!important;font-weight:650!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav .nav-btn.active {box-shadow:inset 3px 0 0 var(--accent-strong)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.nav-more-menu,.header-more-menu) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;color:var(--ink)!important;box-shadow:0 16px 44px #02061726!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .header-menu-item {color:var(--ink)!important;border-radius:10px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .topbar :is(#headerMoreBtn,.header-bell-btn) {background:#ffffff12!important;border-color:#ffffff30!important;color:#fff!important}
+ @media(hover:hover) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp .header-menu-item:hover {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard :is(.dashboard-contribution-open,.card-open-hint):hover {border-color:var(--accent-strong)!important}
+ }
+ @media(max-width:700px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-page-head {padding:18px 16px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .tx-row {flex-wrap:wrap}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .dashboard-activity-primary {min-width:0;flex:1 1 160px}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-dashboard .tx-amount {margin-left:auto;overflow-wrap:anywhere;max-width:100%}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav .nav-btn.active {box-shadow:inset 0 -3px 0 var(--accent-strong)!important}
+ }
+}
+
+/* Phase three: contribution workspace and contributor records, never reports. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-page-head {padding:22px!important;margin-bottom:20px!important;border:1px solid var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-page-head h2 {font-family:inherit!important;font-size:clamp(28px,3.5vw,38px)!important;line-height:1.15!important;letter-spacing:-.04em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-page-head p,.contribution-list-heading p,.contribution-disclaimer) {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-page-summary > div:nth-child(n) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;padding:18px!important;min-width:0}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-page-summary > div :is(span,small) {color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-page-summary > div strong {color:var(--preview-heading)!important;font-variant-numeric:tabular-nums!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-health-card,.contribution-summary-print-card) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;padding:20px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-health-head h3,.contribution-summary-print-card h3,.contribution-list-heading h3) {color:var(--ink)!important;letter-spacing:-.02em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-health-head p,.contribution-health-meta,.contribution-health-note,.contribution-summary-print-card p) {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-health-meta strong {color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-health-icon,#contributionHealthRate) {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border-radius:12px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-health-track {background:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contrib-page-filter,.contribution-list-heading) {gap:12px!important;flex-wrap:wrap}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(#contribSearch,#contribArchiveFilter) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card {padding:20px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:var(--preview-shadow)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card :is(h3,.project-metrics strong) {color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card :is(p,.project-metrics span) {color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody :is(.contrib-person,.contrib-secondary .contrib-more,.contrib-reports) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody .contrib-person-head {padding:16px!important;gap:12px!important;flex-wrap:wrap}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody :is(.contrib-person-info small,.contrib-pay-row small,.contrib-help) {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody :is(.contrib-person-details > summary,.contrib-pay-row) {border-color:var(--line)!important}
+ @media(hover:hover) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card:hover {border-color:var(--accent-strong)!important}
+ }
+ @media(max-width:700px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions :is(.contribution-page-head,.contribution-health-card,.contribution-summary-print-card) {padding:18px 16px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-health-head {flex-wrap:wrap!important;gap:12px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-health-note {margin-left:0!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contrib-page-filter {width:100%!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-search-wrap {flex:1 1 180px!important;min-width:0!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions #contribSearch {width:100%!important}
+ }
+}
+
+/* Phase four: Death Aid workspace. Document/receipt classes are excluded. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #deathAidFormOverlay {background:rgb(15 23 42 / .55)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-modal-icon,.death-dashboard-header-icon) {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border-color:var(--line)!important;border-radius:14px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-modal-eyebrow,.death-section-kicker) {color:var(--accent-strong)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-dashboard-heading h3,.death-modal-heading h2,.death-flow-intro h3,.death-register-heading h3,.death-handover-heading h3) {font-family:inherit!important;color:var(--preview-heading)!important;letter-spacing:-.025em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-modal-heading p,.death-dashboard-heading p,.death-register-heading p,.death-handover-heading p,.death-flow-intro p) {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-overview > div {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-overview strong {font-variant-numeric:tabular-nums!important}
+ /* Preserve the awaiting-handover semantic treatment instead of rebranding it. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-overview > .death-overview-pending {background:var(--surface)!important;border-color:var(--line2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-aid-dialog :is(.death-create-card,.death-aid-item,.death-selection) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-aid-dialog :is(.death-aid-panel,.death-aid-steps li,.death-payment-details > summary) {background:var(--surface2)!important;color:var(--ink2)!important;border-color:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-aid-steps li > span {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border-radius:7px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-empty,.death-payment-details) {background:var(--surface2)!important;border-color:var(--line)!important;border-radius:14px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-batch-panel {background:var(--surface2)!important;border:1px solid var(--line)!important;box-shadow:inset 3px 0 0 var(--accent-strong)!important;border-radius:16px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-batch-panel #deathBatchSelectionSummary {background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #deathAidFormOverlay .btn-emerald {background:#4f46e5!important;border-color:#4f46e5!important;color:#fff!important;box-shadow:none!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #deathAidFormOverlay :is(button,input,select,summary):focus-visible {outline:3px solid #818cf8!important;outline-offset:3px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .death-aid-dialog .input:focus {outline:2px solid var(--accent-strong)!important;border-color:var(--accent-strong)!important}
+ @media(hover:hover) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #deathAidFormOverlay .btn-emerald:hover {background:#4338ca!important;border-color:#4338ca!important}
+ }
+}
+
+/* Phase five: Funds and Projects. Status badges and documents stay independent. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) .fund-page-head {padding:22px!important;margin-bottom:20px!important;border:1px solid var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) .fund-page-head h2 {font-family:inherit!important;font-size:clamp(28px,3.5vw,38px)!important;line-height:1.15!important;letter-spacing:-.04em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-page-head p,.fund-list-heading p,.plain-terms) {color:var(--ink2)!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-page-summary,.projects-page-summary)>div:nth-child(n) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;padding:18px!important;min-width:0}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-page-summary,.projects-page-summary)>div :is(span,small) {color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-page-summary,.projects-page-summary)>div strong {color:var(--preview-heading)!important;font-variant-numeric:tabular-nums!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-list-heading,.project-filter-controls) {gap:12px!important;flex-wrap:wrap}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-list-heading h3,.source-card-name h3,.project-card-name) {color:var(--ink)!important;letter-spacing:-.02em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(input.input,select.input) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.source-card,.project-card) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;padding:20px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.source-card-stats,.project-metrics) strong {color:var(--ink)!important;font-variant-numeric:tabular-nums!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.source-card-stats span,.source-card-name p,.project-metrics span,.source-card-footer) {color:var(--ink2)!important;line-height:1.5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.detail-card-btn,.project-details-btn) {background:var(--surface2)!important;color:var(--accent-strong)!important;border:1px solid var(--line)!important;border-radius:10px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs button[aria-selected="true"] {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody :is(.project-detail-section,.project-overview,.fund-detail-section) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #detailBody :is(.project-detail,.fund-detail) :is(.project-allocation-amounts,.project-payable-amounts)>div {background:var(--surface2)!important;color:var(--ink)!important;border-radius:10px!important}
+ @media(max-width:700px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) .fund-page-head {padding:18px 16px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-filter-controls {width:100%!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-search-wrap,.project-search-wrap) {flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-search-wrap,.project-search-wrap) input {width:100%!important}
+ }
+}
+
+/* Phase six: Settings and bounded common dialogs; no lifecycle/visibility rules. */
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:0 24px 80px #02061740!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsModal .sheet-backdrop {background:rgb(15 23 42 / .55)!important;backdrop-filter:blur(5px)}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .sheet-header {background:var(--surface)!important;border-color:var(--line)!important;padding:20px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .sheet-title {font-family:inherit!important;color:var(--preview-heading)!important;font-size:22px!important;letter-spacing:-.025em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .tabs-pill {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:4px!important;gap:4px!important;max-width:100%;overflow-x:auto}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .settings-tab-btn {background:transparent!important;color:var(--ink2)!important;border-radius:10px!important;min-height:44px!important;flex-shrink:0}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .settings-tab-btn.active {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;box-shadow:none!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .settings-tab-btn svg {stroke:currentColor!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSearch {background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsContent .opt {background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsContent .opt.selected {background:var(--accent-light-surface)!important;border-color:var(--accent-strong)!important;color:var(--accent-strong)!important;outline-color:var(--accent-strong)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsContent label:has(> .switch) {background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important;gap:12px;line-height:1.5}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsContent .switch {flex-shrink:0}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsContent .switch.on {background:#4f46e5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-dialog,.fund-settings-dialog,.about-dialog,.team-action-dialog) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:0 24px 80px #02061740!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-header,.fund-settings-head,.team-action-head) {background:var(--surface)!important;border-color:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-heading h2,.fund-settings-head h2,.team-action-head h2) {color:var(--preview-heading)!important;font-family:inherit!important;letter-spacing:-.025em!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-icon,.team-action-head-icon) {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border-color:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-close,.fund-settings-close,#settingsSheetPanel .close-btn) {background:var(--surface2)!important;color:var(--ink2)!important;border:1px solid var(--line)!important;border-radius:12px!important;min-width:44px!important;min-height:44px!important}
+ @media(max-width:700px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel {border-radius:24px 24px 0 0!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.other-payment-dialog,.fund-settings-dialog) {border-radius:24px 24px 0 0!important}
+ }
+}
+
+/* Local variable font: available offline; never changes document typography. */
+@font-face {font-family:"Pondo Preview Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2")}
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(h1,h2,h3,h4,h5,h6,p,span,strong,small,b,label,button,input,select,textarea,summary,a,th,td,li,div,section):not(:where(.report-paper,.report-paper *,.account-statement-paper,.account-statement-paper *,.death-draft-paper,.death-draft-paper *,.death-document,.death-document *,.death-receipt-sheet,.death-receipt-sheet *,#contributionPrint,#contributionPrint *,#accountStatementPrint,#accountStatementPrint *)) {
+  font-family:"Pondo Preview Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-optical-sizing:auto;font-synthesis:none;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.hero-amount,.hero-stat-value,.tx-amount,.fund-amount,.project-metrics,.source-card-stats,.death-overview strong,.contribution-page-summary strong) {font-variant-numeric:tabular-nums!important}
+}
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .experimental-ui-setting label {font-size:13px!important;font-weight:400!important;letter-spacing:normal!important;text-transform:none!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .experimental-ui-setting label small {font-size:12px!important;font-weight:400!important;letter-spacing:normal!important;line-height:1.6!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #settingsSheetPanel .sheet-footer .btn-emerald {background:#4f46e5!important;border-color:#4f46e5!important;color:#fff!important}
+}
+@media screen {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .topbar .pondo-identity-text .org-name {color:#fff!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .topbar .pondo-identity-text .org-meta {color:#cbd5e1!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #workspaceStatusButton {color:#e0e7ff!important}
+}
