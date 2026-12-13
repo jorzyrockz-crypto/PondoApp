@@ -1,0 +1,7 @@
+# Frosted artwork top cards — shell270 / release203
+
+In the experimental UI, page headers and the classic Overview/My Account balance hero now use an 88% surface-color layer plus 10px backdrop blur when Pondo Artwork is actually active. This lets a small amount of the illustration show through without fading the text or controls themselves. Inner financial tiles stay solid. Vibrant hero styling is preserved.
+
+This is deliberately scoped: standard UI, Plain/Contours, other backgrounds, tables, dialogs and printed reports are unaffected. Browsers without backdrop-filter keep the existing opaque background. Reduced-transparency, higher-contrast and forced-color preferences force opaque surfaces and remove blur.
+
+Validation: new experimental-ui-artwork-glass browser suite passes across three themes/two widths with solid inner tiles, vibrant preservation, real emulated reduced-transparency media via CDP, contrast/forced-colors, and preview/baseline isolation. Member browser workflow and four-document print/PDF/CSV/data isolation pass. 594 local unit tests pass (including six unrelated excluded helper tests). No full consolidated rerun or physical device/live account checks in this pass.
