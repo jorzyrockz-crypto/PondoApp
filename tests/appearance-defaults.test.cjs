@@ -11,7 +11,7 @@ test('new and partial settings use light mode, lavender and Pondo Artwork while 
  assert.doesNotMatch(html,/if\(appSettings\.version<4\)[^\n]*appearance\.(accent|background)/);
 });
 test('optional artwork background uses muted overlays and switches with orientation',()=>{
- assert.match(html,/data-bg="pondoArtwork"/);assert.match(html,/@media \(orientation:portrait\)\{:root\{--pondo-artwork:url\('assets\/branding\/login-portrait.jpg'\)/);
+ assert.match(html,/data-bg="pondoArtwork"/);assert.match(html,/@media \(orientation:portrait\)\{:root\{--pondo-artwork-light:url\('assets\/branding\/pondo-clay-light-portrait.jpg'\)/);
  assert.match(html,/body:not\(\.dark-mode\)\[data-background="pondoArtwork"\][^\n]*\.85/);
  assert.match(html,/body\.dark-mode\[data-background="pondoArtwork"\][^\n]*\.86/);
  assert.match(html,/a\.background==='pondoArtwork'/);

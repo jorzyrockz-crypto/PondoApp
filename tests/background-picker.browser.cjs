@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
- await page.route('https://www.gstatic.com/**',r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('#authOfflineBtn').click();await page.waitForFunction(()=>window.trackerReady);
+ await page.route('https://www.gstatic.com/**',r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('#authOfflineBtn').click();await page.waitForFunction(()=>window.trackerReady);await page.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});
  await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();openSettings();switchSettingsTab('appearance')});
  const before=await page.evaluate(()=>JSON.stringify(currentSnapshot()));let count=0;
  for(const preview of [false,true]){
@@ -27,6 +27,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'fits phone');
  }
+ }
+
+ for(const preview of [false,true])for(const mode of ['light','dark','black'])for(const [width,height,orientation] of [[1200,800,'landscape'],[390,844,'portrait']]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(({preview,mode})=>{const t=document.getElementById('experimentalUiToggle');if(t.checked!==preview)t.click();setAppearance('mode',mode);setAppearance('background','pondoArtwork')},{preview,mode});
+  const expected='pondo-clay-'+(mode==='light'?'light':'dark')+'-'+orientation+'.jpg';
+  const images=await page.evaluate(()=>({body:getComputedStyle(document.body).backgroundImage,auth:getComputedStyle(document.getElementById('authGate')).backgroundImage,swatch:getComputedStyle(document.querySelector('[data-bg="pondoArtwork"] .background-option-swatch')).backgroundImage}));
+  for(const [surface,image] of Object.entries(images))assert.ok(image.includes(expected),surface+' uses '+expected+' in '+mode+': '+image);
+  assert.equal(await page.evaluate(async name=>{const img=new Image();img.src='assets/branding/'+name;await img.decode();return img.naturalWidth>0},expected),true);
  }
  assert.equal(await page.evaluate(()=>JSON.stringify(currentSnapshot())),before,'appearance leaves financial snapshot unchanged');
  await page.evaluate(()=>{setAppearance('mode','light');setAppearance('background','dotGrid')});
