@@ -1,6 +1,6 @@
 # Experimental UI: live-browser and device review
 
-Target working build: release 201 / shell v257.
+Target working build: release 201 / shell v258.
 
 ## Before testing
 
@@ -93,3 +93,10 @@ Record actual results per role/device/browser. Keep untested items explicitly pe
 - Turn preview off and confirm the original UI respects the same preferences. Review actual print output separately; preview styling must not leak into documents.
 
 - Review Preview background artwork: selected background, Accent contours and Plain canvas. Check mobile portrait/landscape composition, accent response, readability, reload persistence and reduced-transparency fallback. Confirm the saved Background returns when the preview is disabled.
+
+## Workspace spacing review
+
+- Desktop: compare the inner edges of headers and working panels with My Account and Members; check that inset spacing is consistent.
+- Phones: confirm a single compact gutter, no excessive nested padding, intact amounts and >=44px primary action targets.
+- Tablet and landscape: inspect usable content width with both sidebar and bottom navigation.
+- Check comfortable/compact/extra-compact settings and preview off; printed documents and dialog interiors should retain their own spacing.
