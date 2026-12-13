@@ -972,11 +972,11 @@
    Backdrop support is required; unsupported browsers keep the solid base. */
 @media screen {
  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
- html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) #pondoApp :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head),
+ html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head,.reports-page-head,.member-page-header),
  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]):not([data-preview-hero="vibrant"]) #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero {background:color-mix(in srgb,var(--surface) 88%,transparent)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
  }
  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
- html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) #pondoApp :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head),
+ html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]) #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head,.reports-page-head,.member-page-header),
  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]):not([data-preview-hero="vibrant"]) #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero {background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  }
 }

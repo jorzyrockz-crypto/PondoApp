@@ -17,6 +17,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   for(const selector of ['#tab-dashboard .dashboard-page-head','#tab-dashboard .hero']){const c=await style(selector);assert.match(c.background,/0\.88\)/);assert.equal(c.blur,'blur(10px)');}
   assert.doesNotMatch((await style('#tab-dashboard .hero .hero-stat')).background,/0\.88/);
  }
+
+ // Layout/style coverage only: show each existing section directly so hidden
+ // member-only pages can be measured without changing production access rules.
+ // Role/workflow authorization is covered separately by the consolidated suites.
+ const routes={dashboard:'.dashboard-page-head',funds:'.fund-page-head',projects:'.project-page-head',contributions:'.contribution-page-head',refunds:'.refunds-page-head',transactions:'.transactions-page-head',report:'.reports-page-head',myaccount:'.dashboard-page-head',membersrecord:'.dashboard-page-head',schoolfund:'.member-page-header'};
+ let layouts=0;
+ for(const mode of ['light','dark','black'])for(const width of [320,768,1200])for(const [route,header] of Object.entries(routes)){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(({route,mode})=>{setAppearance('mode',mode);document.querySelectorAll('.tab-section').forEach(e=>e.style.display='none');document.getElementById('tab-'+route).style.display='block'},{route,mode});
+  const selector='#tab-'+route+' '+header,c=await style(selector);assert.match(c.background,/0\.88\)/,route+' '+mode+' '+width);assert.equal(c.blur,'blur(10px)',route+' frosted header');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' fits '+width);
+  layouts++;
+ }
+ await page.evaluate(()=>{document.querySelectorAll('.tab-section').forEach(e=>e.style.display='none');document.getElementById('tab-dashboard').style.display='block'});
+ console.log(layouts+' workspace header layouts passed (style fixture, not live authorization proof).');
  await page.evaluate(()=>setAppearance('heroSkin','vibrant'));assert.match((await style('#tab-dashboard .hero')).image,/linear-gradient/);assert.equal((await style('#tab-dashboard .hero')).blur,'none');
  await page.evaluate(()=>setAppearance('heroSkin','classic'));
  const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});assert.ok(await page.evaluate(()=>matchMedia('(prefers-reduced-transparency:reduce)').matches));assert.equal((await style('#tab-dashboard .hero')).blur,'none');await cdp.send('Emulation.setEmulatedMedia',{features:[]});await cdp.detach();
