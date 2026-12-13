@@ -138,3 +138,23 @@ Team color and icon use existing native selects side by side in the preview, hid
 Member identity/role is shown in compact cards. Permitted management controls live in native More disclosures, with one open at a time and Escape returning focus without closing Team. Existing action handlers and self-role/self-removal restrictions are unchanged; non-managing members do not get a More control. Preview toggling refreshes the Team presentation; default styling restores the original rows.
 
 Dedicated synthetic-Team browser suite passes dropdown/selection-without-switch, two-column choices and unsaved preview, member disclosure/link delegation, owner self-guards, AO/member control visibility, Escape and preview-off restoration, plus 12 theme/width combinations. Existing default Team reference suite, experimental Team dialog suite, core preview suite and all 584 unit tests pass. These are local/mocked role checks, not a backend authorization or live-account test. No deployment or PR.
+
+## My Account summary tiles — shell v255
+
+Tightened the three linked-account summary tiles with aligned 32px icon headings, consistent 24px tabular amounts, 12px supporting text, controlled spacing and a compact Death Aid status/source-action footer. Desktop uses three columns; tablet uses two with Death Aid spanning the row; narrow phones stack the tiles. The source action retains a 44px minimum target. Amount calculations, identity links, handover states and source-inspection behavior are unchanged. Preview-only CSS; original member workflow also tested.
+
+Validated the existing mocked member-account workflow in default and preview modes; added grid/amount-size/no-card-overflow checks for 320/390/768/1200px across three themes (12 combinations). Inspected the light desktop rendered screenshot. All 584 units and four-document print isolation pass. No deployment, commit or new PR in this pass.
+
+## Manager bottom navigation — shell v256
+
+Fixed the six-item manager navigation wrapping More onto a second row: mobile preview now uses six equal tracks, bounded button sizing and wrapping labels. Rules match the existing desktop/coarse-landscape sidebar breakpoints rather than overriding the sidebar. Member scrolling navigation and non-manager five-item navigation are untouched.
+
+Dedicated browser suite passes single-row/no-item-overflow checks at 320/390/700/768/1000/1023px across light/dark/black (18 combinations), with More opening at every size. Core preview and 584 unit tests pass. Actual touch-device review remains pending. No deployment or PR.
+
+## Orphaned identity links and Death Aid summary — shell v257 / release 201
+
+Shared account-statement helpers now explicitly test Death Aid member identity existence separately from paid amounts, and diagnose missing Death Aid/contributor links by exact source ID. The current register stores listed-but-unpaid members as amount:0 placeholder rows, not as a separate roster. Such rows are valid sources and never invalidate another linked paid total. Missing IDs keep the Death Aid total unavailable with an Owner/AO Unlink instruction; revoked links no longer block it. Invalid/truncated/offline cases remain unavailable.
+
+Link Accounts labels absent sources Missing / deleted record, automatically opens the linked section when the selected account has an orphan, exposes the exact ID and existing Unlink action, and disables reassignment of absent sources. Revocation still uses the existing confirmation, clean/online workspace, scope/role, expected-target and revision/history flow. Missing in the loaded snapshot is not asserted to prove server deletion. Diagnostics retain sync/comparison warnings. Statement candidate review also lists orphan Death Aid/contributor links separately from monetary candidates, includes a printed incompleteness warning, and offers administrative review in Team after closing the statement dialog.
+
+588 unit tests pass, including ₱50 + orphan => unavailable and ₱50 + valid zero placeholder => ₱50. Browser checks passed: orphan link revocation for Owner/AO and cancellation, orphan contribution cleanup, no financial snapshot changes, ordinary-role guard; statement orphan exact-ID diagnostics/target filtering/Team delegation/printed warning/valid zero source; default and preview member-account workflows; statement customization; A4/Letter pagination; four-document preview print isolation; mixed-version worker regression. A customization comparison had transition-timing noise, so its test now disables animation/transition and serves CSS with its correct MIME type. PDF pagination required the existing isolated /tmp/pondo-pdf Python dependency path. No commit, push, PR or deployment performed for this pass.

@@ -23,6 +23,10 @@
  }
  // A confirmed empty register is different from an unconfirmed/missing source.
  // Name matches are review candidates only; they never contribute to the total.
+ // The current register stores identities on payment rows, including amount:0
+ // awaiting-payment placeholders. Existence is independent of a positive amount.
+ function hasDeathAidMember(data,sourceId){return typeof sourceId==='string'&&!!sourceId&&(Array.isArray(data?.activities)?data.activities:[]).some(a=>Array.isArray(a?.deathAid?.payments)&&a.deathAid.payments.some(p=>p?.memberId===sourceId));}
+ function missingIdentityLinks(data,member){return (Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.targetUid&&l.targetUid===member?.uid&&(l.sourceType==='deathAidMember'?!hasDeathAidMember(data,l.sourceId):l.sourceType==='contributor'&&!(Array.isArray(data?.contributors)?data.contributors:[]).some(p=>p?.id===l.sourceId)));}
  function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true}={}){
   const reasons=[],links=(Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid===member?.uid),entries=[],unresolved=[];
   if(!linksConfirmed)reasons.push(reason||'Death Aid identity links have not been confirmed online.');
@@ -38,8 +42,8 @@
    }
   }
   if(!valid)reasons.push('Death Aid records are incomplete, truncated, or contain invalid/duplicate payment entries. Sync and review the register before relying on a total.');
-  const missing=links.filter(l=>!entries.some(e=>e.payment.memberId===l.sourceId));
-  for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' has no payment entries in the loaded register. Review this exact source ID; confirming the link alone does not restore its entries.');
+  const missing=links.filter(l=>!hasDeathAidMember(data,l.sourceId));
+  for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' is a Missing / deleted record in the loaded register. Ask an Owner or AO to review and Unlink this exact source ID in Link Accounts after syncing; confirming the link alone does not restore the record.');
   if(unresolved.length)reasons.push(unresolved.length+' unreviewed Death Aid name-match candidate(s): '+unresolved.map(p=>'member ID '+(p.memberId||'missing')+' in activity '+(p.activityId||'missing')).join('; ')+'. Review the recorded identity in Team; a name match is not a verified link.');
   return {total:reasons.length?null:total,reasons,links,missing,unresolved,entries,empty:!reasons.length&&!entries.length};
  }
@@ -64,5 +68,5 @@
   if(hideEmpty&&visible.contributions&&!has.contributionPayments)empty.unshift('contributionPayments');
   return {visible,empty};
  }
- return {candidates,project,visibleSections,deathSummary};
+ return {candidates,project,visibleSections,deathSummary,hasDeathAidMember,missingIdentityLinks};
 });
