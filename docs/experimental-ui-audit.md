@@ -166,3 +166,115 @@ Measured the reference pages before changing spacing: My Account and Members add
 Shared header/panel padding is 22px desktop, 18px intermediate, 12px phone. Shared working cards use 20/16/12px respectively; compact/extra-compact preferences still reduce card padding, with 10/8px phone variants. Narrow summary cards use responsive no-wrap amounts to prevent currency splitting. My Account mobile primary actions use two columns and >=44px targets after the real member workflow exposed a 320px four-button-row overflow. Scoped selectors avoid dialog/paper internals and table cell density.
 
 Validation: 162 layout-only page/theme/width checks across nine workspaces at 320/390/768/1024/1200/1440px, 54 density checks, header-edge alignment, no nested phone gutter, mobile summary fit, unchanged financial snapshot and preview-off restoration; 48 card combinations; 63 populated workspace combinations during the pass; Appearance suite; 72 Settings / 12 Transactions layout combinations; 36 financial table checks; mocked member-account workflow; final 84-scan accessibility comparison and core preview suite; four-document print isolation; all 588 unit tests. Reference member pages are exposed for geometric checks only, not authorization; actual member behavior is covered by the separate mocked workflow. Light 390px Funds and 1440px Dashboard screenshots were inspected; screenshots remain ignored. Actual devices/AT remain manual review. No commit, PR or deployment in this pass.
+
+## Shell 259 — remaining modal language audit
+
+Screen-only styling follow-up; release remains 201. Experimental UI remains opt-in.
+
+| Modal family | Audit result / adoption |
+| --- | --- |
+| Presentation settings | Missing dedicated preview surface; now uses shared surface, 24px shell, heading, backdrop, 12px controls, tabs and explicit selected scope. Customize controls and live-preview container themed without changing actual slides or accent swatches. Footer text wraps without clipping. |
+| Offline practice | Previously unadapted; themed dialog, cards, headers, helper copy, controls and footer, including true black. Simulation warning retained. |
+| Create / Find / Join workspace | Shell already adapted; completed kicker, close targets, copy, mobile padding, focus ring and shared backdrop. Existing nested dialog/inert behavior retained. |
+| Profile photo | Shell already adapted; completed shared account header, copy, picker surface, backdrop and close control. Portraits and account-save logic unchanged. |
+| Account statement | Shell already adapted; completed review panel, candidate/helper text, controls and close target. Selectors avoid the paper preview and printed document. |
+| Quick Action | Completed newer favorites/recent/select/back controls and backdrop; close now at least 44px wide as well as high. |
+| Fund / Project entry, contribution forms, Death Aid, Other Funds / handover, fund settings / income edit, Refunds, member claim / request, details, Team, Settings, About, alert / confirmation / reason prompt | Existing preview styles retained; related backdrops and shared close controls normalized where missing. Broad modal regression covers primary flows; no workflow or permissions changes. |
+| Authentication gate | Intentionally outside the opt-in signed-in/offline workspace shell. Not restyled by this pass. |
+
+Validation:
+- New `experimental-ui-modal-adoption.browser.cjs`: 8 modal variants × 4 widths (320/390/768/1280) × light/dark/true-black = 96 surface/radius/bounds/overflow checks. Checks close targets, presentation selection, footer text fit, preview-off isolation and unchanged financial snapshot. Optional axe scans cover all 8 variants in 3 themes at 390px. Team action/profile are local UI checks, not live authentication/backend verification.
+- Existing broad modal test waits for asynchronous Quick Action dismissal before opening the next dialog, preventing a close-timer focus-restoration race in the fixture; includes focused-element diagnostics on failure.
+- Unit suite: 594 passing (includes six pre-existing unfinished Death Aid foundation tests; no integration of that separate task).
+- Print isolation: all four document types retain computed print styles and PDF page counts; CSV and finances unchanged.
+- Visually inspected phone presentation settings and workspace-create dialog; corrected clipped presentation footer label and low-contrast selected-scope helper copy.
+
+No Firebase deployment, PR, or merge performed. Root screenshots and unrelated unfinished Death Aid foundation files are not part of this styling change.
+- Final broad modal regression: 234 combinations passed, including viewport fit, horizontal overflow, dialog naming, initial focus, keyboard boundaries and axe checks for the scanned panels.
+
+## Shell 260 — secondary surfaces audit
+
+Continued the opt-in preview audit beyond modal shells. Release remains 201; no financial or authorization changes.
+
+- Notification center: completed unread counter, ordinary notification symbols/avatar fallback, close / mark-read controls, send-reminder and browser-permission controls, typography and focus/theme consistency. Backup/warning visual semantics retained; disabled offline send remains disabled.
+- Identity review: preserved the floating pill (not a banner); themed open state, review panel, helper copy and >=44px actions. Panel height is additionally bounded by available viewport space so it stays within 390×480 landscape. While notifications are open, the pill sits below the header stacking context rather than covering notification text/actions; no DOM lifecycle or reminder dismissal changes.
+- Historical link panel: aligned typography, disclosure and action sizes; flexible bounded reassign select supports long duplicate-name context on phones. Source/proof/link APIs unchanged.
+- Member name suggestions: added bounded surface/border, 44px minimum options, helper text and explicit keyboard-selected accent state. Duplicate-name context, manual entry and explicit-identity selection logic unchanged. This is styling only, not the separately unfinished Death Aid enrollment/autosuggestion feature.
+- Existing warning/save/access notices were inspected and intentionally retain semantic warning colors; no global neutralization of status/error styles. Header menus already have experimental surface rules.
+
+Validation:
+- New `experimental-ui-secondary-surfaces.browser.cjs`: 60 surface fit/overflow checks across 320×800, 390×800, 768×800, 1280×900 and 390×480 in light/dark/true black; >=44px reminder/suggestion/link actions; long source IDs/reassign labels; reachability within existing scroll containers; duplicate-name keyboard highlight/Escape; offline send disabled; exact workspace reminder isolation; notification-vs-pill hit testing; preview-off height restoration; unchanged financial snapshot. Six axe scans at 390×800 across reminder and notification surfaces (two surfaces × three themes); populated link actions are a UI-only fixture, not backend link verification.
+- Existing member-autocomplete workflow passed (explicit selection, bulk lines, offline reminders, identity isolation and Death Aid linking using mocks).
+- 96 modal-adoption combinations passed, including optional axe scans.
+- 594 unit tests passed. Four-document print computed styles/PDF page counts, CSV and financial data unchanged.
+- Visually inspected short-screen link reminder and phone dark notifications; corrected the pill covering notification content found in that review. Generated screenshots/results stay ignored.
+
+No commit, push, PR, merge, or Firebase deployment performed. Unrelated Death Aid foundation files and root screenshots remain untouched.
+- Core preview regression also passed: opt-in/persistence/opt-out, light/dark/black, modal/table styling, mobile layout and print/data isolation.
+
+## Shell 261 — register chrome, filters and empty states
+
+Continued the experimental UI audit on populated financial workspaces. Preview remains opt-in; release 201 unchanged.
+
+Findings/fixes:
+- Donation table cells already had preview styling, but the surrounding receipt register, labels, header copy and pager retained legacy colors. Added bounded shared surfaces/borders/typography and aligned header/pagination actions to >=44px.
+- Donation filter layout now uses five desktop tracks, two tracks <=1000px with full-row search, and one track <=380px; fields are min-width:0, phone font-size:16px. Existing date/filter handlers and table's accessible horizontal scroll region remain unchanged.
+- Donation and Transactions pagination share a bounded padded surface with wrapping action groups. Previous/Next/disabled state, page counts and focus behavior are unchanged.
+- Workspace `.empty-state` panels now match shared surface, dashed border, helper text and heading tokens. Scoped to working tab sections, not report/paper/document internals; empty illustrations retain their category colors.
+- Financial detail close controls and project detail actions have >=44px targets; helper/footer/empty copy uses shared readable text. Financial amount direction/status colors are untouched.
+
+Validation:
+- New `experimental-ui-register-chrome.browser.cjs`: 60 layout checks across 320/390/768/1280px in light/dark/true black, with 25 populated donation receipts; exercises actual donation/transaction Next/Previous, no-result filtering, project empty state, 44px pager/close targets, themed register, preview-off filter restoration and unchanged financial snapshot. Three axe scans cover populated donation register at 390px across themes. UI-only synthetic data, no cloud calls/writes.
+- Existing 36 populated table checks pass: financial column alignment, tabular numerals, no-wrap amounts and unchanged records.
+- 594 unit tests pass. Four-document print computed-style/PDF-page-count isolation passes; CSV and financial snapshot unchanged.
+- Inspected populated dark phone donation page screenshot; generated audit files remain ignored.
+
+No commit, push, PR, merge or deployment performed. Unrelated unfinished Death Aid calculation foundation and root PNGs remain untouched.
+- Existing populated-workspace regression also passed: 63 screen/theme/viewport combinations with no reported layout findings.
+
+## Shell 262 — Other Funds purpose cards and payment register
+
+Follow-up on the separate Other Funds view, not donation receipts. Preview-only screen CSS; release remains 201.
+
+- Completed purpose-section/card/stat surfaces, register and handover-inbox chrome, headings and helper typography for light/dark/true black. Category card accents remain; receipt totals are still explicitly not proof of custody.
+- Bounded search/purpose controls and standardized 16px phone inputs. Preserved desktop scrollable table and existing labelled mobile cards, their data-labels and action permissions.
+- Purpose cards become one column <=420px; received totals and mobile register amounts span the available row at this width so large no-wrap financial figures remain readable.
+- Review and payment actions >=44px. Improved focus outline; status badges retain their existing meaning.
+- Visual review found desktop per-cell hover creating disconnected colored rectangles in mobile cards. Mobile cells now have transparent backgrounds over a single themed row/hover surface; desktop table hover is unchanged.
+
+Validation:
+- New `experimental-ui-other-funds.browser.cjs`: 48 layout checks across 320/390/768/1280px × three themes; themed panel/card surfaces; large ₱9,876,543.21 amounts; mobile grid/card continuity on hover; actual search/no-result and purpose-card/select filtering; 44px targets; three axe scans; UI-only populated handover-inbox fixture; preview-off restoration and unchanged receipt/cash/custody snapshot. Fixture does not send/confirm a live handover.
+- Existing Other Funds purpose suggestions/cards/filter/totals/access/persistence suite passed.
+- Existing mocked handover request/confirmation/print workflow passed.
+- Donation/register regression: 60 checks and three axe scans passed.
+- 594 unit tests pass. Four-document print computed styles/PDF page counts, CSV and financial snapshot unchanged.
+- Inspected phone dark Other Funds register screenshot and corrected card hover; generated images stay ignored.
+
+No commit, push, PR, merge or deployment. Unrelated unfinished Death Aid foundation and root screenshots remain untouched.
+
+## Shell 263 — Refunds comparison, transparency and timelines
+
+Preview-only screen styling; release 201 unchanged.
+
+- Completed comparison/transparency/my-request card surfaces, shared headings/helper copy, amount typography and timeline backgrounds. Request/log containers, disclosure counts and log-row copy also adapted after phone screenshot review exposed remaining legacy blue section surfaces.
+- Preserved negative cash warning colors and amber identity flags. Neutral status badges retain their existing labels; these styles do not imply independent verification, approval or receipt.
+- >=44px review disclosures; themed filter and focus states; 16px phone filter input. At <=420px comparison and request-amount tiles stack to provide room for large financial figures.
+- Did not modify refund approval/payment/linking/visibility code or any financial record.
+
+Validation:
+- New `experimental-ui-refund-review.browser.cjs`: 48 layout checks across four widths and three themes, additional theme-surface assertions for My requests/Active/Log, requester/unlinked filter behavior, disclosure target, negative warning color, offline transparency guard, three axe scans, preview-off restoration and unchanged financial snapshot. Synthetic account/payment data; no cloud writes.
+- Existing requester, transparency and cash-comparison browser workflows pass (synthetic/mocked).
+- 594 unit tests pass. Four-document print computed-style/PDF-page-count isolation passes; CSV and financial data unchanged.
+- Inspected dark 390px transparency/my-request view; generated screenshot is ignored.
+
+No commit, push, PR, merge or Firebase deployment. Unrelated unfinished Death Aid foundation files and root PNGs remain untouched.
+
+## Consolidated shell 263 verification — 2026-11-09
+
+Completed a final 42/42 browser-suite batch on the accumulated shell 263 styling: 20 preview-specific suites, nine explicitly preview-enabled workflows, and 13 baseline supporting suites (not preview styling proof). Final unit run: 594/594 passing. Added a reusable two-worker local runner with individual logs, bounded suite timeouts and JSON status under ignored work-in-progress.
+
+Added `experimental-ui-stress.browser.cjs`: 90 latest-surface custom/dynamic-accent/card/density/artwork/interface-scale/reflow combinations; forced-colors focus and reduced-transparency fallback; delayed load, stale late response after offline, permission/connection failure, reconnect, unconfirmed claim history and unsupported/oversized/corrupt/valid attachments plus failed receipt retrieval. Mock services only; no financial changes.
+
+Consolidation found a stale hard-coded switcher hover-color expectation (now resolved against the actual accent token) and a fixed-delay menu-geometry timing race (now waits for required geometry before asserting). Final batch including the corrected switcher and new stress suite passes; standard switcher also passes separately. No production styles/logic changed in this verification-only pass, so shell remains 263 / release 201.
+
+Updated the manual-checklist build header and added [verification report](experimental-ui-verification-263.md) distinguishing automated passes from external pending work. Real mobile keyboard/device, live account/server role/write, non-Chromium, native zoom/high contrast, VoiceOver/NVDA, real camera/OS notification and physical-printer checks remain explicitly untested—not inferred from simulation. No deployment, PR, merge, push or live financial operations performed.

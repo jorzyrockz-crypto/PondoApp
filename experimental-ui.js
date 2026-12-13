@@ -3,6 +3,18 @@
  'use strict';
  const key='pondo_experimental_ui_v1';
  const artworkKey='pondo_experimental_artwork_v1';
+ const presetKey='pondo_inspired_blue_artwork_v1';
+ let presetApplied=false;
+ function prepareAppearance(a){
+  if(!enabled||presetApplied)return false;
+  try{if(localStorage.getItem(presetKey)==='1'){presetApplied=true;return false;}}catch{}
+  // Approved one-time reset for existing preview users and first enable.
+  // Disable dynamic accent and artwork overrides so the requested preset is visible.
+  presetApplied=true;a.accent='blue';a.dynamicAccent=false;a.background='pondoArtwork';artwork='existing';
+  try{localStorage.setItem(artworkKey,'existing');localStorage.setItem(presetKey,'1');}catch{/* Session-only when storage is blocked. */}
+  const art=document.getElementById('experimentalArtwork');if(art)art.value=artwork;
+  return true;
+ }
  const artworkValue=v=>['existing','pondo','contours','none'].includes(v)?v:'existing';
  let enabled=false,artwork='existing',lastTeamMode;
  const managed=['--accent','--accent-strong','--accent-deep','--accent-readable','--accent-dark','--accent-soft','--accent-light-surface','--accent-dark-surface','--accent-on-dark','--tint','--tint2','--preview-primary','--preview-primary-hover'].map(k=>k.startsWith('--preview-')?k:k.replace('--','--preview-'));
@@ -21,7 +33,7 @@
   body.dataset.previewHero=a.heroSkin||'classic';
   body.dataset.previewArtwork=artwork;
  }
- window.pondoExperimentalUI={sync};
+ window.pondoExperimentalUI={sync,prepareAppearance};
  function render(message=''){
   if(enabled)document.documentElement.dataset.pondoUi='inventory';
   else document.documentElement.removeAttribute('data-pondo-ui');

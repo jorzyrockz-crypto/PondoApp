@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-test('login background uses supplied landscape and portrait images in both themes',()=>{
- assert.match(html,/\.auth-gate\{[^}]*login-landscape\.jpg/);
- assert.match(html,/@media\s*\(orientation:portrait\)\s*\{\.auth-gate\{background-image:url\('assets\/branding\/login-portrait\.jpg'\)/);
- assert.doesNotMatch(html,/body\.dark-mode\s+\.auth-gate\s*\{/);
- for(const name of ['login-portrait.jpg','login-landscape.jpg']){
-  assert.ok(fs.existsSync('assets/branding/'+name));assert.ok(sw.includes('./assets/branding/'+name));
+test('login and workspace artwork use light/dark clay counterparts in both orientations',()=>{
+ assert.match(html,/\.auth-gate\{[^}]*var\(--pondo-artwork\)/);
+ assert.match(html,/body\.dark-mode\{--pondo-artwork:var\(--pondo-artwork-dark\)/);
+ for(const theme of ['light','dark'])for(const orientation of ['portrait','landscape']){
+  const name='pondo-clay-'+theme+'-'+orientation+'.jpg';
+  assert.ok(fs.existsSync('assets/branding/'+name));assert.ok(sw.includes('./assets/branding/'+name));assert.ok(html.includes(name));
  }
 });
 

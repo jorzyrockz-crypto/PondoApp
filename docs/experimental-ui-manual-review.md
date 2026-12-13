@@ -1,6 +1,8 @@
 # Experimental UI: live-browser and device review
 
-Target working build: release 201 / shell v258.
+Target working build: release 201 / shell v263.
+
+Local automated results and explicit external-testing gaps: [shell 263 verification](experimental-ui-verification-263.md).
 
 ## Before testing
 
@@ -100,3 +102,44 @@ Record actual results per role/device/browser. Keep untested items explicitly pe
 - Phones: confirm a single compact gutter, no excessive nested padding, intact amounts and >=44px primary action targets.
 - Tablet and landscape: inspect usable content width with both sidebar and bottom navigation.
 - Check comfortable/compact/extra-compact settings and preview off; printed documents and dialog interiors should retain their own spacing.
+
+### Shell 259 modal adoption follow-up
+- With preview enabled, open Present → What to Present, change scopes, then Customize → Sound / Motion / Animation / Theme. Check selected states in all three modes; actual presentation colors remain independent. On 320px phones verify both footer actions are readable and reachable.
+- Offline tracker → Try online features: confirm simulation warning remains clear, scroll to Done, close and reopen (simulations reset).
+- Team → Create / Find / Join: check shared header/close/input styling, Escape and focus return to Team. No real workspace submission needed for visual review.
+- Account menu → Profile photo: check close, portrait selection/focus ring and status; verify account save separately with real auth if desired.
+- Account statement: review chrome should match preview while document preview remains monochrome paper. Test candidate selection and customization without printing confidential data.
+- Quick Action: favorites manager, recent actions, Back, Cancel and keyboard focus should match shared controls. Wait for dismissal before opening another dialog.
+- Toggle experimental preview off and verify the standard UI is restored. Print/PDF layouts must remain unchanged.
+
+### Shell 260 secondary surfaces
+- Notifications: check unread count, all/unread tabs, mark-read and close controls, permission disclosure and owner-only reminder controls in all three themes. Offline send must stay disabled. Open both disclosures on short landscape screens and confirm inner scrolling reaches the select/send/permission controls.
+- With a pending link reminder, open Notifications. The floating pill must not cover menu content or actions; it returns to its normal stacking on close. The reminder remains device/workspace scoped.
+- Expand the floating link reminder at 390×480: panel fits vertically and can scroll to Review/Dismiss. It must remain a pill, not a page-wide banner.
+- Team → historical links: check long source IDs and duplicate-name reassignment options at 320px; controls stay reachable without changing any links during visual review.
+- In a person-name form, search duplicate names. Arrow keys highlight a distinct suggestion, emails/IDs remain readable, Escape closes without selecting, manual names remain allowed. Verify preview-off restores standard styling.
+
+### Shell 261 register chrome and empty states
+- Funds → Cash Donations → Donation receipts: check register/header/filter/pager consistency in all modes at desktop, tablet, 390px and 320px. Search is full-row on tablet/phone; 320px filters stack without date-field overflow.
+- With >20 receipts, use Next/Previous, verify page info focus, boundary disabled states and no-result search. Scroll table horizontally using keyboard/touch; all columns remain available.
+- Transactions pagination should fit narrow screens with real entries; changing pages must not alter totals.
+- Filter Projects to no matches: empty-state heading/helper colors should match the preview. Clear search and verify records return unchanged.
+- Financial details: close/action targets >=44px. Direction/status colors and printed documents must remain unchanged. Toggle preview off to restore the standard UI.
+
+### Shell 262 Other Funds
+- Funds → Other Funds: purpose cards, register and handover-inbox surfaces should match preview in all three themes. Receipt/custody caveats must stay visible.
+- At 320/390px, purpose cards stack and large Received/Amount values use the available row; labelled mobile payment cards remain intact. Hover with a mouse should tint the whole card, not each cell.
+- Use a purpose card → View payments, clear the Purpose select, search for a payer and search for no match. Verify totals and stored payments do not change.
+- Check Edit/Print/Handover targets and team-only/confirmed statuses without executing real financial changes. Live handover/role verification remains a separate authenticated test.
+- Turn preview off to restore the standard two-column purpose layout. Print receipts/handover reports retain their original document styling.
+
+### Shell 263 Refunds review
+- Compare cash/approved-refund tiles and expand Refund transparency in all three themes. Negative comparison must remain visibly distinct and labeled as comparison, not spendable cash.
+- Filter requester/recorder/unlinked cases; verify flags and identity-verification caveats remain. Expand payment/void timelines and check long references.
+- Check My requests, Active and Log section surfaces/count badges; 320/390px amount tiles stack without losing values. Disclosures are at least 44px high.
+- Offline transparency remains unavailable rather than showing a misleading zero. Do not execute approvals/payments merely for visual review.
+- Toggle preview off to restore standard comparison columns. Print documents remain unchanged.
+
+## Consolidated local verification status — shell 263
+
+42/42 selected browser suites and 594/594 unit tests passed; the [verification report](experimental-ui-verification-263.md) records exact scope and limitations. Added stress coverage includes CSS reflow equivalents, preference combinations, simulated network/service errors, stale-response rejection and attachment preparation/failure. Native browser zoom, physical keyboards/devices, live accounts, OS permissions, screen readers and printers remain pending in the report; do not mark those checklist items passed based on local Chromium results.

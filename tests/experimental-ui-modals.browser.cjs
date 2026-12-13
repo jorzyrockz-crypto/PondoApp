@@ -49,7 +49,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   for(const [name,selector,open,close] of modals) {
    await page.evaluate(open);await page.waitForTimeout(100);
    const panel=page.locator(selector);assert.equal(await panel.isVisible(),true,name);
-   const check=await panel.evaluate(el=>{const r=el.getBoundingClientRect(),dialog=el.matches('[role="dialog"]')?el:el.closest('[role="dialog"]'),label=dialog?.getAttribute('aria-labelledby');return {bounds:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},fits:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,focusInside:el.contains(document.activeElement),dialog:!!dialog,named:!!(dialog?.getAttribute('aria-label')||label?.split(/\s+/).every(id=>document.getElementById(id)?.textContent.trim())),horizontalOverflow:el.scrollWidth>el.clientWidth+1};});
+   const check=await panel.evaluate(el=>{const r=el.getBoundingClientRect(),dialog=el.matches('[role="dialog"]')?el:el.closest('[role="dialog"]'),label=dialog?.getAttribute('aria-labelledby');return {bounds:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},fits:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,focusInside:el.contains(document.activeElement),focused:document.activeElement?.outerHTML.slice(0,250),dialog:!!dialog,named:!!(dialog?.getAttribute('aria-label')||label?.split(/\s+/).every(id=>document.getElementById(id)?.textContent.trim())),horizontalOverflow:el.scrollWidth>el.clientWidth+1};});
    let violations=[];if(process.env.AXE_PATH&&width===390&&height===800)violations=await panel.evaluate(async el=>(await axe.run(el,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})));
    const lastAction=panel.locator('button:not(:disabled)').filter({visible:true}).last();
    if(await lastAction.count()){await lastAction.scrollIntoViewIfNeeded();const action=await lastAction.boundingBox();assert.ok(action&&action.y>=-1&&action.y+action.height<=height+1,name+' last action reachable at '+width+'x'+height);}
@@ -62,6 +62,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
    results.push({name,width,height,mode,...check,violations,keyboardBoundary});
    if([390,1200].includes(width)&&mode==='light')await page.screenshot({path:path.join(output,`${name}-${width}-${height}.png`)});
    await page.evaluate(close);
+   if(name==='quick-action')await page.locator('#quickActionOverlay').waitFor({state:'hidden'});
   }
  }
  fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(results,null,2));
