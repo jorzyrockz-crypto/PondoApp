@@ -1,5 +1,7 @@
 # Owner-managed wallet QR payments — release 206 / shell 280
 
+> Historical Storage implementation. QR saves are superseded by [the shell 283 Firestore-only fix](payment-qr-firestore-283.md); follow its rules requirements instead.
+
 ## Scope and behavior
 - `organizations/{orgId}/settings/paymentChannels` is a dedicated protected document, not part of the AO-editable shared snapshot. Each channel has `id`, `provider`, `accountName`, `accountNumber`, `qrUrl`, `storagePath`, `instructions`, `updatedBy`, `updatedAt`. The document also carries server-stamped `updatedAt` and `updatedBy`.
 - Up to eight GCash/Maya/QRPh/Bank destinations. QR images use `organizations/{orgId}/payment-qr/{channelId}`. For membership-enforced access, `qrUrl` is an authenticated storage locator equal to `storagePath`, NOT a public Firebase bearer download URL. The client downloads bytes through the authenticated Storage SDK and creates a temporary local blob URL. No `getDownloadURL`, external image URLs, public tokens or image data are written to the snapshot.
