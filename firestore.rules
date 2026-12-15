@@ -122,7 +122,9 @@ service cloud.firestore {
             && c.accountName is string && c.accountName.size()>0 && c.accountName.size()<=160
             && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
             && c.instructions is string && c.instructions.size()<=500
-            && c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath
+            && c.storagePath is string && c.qrUrl is string
+            && ((c.storagePath == '' && c.qrUrl.size() <= 110000 && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
+              || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
             && c.updatedBy == uid() && c.updatedAt is string && c.updatedAt.size()<=40;
         }
         function valid() {
