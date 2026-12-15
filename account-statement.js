@@ -53,6 +53,18 @@
   const ds=report.deathObligations||[],contributionOutstanding=sum(report.contributions.map(c=>c.balance===null?null:Math.max(0,c.balance))),deathAidExpected=sum(ds.map(d=>d.expected)),deathAidPaid=sum(ds.map(d=>d.paid)),deathAidOutstanding=sum(ds.map(d=>d.outstanding));
   return {contributionOutstanding,deathAidExpected,deathAidPaid,deathAidOutstanding,unpaidCount:ds.some(d=>d.review)?null:ds.filter(d=>d.outstanding>0).length,outstanding:sum([contributionOutstanding,deathAidOutstanding])};
  }
+ // Handover is custody of collected cash, never settlement/forgiveness of a due.
+ function deathObligationStage(d){
+  if(d.review||d.outstanding===null)return 'review';if(d.outstanding>0)return 'payment';
+  const paid=d.payments.filter(p=>Number(p.amount)>0);return !paid.length?'waived':paid.every(p=>p.remittance)?'handed':'handover';
+ }
+ function deathDriveSummary(activity){
+  const obligations=deathObligations({activities:[activity]}),summary=obligationSummary({contributions:[],deathObligations:obligations}),payments=activity?.deathAid?.payments||[];
+  const sum=rows=>rows.reduce((total,p)=>{const n=money(p.amount);return total===null||n===null||n<0||!Number.isSafeInteger(total+n)?null:total+n},0);
+  const totalCollected=sum(payments),awaitingHandover=sum(payments.filter(p=>!p.remittance)),handedOver=sum(payments.filter(p=>p.remittance)),remainingBalance=summary.deathAidOutstanding,unpaidCount=summary.unpaidCount,review=obligations.some(d=>d.review)||totalCollected===null;
+  const stage=awaitingHandover>0?'Awaiting handover':handedOver>0?'Handed over':'Collecting';
+  return {obligations,totalCollected,awaitingHandover,handedOver,remainingBalance,unpaidCount,review,status:stage+(review?' · Review needed':unpaidCount?' · '+unpaidCount+' unpaid':'')};
+ }
  function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true}={}){
   const reasons=[],links=(Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid===member?.uid),entries=[],unresolved=[];
   if(!linksConfirmed)reasons.push(reason||'Death Aid identity links have not been confirmed online.');
@@ -100,5 +112,5 @@
   if(hideEmpty&&visible.contributions&&!has.contributionPayments)empty.unshift('contributionPayments');
   return {visible,empty};
  }
- return {candidates,project,visibleSections,deathSummary,deathObligations,obligationSummary,hasDeathAidMember,missingIdentityLinks};
+ return {candidates,project,visibleSections,deathSummary,deathObligations,deathObligationStage,deathDriveSummary,obligationSummary,hasDeathAidMember,missingIdentityLinks};
 });
