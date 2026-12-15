@@ -68,3 +68,25 @@ export function createOrganizationDirectory({db,api,getUser}) {
     }
   };
 }
+
+// Payment destinations are deliberately NOT part of the AO-editable snapshot.
+export function validatePaymentChannel(c,orgId) {
+ const fields=['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'];
+ if(!c||Object.keys(c).some(k=>!fields.includes(k))||fields.some(k=>typeof c[k]!=='string')||!/^[-A-Za-z0-9_]{12,100}$/.test(c.id)||!['GCash','Maya','QRPh','Bank'].includes(c.provider)||!c.accountName.trim()||c.accountName.length>160||!c.accountNumber.trim()||c.accountNumber.length>100||c.instructions.length>500||!c.updatedBy||c.updatedBy.length>128||!Number.isFinite(Date.parse(c.updatedAt))||c.storagePath!==`organizations/${orgId}/payment-qr/${c.id}`||c.qrUrl!==c.storagePath)throw Error('Invalid payment channel.');
+ return c;
+}
+export function createPaymentChannels({db,api,storage,storageApi,getState,getUser,online=()=>globalThis.navigator?.onLine!==false}) {
+ const scope=()=>{const s=getState();if(!online()||!s?.orgId||!s.uid||s.uid!==getUser()?.uid||!s.memberConfirmed||!s.baselineReady||s.recoveryLocked||s.listenerError||s.syncError||s.online===false)throw Error('Connect and confirm workspace access first.');return {...s}},current=s=>{const n=scope();if(n.orgId!==s.orgId||n.uid!==s.uid||n.role!==s.role)throw Error('Workspace access changed.');return n},owner=s=>{current(s);if(s.role!=='owner')throw Error('Only the Workspace Owner can manage payment channels.')};
+ const ref=s=>api.doc(db,'organizations',s.orgId,'settings','paymentChannels');
+ async function list(){const s=scope(),snap=await api.getDocFromServer(ref(s));current(s);const channels=snap.exists()?snap.data().channels:[];if(!Array.isArray(channels)||channels.length>8)throw Error('Payment channel settings need Owner review.');return channels.map(c=>validatePaymentChannel(c,s.orgId));}
+ async function image(channel){const s=scope();validatePaymentChannel(channel,s.orgId);const bytes=await storageApi.getBytes(storageApi.ref(storage,channel.storagePath),2097151);current(s);const data=new Uint8Array(bytes),type=data[0]===137&&data[1]===80?'image/png':data[0]===255&&data[1]===216?'image/jpeg':data[0]===82&&data[1]===73?'image/webp':null;if(!type)throw Error('QR image format is unavailable.');return new Blob([bytes],{type});}
+ async function save(input,file){const s=scope();owner(s);let uploaded=null;const existing=await list();owner(s);const old=input.id?existing.find(c=>c.id===input.id):null;if(input.id&&!old)throw Error('Channel changed. Refresh before editing.');if(!old&&!file)throw Error('Choose a QR image.');let id=old?.id||crypto.randomUUID();if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||!file.size||file.size>=2097152)throw Error('Use a PNG, JPEG or WebP smaller than 2 MB.');id=crypto.randomUUID();uploaded=`organizations/${s.orgId}/payment-qr/${id}`;await storageApi.uploadBytes(storageApi.ref(storage,uploaded),file,{contentType:file.type});owner(s);}
+  const path=uploaded||old.storagePath,channel={id,provider:input.provider,accountName:input.accountName.trim(),accountNumber:input.accountNumber.trim(),qrUrl:path,storagePath:path,instructions:(input.instructions||'').trim(),updatedBy:s.uid,updatedAt:new Date().toISOString()};validatePaymentChannel(channel,s.orgId);
+  await api.runTransaction(db,async tx=>{const snap=await tx.get(ref(s));owner(s);let channels=snap.exists()?snap.data().channels:[];if(!Array.isArray(channels)||channels.length>8)throw Error('Invalid channels.');if(old&&!channels.some(c=>JSON.stringify(c)===JSON.stringify(old)))throw Error('Channel was changed by another Owner. Refresh and retry.');channels=channels.filter(c=>c.id!==old?.id);if(channels.length>=8)throw Error('Use at most 8 payment channels.');channels.push(channel);channels=channels.map(c=>({...c,updatedBy:s.uid,updatedAt:channel.updatedAt}));tx.set(ref(s),{channels,updatedBy:s.uid,updatedAt:api.serverTimestamp()});});
+  // Metadata first; a failed cleanup leaves an inaccessible orphan, never a broken destination.
+  if(old&&uploaded&&old.storagePath!==uploaded){try{owner(s);await storageApi.deleteObject(storageApi.ref(storage,old.storagePath))}catch{}}
+  current(s);return channel;
+ }
+ async function remove(id){const s=scope();owner(s);let old;await api.runTransaction(db,async tx=>{const snap=await tx.get(ref(s));owner(s);const channels=snap.exists()?snap.data().channels:[];old=channels.find(c=>c.id===id);if(!old)throw Error('Channel no longer exists.');tx.set(ref(s),{channels:channels.filter(c=>c.id!==id).map(c=>({...c,updatedBy:s.uid,updatedAt:new Date().toISOString()})),updatedBy:s.uid,updatedAt:api.serverTimestamp()});});try{owner(s);await storageApi.deleteObject(storageApi.ref(storage,old.storagePath))}catch{}current(s);}
+ return {list,image,save,remove};
+}

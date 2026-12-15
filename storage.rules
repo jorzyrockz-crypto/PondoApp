@@ -33,6 +33,15 @@ service firebase.storage {
         && request.resource.metadata.sha256.matches('^[0-9a-f]{64}$');
       allow update, delete: if false;
     }
+    match /organizations/{orgId}/payment-qr/{channelId} {
+      function owner() { return member(orgId) && firestore.get(memberPath(orgId)).data.role == 'owner'; }
+      allow get: if member(orgId);
+      allow list: if false;
+      allow create, update: if owner() && channelId.matches('^[A-Za-z0-9_-]{12,100}$')
+        && request.resource.size > 0 && request.resource.size < 2097152
+        && request.resource.contentType in ['image/png','image/jpeg','image/webp'];
+      allow delete: if owner();
+    }
     match /{allPaths=**} { allow read, write: if false; }
   }
 }

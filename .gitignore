@@ -12,3 +12,5 @@ emulator-tests/firestore.generated.rules
 /work-in-progress/
 /identity-merge-plan.mjs
 /tests/identity-merge-plan.test.cjs
+
+emulator-tests/storage.generated.rules
