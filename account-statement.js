@@ -27,6 +27,32 @@
  // awaiting-payment placeholders. Existence is independent of a positive amount.
  function hasDeathAidMember(data,sourceId){return typeof sourceId==='string'&&!!sourceId&&(Array.isArray(data?.activities)?data.activities:[]).some(a=>Array.isArray(a?.deathAid?.payments)&&a.deathAid.payments.some(p=>p?.memberId===sourceId));}
  function missingIdentityLinks(data,member){return (Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.targetUid&&l.targetUid===member?.uid&&(l.sourceType==='deathAidMember'?!hasDeathAidMember(data,l.sourceId):l.sourceType==='contributor'&&!(Array.isArray(data?.contributors)?data.contributors:[]).some(p=>p?.id===l.sourceId)));}
+ // Money stored on drives/member rows is pesos; all projection math is centavos.
+ // One member identity in one drive is ONE obligation, even with instalments.
+ function deathObligations(data,choices){
+  const activities=Array.isArray(data?.activities)?data.activities:[],rows=a=>Array.isArray(a?.deathAid?.payments)?a.deathAid.payments.filter(p=>p&&typeof p==='object'):[];
+  const selected=choices?new Set(choices):null,groups=new Map(),chosenGroups=new Set();
+  if(selected)for(const a of activities)for(const p of rows(a))if(selected.has(key('death',a.id,p.id)))chosenGroups.add(key(a.id,p.memberId));
+  for(const a of activities)for(const p of rows(a)){
+   if(selected&&!chosenGroups.has(key(a.id,p.memberId)))continue;
+   const id=key(a.id,p.memberId);if(!groups.has(id))groups.set(id,{activityId:a.id,memberId:p.memberId,title:'Death Aid: '+(a.deathAid.subject||'Record'),payments:[],drive:a.deathAid});groups.get(id).payments.push(p);
+  }
+  return [...groups.values()].map(g=>{
+   const sum=xs=>xs.reduce((n,x)=>n===null||x===null||x<0||!Number.isSafeInteger(n+x)?null:n+x,0),paid=sum(g.payments.map(p=>money(p.amount)));
+   const explicit=g.payments.filter(p=>Object.prototype.hasOwnProperty.call(p,'expectedAmount')).map(p=>money(p.expectedAmount));
+   const raw=g.drive.requiredAmount??g.drive.suggested,drive=raw===null||raw===undefined||raw===''?null:money(raw);
+   const ids=new Set();let duplicate=false;for(const p of g.payments){if(!p.id||!p.memberId||ids.has(p.id))duplicate=true;ids.add(p.id);}
+   let expected=explicit.length?explicit[0]:drive!==null&&drive>0?drive:paid>0?paid:null;
+   if(duplicate||explicit.some(x=>x===null||x<0||x!==expected)||expected<0||paid===null||(!explicit.length&&raw!=null&&raw!==''&&(drive===null||drive<0)))expected=null;
+   const outstanding=expected===null||paid===null?null:Math.max(0,expected-paid);
+   const {drive:ignored,...group}=g;return {...group,expected,paid,outstanding,review:outstanding===null,waived:expected===0};
+  });
+ }
+ function obligationSummary(report){
+  const sum=xs=>xs.reduce((n,x)=>n===null||!Number.isSafeInteger(x)||x<0||!Number.isSafeInteger(n+x)?null:n+x,0);
+  const ds=report.deathObligations||[],contributionOutstanding=sum(report.contributions.map(c=>c.balance===null?null:Math.max(0,c.balance))),deathAidExpected=sum(ds.map(d=>d.expected)),deathAidPaid=sum(ds.map(d=>d.paid)),deathAidOutstanding=sum(ds.map(d=>d.outstanding));
+  return {contributionOutstanding,deathAidExpected,deathAidPaid,deathAidOutstanding,unpaidCount:ds.some(d=>d.review)?null:ds.filter(d=>d.outstanding>0).length,outstanding:sum([contributionOutstanding,deathAidOutstanding])};
+ }
  function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true}={}){
   const reasons=[],links=(Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid===member?.uid),entries=[],unresolved=[];
   if(!linksConfirmed)reasons.push(reason||'Death Aid identity links have not been confirmed online.');
@@ -45,7 +71,11 @@
   const missing=links.filter(l=>!hasDeathAidMember(data,l.sourceId));
   for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' is a Missing / deleted record in the loaded register. Ask an Owner or AO to review and Unlink this exact source ID in Link Accounts after syncing; confirming the link alone does not restore the record.');
   if(unresolved.length)reasons.push(unresolved.length+' unreviewed Death Aid name-match candidate(s): '+unresolved.map(p=>'member ID '+(p.memberId||'missing')+' in activity '+(p.activityId||'missing')).join('; ')+'. Review the recorded identity in Team; a name match is not a verified link.');
-  return {total:reasons.length?null:total,reasons,links,missing,unresolved,entries,empty:!reasons.length&&!entries.length};
+  const obligations=deathObligations(data,entries.map(e=>key('death',e.activity.id,e.payment.id)));
+  if(obligations.some(d=>d.review))reasons.push('Death Aid required amount is missing or inconsistent. Owner or AO review is required; no outstanding balance was guessed.');
+  const summary=obligationSummary({contributions:[],deathObligations:obligations});
+  if(reasons.length)for(const field of ['deathAidExpected','deathAidPaid','deathAidOutstanding','unpaidCount','outstanding'])summary[field]=null;
+  return {...summary,total:reasons.length?null:total,reasons,links,missing,unresolved,entries,obligations,empty:!reasons.length&&!entries.length};
  }
  function project(data,choices,from,to){
   const selected=new Set(choices),result={contributions:[],death:[],other:[],refunds:[],donations:[],transactions:[],handovers:[],voids:[],undatedExcluded:0};
@@ -57,16 +87,18 @@
   for(const h of data.handovers||[]){if(!selected.has(key('handover',h?.id,h?.attempt))||!inRange(h.date))continue;result.handovers.push({id:h.id,date:text(h.date),title:'Other Funds custody: '+(h.payment?.purpose||'Payment'),amount:money(h.payment?.amount),sender:text(h.sender),receiver:text(h.receiver),status:text(h.status),sample:!!h.payment?.sampleData});}
   for(const r of data.refundRows||[]){if(!selected.has(key('refund',r.id))||r.conflict)continue;const events=(r.events||[]).filter(e=>inRange(e.date)).map(e=>({date:text(e.date),label:text(e.label),amount:Number.isSafeInteger(e.amount)?e.amount:null,reference:text(e.reference),reason:text(e.reason)}));const showRequest=inRange(r.date);if(!showRequest&&!events.length)continue;result.refunds.push({id:r.id,date:text(r.date),title:text(r.description)||'Refund',payee:text(r.payee),amount:Number.isSafeInteger(r.amount)?r.amount:null,status:text(r.status),linked:!!r.payeeUid,showRequest,events,sample:!!r.bill?.sampleData});}
   for(const e of data.audits||[]){if(!selected.has(key('void',e?.id))||!inRange(e.timestamp))continue;const p=e.action==='void contribution payment'?e.record:e.linkedContribution||e.record;result.voids.push({date:text(e.timestamp),title:text(e.record?.description)||'Voided payment',amount:money(p?.amount),reason:text(e.reason),sample:!!(e.sampleData||p?.sampleData)});}
+  result.deathObligations=deathObligations(data,choices);result.summary=obligationSummary(result);
+  for(const row of result.death){const obligation=result.deathObligations.find(d=>d.activityId===row.activityId&&d.payments.some(p=>p.id===row.id));Object.assign(row,{expected:obligation?.expected??null,paid:obligation?.paid??null,outstanding:obligation?.outstanding??null});}
   return result;
  }
  // Presentation only: never change the projection or the user's record selections.
  function visibleSections(report,sections,hideEmpty){
-  const has={contributions:report.contributions.length>0,contributionPayments:report.contributions.some(c=>c.payments.length>0),death:report.death.length>0,refunds:report.refunds.some(r=>r.showRequest||r.events.some(e=>sections.voids||!/voided/i.test(e.label))),other:report.other.length>0,donations:report.donations.length>0,transactions:report.transactions.length>0,handovers:report.handovers.length>0,voids:report.voids.length>0};
+  const has={contributions:report.contributions.length>0,contributionPayments:report.contributions.some(c=>c.payments.length>0),death:report.death.length>0||(report.deathObligations||[]).length>0,refunds:report.refunds.some(r=>r.showRequest||r.events.some(e=>sections.voids||!/voided/i.test(e.label))),other:report.other.length>0,donations:report.donations.length>0,transactions:report.transactions.length>0,handovers:report.handovers.length>0,voids:report.voids.length>0};
   const visible={};for(const key of Object.keys(sections))visible[key]=!!sections[key]&&(!hideEmpty||has[key]);
   visible.contributionPayments=visible.contributions&&(!hideEmpty||has.contributionPayments);
   const empty=hideEmpty?Object.keys(sections).filter(key=>sections[key]&&!has[key]):[];
   if(hideEmpty&&visible.contributions&&!has.contributionPayments)empty.unshift('contributionPayments');
   return {visible,empty};
  }
- return {candidates,project,visibleSections,deathSummary,hasDeathAidMember,missingIdentityLinks};
+ return {candidates,project,visibleSections,deathSummary,deathObligations,obligationSummary,hasDeathAidMember,missingIdentityLinks};
 });
