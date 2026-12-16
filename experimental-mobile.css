@@ -1,0 +1,100 @@
+/* CustodianPro-inspired phone port of the opt-in product-family preview.
+   Uses Pondo's existing preview tokens and workflows; no inventory logic/assets are imported.
+   Reference: Portable-School-Inventory's compact icon-over-label phone tabs,
+   floating rounded surfaces and mobile sheets. Standard UI, desktop and print stay unchanged. */
+@media screen and (max-width: 600px) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.reports-page-head,.member-page-header) {
+  border-radius:16px!important;
+  gap:12px!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.reports-page-head,.member-page-header) :is(h1,h2) {
+  font-size:25px!important;line-height:1.15!important;letter-spacing:-.035em!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.reports-page-head,.member-page-header) p {
+  line-height:1.5!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) .workspace-clay {
+  width:52px!important;height:52px!important;flex:0 0 52px!important;
+ }
+ /* Actions remain below, not inside, the illustrated header. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund)>.workspace-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px!important;
+  padding:8px!important;margin:10px 0 14px!important;
+  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .workspace-actions :is(.statement-head-actions,.contribution-head-actions) {
+  display:flex;flex-wrap:wrap;gap:8px;width:100%;min-width:0;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .workspace-actions .btn {
+  flex:1 1 130px;min-width:0!important;min-height:44px!important;height:auto!important;
+  padding:10px 12px!important;font-size:13px!important;line-height:1.35!important;white-space:normal!important;
+ }
+ /* Three reachable fund destinations; no sideways panning needed just to change fund type. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;
+  padding:5px!important;margin:12px 0 16px!important;border-radius:16px!important;
+  background:var(--surface2)!important;border:1px solid var(--line)!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs [role="tab"] {
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;
+  min-width:0!important;min-height:64px!important;padding:8px 4px!important;
+  font-size:11.5px!important;line-height:1.3!important;white-space:normal!important;text-align:center;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs [role="tab"]>span {
+  margin:0!important;font-size:19px;line-height:1;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .fund-view-tabs [aria-selected="true"] {
+  background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;
+  border-color:var(--accent-strong)!important;box-shadow:none!important;
+ }
+ /* Compact floating records, preserving all amounts and semantic statuses. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) .card:is(.source-card,.project-card,.contribution-card,.dashboard-contribution-card) {
+  padding:var(--preview-card-padding,12px)!important;border-radius:16px!important;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.source-card,.project-card,.contribution-card) h3 {
+  font-size:15px!important;line-height:1.4!important;overflow-wrap:anywhere;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.fund-page-summary,.contribution-page-summary)>div {
+  padding:12px!important;border-radius:14px!important;min-width:0;
+ }
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.fund-page-summary,.contribution-page-summary)>div strong {
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+ }
+}
+
+/* Search controls must not inherit the wrapping row's 180px flex basis. */
+@media screen and (max-width:600px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#tab-funds,#tab-projects) :is(.fund-search-wrap,.project-search-wrap) {
+    flex:0 0 auto!important;
+    width:100%!important;
+    height:44px!important;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-funds .source-card-stats {
+    grid-template-columns:1fr!important;
+  }
+}
+
+/* Keep activity names readable when delete/share actions are both available. */
+@media screen and (max-width:600px) {
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-search-wrap {
+    flex:0 0 auto!important;width:100%!important;height:44px!important;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card-head {
+    display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;gap:10px!important;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card-head .contribution-identity {
+    grid-column:1 / -1;align-items:flex-start!important;width:100%;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card-head h3 {
+    min-width:0;margin:0!important;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-contributions .contribution-card-head .contrib-share-update {
+    justify-self:end;max-width:100%;white-space:normal;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects .project-page-summary>div {
+    padding:12px!important;border-radius:14px!important;min-width:0;
+  }
+  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-projects #projectsList .compact-project-card {
+    padding:var(--preview-card-padding,12px)!important;border-radius:16px!important;
+  }
+}
