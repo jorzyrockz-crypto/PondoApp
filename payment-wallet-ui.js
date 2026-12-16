@@ -12,7 +12,7 @@
   const task=refreshOnce(...args);refreshTask=task;refreshTaskScope=sc;
   try{return await task;}finally{if(refreshTask===task){refreshTask=null;refreshTaskScope='';}}
  }
- async function refreshOnce(force=false,notify=true){const panel=$('workspacePaymentChannels');if(!panel)return;if(!active()){reset();panel.hidden=true;return}panel.hidden=false;const sc=scope();if(loadedScope&&loadedScope!==sc)reset();if(!window.paymentChannelsService){$('paymentQrStatus').textContent='Connect to load Owner-managed payment channels.';return}if(loadingScope===sc)return;if(!force&&loadedScope===sc){render();return}loadingScope=sc;const gen=++generation;try{const result=await window.paymentChannelsService.list();if(gen!==generation||sc!==scope()||!active())return;channels=result;loadedScope=sc;render();$('paymentQrStatus').textContent='';if(notify)window.pondoMemberAccount?.refresh();}catch(e){if(gen===generation&&sc===scope()){channels=[];loadedScope='';render();$('paymentQrStatus').textContent='Payment channels unavailable. '+e.message}}finally{if(loadingScope===sc)loadingScope=''}}
+ async function refreshOnce(force=false,notify=true){const panel=$('workspacePaymentChannels');if(!panel)return;if(!active()){reset();panel.hidden=true;return}panel.hidden=false;const sc=scope();if(loadedScope&&loadedScope!==sc)reset();if(!window.paymentChannelsService){$('paymentQrStatus').textContent='Connect to load Owner-managed payment channels.';return}if(loadingScope===sc)return;if(!force&&loadedScope===sc){render();return true}loadingScope=sc;const gen=++generation;try{const result=await window.paymentChannelsService.list();if(gen!==generation||sc!==scope()||!active())return;channels=result;loadedScope=sc;render();$('paymentQrStatus').textContent='';if(notify)window.pondoMemberAccount?.refresh();return true;}catch(e){if(gen===generation&&sc===scope()){channels=[];loadedScope='';render();$('paymentQrStatus').textContent='Payment channels unavailable. '+e.message}}finally{if(loadingScope===sc)loadingScope=''}}
  function available(){return active()&&loadedScope===scope()?channels.slice():[]}
  // Reuse only images keyed by account/workspace scope and full channel revision.
  function qrImage(channel){
@@ -29,9 +29,10 @@
   pending.innerHTML='<header><h2 id="walletPayTitle">Pay via QR / Wallet</h2><button type="button" data-close aria-label="Close payment QR">×</button></header><p role="status">Checking the latest Owner payment details…</p><p>Your payment options will appear here. No payment has been made.</p>';
   document.body.append(pending);let cancelled=false;
   pending.querySelector('[data-close]').onclick=()=>pending.close();pending.addEventListener('close',()=>{cancelled=true;pending.remove();if(origin?.isConnected)origin.focus()});pending.showModal();
-  try{await refresh(true,false);if(cancelled||sc!==scope()||!active())return;
+  try{const confirmed=await refresh(true,false);if(cancelled||sc!==scope()||!active())return;
+   if(!confirmed){pending.querySelector('[role=status]').textContent='Payment QR settings could not be confirmed. No payment report has been opened. Check your connection and try again.';pending.append(button('Retry loading QR',()=>{pending.close();openPay(args)}));return;}
    // Keep the first frame immediate, but do not enable transfers using unchecked destinations.
-   pending.close();return showPay({...args,trigger:origin});
+   pending.close();pending.remove();return showPay({...args,trigger:origin});
   }catch(error){if(pending.open)pending.querySelector('[role=status]').textContent='Payment details could not be confirmed. Close and try again.';}
  }
  async function showPay({obligations,onProof,trigger=null}){if(!active())return;const options=available();if(!options.length){onProof(obligations[0],null);return}if(!obligations.length)return;const sc=scope(),origin=trigger||document.activeElement;let selected=options[0],obligation=obligations[0],blob=null,imageUrl=null,load=0;
