@@ -14,7 +14,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  const style=selector=>page.locator(selector).first().evaluate(e=>{const c=getComputedStyle(e);return {background:c.backgroundColor,image:c.backgroundImage,blur:c.backdropFilter}});
  for(const mode of ['light','dark','black'])for(const width of [390,1200]){
   await page.setViewportSize({width,height:900});await page.evaluate(m=>setAppearance('mode',m),mode);
-  for(const selector of ['#tab-dashboard .dashboard-page-head','#tab-dashboard .hero']){const c=await style(selector);assert.match(c.background,mode==='light'?/0\.78\)/:/0\.88\)/);assert.equal(c.blur,'blur(10px)');}
+  for(const selector of ['#tab-dashboard .dashboard-page-head','#tab-dashboard .hero']){const c=await style(selector);assert.equal(c.background,'rgba(0, 0, 0, 0)');assert.equal(c.blur,'none');}
   assert.doesNotMatch((await style('#tab-dashboard .hero .hero-stat')).background,/0\.88/);
  }
 
@@ -26,19 +26,33 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  for(const mode of ['light','dark','black'])for(const width of [320,768,1200])for(const [route,header] of Object.entries(routes)){
   await page.setViewportSize({width,height:900});
   await page.evaluate(({route,mode})=>{setAppearance('mode',mode);document.querySelectorAll('.tab-section').forEach(e=>e.style.display='none');document.getElementById('tab-'+route).style.display='block'},{route,mode});
-  const selector='#tab-'+route+' '+header,c=await style(selector);assert.match(c.background,mode==='light'?/0\.78\)/:/0\.88\)/,route+' '+mode+' '+width);assert.equal(c.blur,'blur(10px)',route+' frosted header');
+  const selector='#tab-'+route+' '+header,c=await style(selector);assert.equal(c.background,'rgba(0, 0, 0, 0)',route+' '+mode+' '+width);assert.equal(c.blur,'none',route+' unboxed header');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' fits '+width);
   layouts++;
  }
  await page.evaluate(()=>{document.querySelectorAll('.tab-section').forEach(e=>e.style.display='none');document.getElementById('tab-dashboard').style.display='block'});
  console.log(layouts+' workspace header layouts passed (style fixture, not live authorization proof).');
- await page.evaluate(()=>setAppearance('heroSkin','vibrant'));assert.match((await style('#tab-dashboard .hero')).image,/linear-gradient/);assert.equal((await style('#tab-dashboard .hero')).blur,'none');
+ await page.evaluate(()=>setAppearance('heroSkin','vibrant'));assert.equal((await style('#tab-dashboard .hero')).image,'none');assert.equal((await style('#tab-dashboard .hero')).blur,'none');
  await page.evaluate(()=>setAppearance('heroSkin','classic'));
  const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value:'reduce'}]});assert.ok(await page.evaluate(()=>matchMedia('(prefers-reduced-transparency:reduce)').matches));assert.equal((await style('#tab-dashboard .hero')).blur,'none');await cdp.send('Emulation.setEmulatedMedia',{features:[]});await cdp.detach();
  await page.emulateMedia({contrast:'more'});assert.equal((await style('#tab-dashboard .hero')).blur,'none');await page.emulateMedia({contrast:'no-preference'});
  await page.emulateMedia({forcedColors:'active'});assert.equal((await style('#tab-dashboard .hero')).blur,'none');await page.emulateMedia({forcedColors:'none'});
  for(const art of ['none','contours']){await page.evaluate(v=>{const el=document.getElementById('experimentalArtwork');el.value=v;el.dispatchEvent(new Event('change'))},art);assert.equal((await style('#tab-dashboard .hero')).blur,'none');}
+ // A fixed viewport layer works even where mobile fixed background attachment does not.
+ for(const enabled of [false,true])for(const mode of ['light','dark','black'])for(const width of [390,1200]){
+  await page.setViewportSize({width,height:700});await page.evaluate(({enabled,mode})=>{document.documentElement.dataset.pondoUi=enabled?'inventory':'';setAppearance('mode',mode);setAppearance('background','pondoArtwork');document.body.dataset.previewArtwork='pondo';window.scrollTo(0,0)},{enabled,mode});
+  const canvas=page.locator('#pondoFixedBackground');const before=await canvas.boundingBox();
+  assert.equal(await canvas.evaluate(e=>getComputedStyle(e).position),'fixed');assert.equal(await canvas.evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+  assert.equal(await canvas.evaluate(e=>getComputedStyle(e).backgroundImage===getComputedStyle(document.body).backgroundImage),true,'Canvas follows current theme/artwork');
+  await page.evaluate(()=>window.scrollTo(0,400));assert.ok(await page.evaluate(()=>scrollY>0),'Fixture actually scrolls');assert.deepEqual(await canvas.boundingBox(),before,'Canvas stays pinned while content scrolls');
+ }
+ await page.evaluate(()=>{document.documentElement.dataset.pondoUi='inventory';window.scrollTo(0,0)});
  await page.evaluate(()=>{document.getElementById('experimentalUiToggle').click()});assert.equal((await style('#tab-dashboard .hero')).blur,'none');
- console.log('Artwork top-card frosted surfaces passed: 3 themes × 2 widths, solid financial tiles, vibrant preservation, reduced transparency/contrast/forced colors, plain/contour and baseline isolation.');
+ const standardHeader=await style('#tab-dashboard .dashboard-page-head');
+ await page.evaluate(()=>document.querySelector('link[href*="app-canvas.css"]').disabled=true);
+ assert.deepEqual(await style('#tab-dashboard .dashboard-page-head'),standardHeader,'Standard header cards are unchanged');
+ await page.evaluate(()=>document.querySelector('link[href*="app-canvas.css"]').disabled=false);
+ await page.emulateMedia({media:'print'});assert.equal(await page.locator('#pondoFixedBackground').isVisible(),false,'Canvas is excluded from print');await page.emulateMedia({media:'screen'});
+ console.log('Unboxed headers and hero passed: 3 themes × 2 widths, solid financial tiles, skin-independent readable canvas, reduced transparency/contrast/forced colors, plain/contour and preview reversal.');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
