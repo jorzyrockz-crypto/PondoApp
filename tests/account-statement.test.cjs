@@ -15,3 +15,19 @@ test('hide-empty presentation retains current obligations and respects refund vo
  view=S.visibleSections(report,sections,false);assert.equal(view.visible.death,true);assert.equal(view.visible.contributionPayments,true);assert.deepEqual(view.empty,[]);
  const withUnavailable={...report,death:[{amount:null}],donations:[{amount:0}]};view=S.visibleSections(withUnavailable,sections,true);assert.equal(view.visible.death,true);assert.equal(view.visible.donations,true);
 });
+
+test('unified ledger sorts periods then activity and preserves compact multi-payment details and immutable input',()=>{
+ const r={contributions:[{id:'later',title:'Alpha',period:'2026-02',expected:10000,paid:0,balance:10000,payments:[]},{id:'b',title:'Beta',period:'2026-01',expected:10000,paid:10000,balance:0,payments:[{id:'2',date:'2026-01-20',amount:6000},{id:'1',date:'2026-01-02',amount:4000}]},{id:'a',title:'Alpha',period:'2026-01',expected:10000,paid:4000,balance:6000,payments:[]}],death:[]},before=JSON.stringify(r),ledger=S.unifiedLedger(r);
+ assert.deepEqual(ledger.contributions.map(c=>c.id),['a','b','later']);assert.deepEqual(ledger.contributions.map(c=>c.status),['Partial','Paid','Unpaid']);assert.deepEqual(ledger.contributions[1].details.map(p=>p.id),['1','2']);assert.deepEqual(ledger.contributionTotals,{expected:30000,paid:14000,balance:16000});assert.equal(JSON.stringify(r),before);
+});
+test('unified Death Aid status separates payment and custody, keeps zero placeholders unpaid and totals per drive',()=>{
+ const r={contributions:[],death:[],deathObligations:[{activityId:'d1',title:'One',expected:5000,paid:0,outstanding:5000,payments:[{id:'1',amount:0}]},{activityId:'d2',title:'Two',expected:5000,paid:2000,outstanding:3000,payments:[{id:'2',amount:20}]},{activityId:'d3',title:'Three',expected:5000,paid:5000,outstanding:0,payments:[{id:'3',amount:50}]},{activityId:'d4',title:'Four',expected:5000,paid:5000,outstanding:0,payments:[{id:'4',amount:50,remittance:{date:'2026-01-01'}}]}]};
+ const l=S.unifiedLedger(r);assert.deepEqual(l.death.map(d=>d.status),['For Payment','Partial','Paid · Awaiting handover','Paid · Handed over']);assert.deepEqual(l.deathTotals,{expected:20000,paid:12000,balance:8000});
+});
+test('unified fallback retains standalone selected payments and unknown balances remain unavailable',()=>{
+ const l=S.unifiedLedger({contributions:[{id:'c',title:'Unknown',expected:null,paid:0,balance:null,payments:[{id:'known'}]}],contributionPayments:[{id:'known'},{id:'standalone',amount:500}],death:[{id:'orphan',activityId:'missing',amount:100}]});assert.deepEqual(l.unmatchedContributions.map(p=>p.id),['standalone']);assert.equal(l.unmatchedDeath.length,1);assert.equal(l.contributionTotals.expected,null);assert.equal(l.contributionTotals.balance,null);assert.equal(l.contributions[0].status,'Review needed');
+});
+test('unmatched receipts require a selected name match or explicit link and are never silently lost or pulled from other accounts',()=>{
+ const d={activities:[],contributors:[{id:'orphan',activityId:'removed',name:'Former name',expected:100}],payments:[{id:'orphan-pay',contributorId:'orphan',date:'2026-01-02',amount:25,method:'personal'},{id:'other-pay',contributorId:'other',name:'Somebody else',amount:40}],identityLinks:[{sourceType:'contributor',sourceId:'orphan',targetUid:'u'}]};
+ const candidates=S.candidates(d,{uid:'u',displayName:'Member'});assert.equal(candidates.length,1);assert.equal(candidates[0].kind,'contributionPayment');assert.equal(candidates[0].linked,true);const r=S.project(d,candidates.map(c=>c.key),'','');assert.equal(r.contributions.length,0);assert.equal(r.contributionPayments.length,1);assert.equal(S.unifiedLedger(r).unmatchedContributions[0].amount,2500);assert.equal(S.visibleSections(r,{contributions:true,contributionPayments:true},true).visible.contributions,true);assert.equal(S.project(d,[],'','').contributionPayments.length,0);
+});

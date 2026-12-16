@@ -10024,6 +10024,56 @@ body.dark-mode.oled-mode .team-current-summary,body.dark-mode.oled-mode .team-ac
 :is(#accountStatementPreview,#contributionPrint) .statement-branded .statement-status-badge{color:var(--statement-deep);background:var(--statement-tint);border:1px solid var(--statement-border);border-radius:4px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @media print{body.contribution-printing #contributionPrint .statement-branded{border-top:4px solid var(--statement-primary);padding-top:6px}body.contribution-printing #contributionPrint .account-statement-paper.statement-branded :is(h3,th){color:var(--statement-deep)!important}}
 
+/* Executive statement layout — scoped to this document, never other print reports. */
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper{--statement-primary:#1e3a5f;--statement-deep:#1e3a5f;--statement-header:#f8fafc;--statement-tint:#f8fafc;--statement-border:#e2e8f0}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-letterhead{gap:16px;padding-bottom:8px;margin-bottom:8px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-brand h2{font-size:17px;margin-bottom:4px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-logo{width:44px;height:44px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-warning{border-left:3px solid #94a3b8;padding:5px 9px;background:#f8fafc;font-size:9px;line-height:1.3;margin:6px 0;break-inside:avoid}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-warning ul{margin:2px 0 0;padding-left:13px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper h3{background:#fff;padding:0;margin:10px 0 4px;font-size:11px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:0;background:#f8fafc;break-inside:avoid}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-metrics>div{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:8px;border:0;border-right:1px solid #e2e8f0;min-width:0}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-metrics span{font-size:9px;font-weight:700}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-metrics strong{font-size:17px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-metrics small{font-size:8px;line-height:1.35;color:#475569}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .statement-metrics .is-due strong{color:#a16207}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .statement-metrics .is-paid strong{color:#047857}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .statement-metrics .is-total{background:#eaf0f7;box-shadow:inset 0 3px #1e3a5f}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-chips{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-chip{font-size:9px;padding:2px 6px;background:#f8fafc;border-radius:4px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-period{display:block;font-size:9px;font-weight:400;margin-top:2px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-payment-detail{font-size:9px;line-height:1.35;margin-bottom:3px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-muted{color:#64748b;font-size:9px}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-status-badge{display:inline-block;border:0;border-radius:4px;padding:2px 4px;font-size:8px;font-weight:700;line-height:1.35;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .status-paid{background:#e5f5ed;color:#065f46}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .status-pending{background:#e0edff;color:#1e40af}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded :is(.status-partial,.status-unpaid){background:#fff0d6;color:#92400e}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper :is(th,td){border-bottom-color:#e2e8f0}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper :is(tfoot,thead){background:#f8fafc}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper tfoot{display:table-row-group;font-weight:700;break-inside:avoid}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-unified :is(th,td){padding:5px 6px;font-size:9px}
+:is(#accountStatementPreview,#contributionPrint) .statement-branded .statement-due{color:#a16207;font-weight:700}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper .statement-section{break-inside:avoid;page-break-inside:avoid}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper:not(.statement-branded){--statement-primary:#333;--statement-deep:#222;--statement-header:#f7f7f7;--statement-tint:#f7f7f7;--statement-border:#ddd}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper:not(.statement-branded) :is(.statement-warning,.statement-metrics,.statement-chip,thead,tfoot){background:#f7f7f7;color:#333;border-color:#aaa}
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper:not(.statement-branded) :is(.statement-metrics small,.statement-muted){color:#555}
+@media print{
+ body.contribution-printing #contributionPrint .account-statement-paper .statement-warning{border:0!important;border-left:3px solid #94a3b8!important;padding:4px 8px;background:#f8fafc}
+ body.contribution-printing #contributionPrint .account-statement-paper .statement-unified :is(th,td){padding:4px 5px!important;font-size:9px!important;border-bottom:1px solid #e2e8f0!important}
+ body.contribution-printing #contributionPrint .account-statement-paper.statement-branded .statement-due{color:#a16207!important;font-weight:700}
+ body.contribution-printing #contributionPrint .account-statement-paper .statement-letterhead{border-bottom-color:var(--statement-primary)}
+ body.contribution-printing #contributionPrint .account-statement-paper .statement-note{font-size:9px;line-height:1.3;margin:4px 0}
+ body.contribution-printing #contributionPrint .account-statement-paper:not(.statement-branded) :is(th,td){border-color:#ddd!important}
+ body.contribution-printing #contributionPrint .account-statement-paper:not(.statement-branded) .statement-warning{border-left-color:#aaa!important;background:#f7f7f7}
+}
+
+@media screen and (max-width:600px){#accountStatementPreview .account-statement-paper .statement-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+:is(#accountStatementPreview,#contributionPrint) .account-statement-paper:not(.statement-branded) *{border-color:#ddd!important}
+@page individual-account{size:auto;margin:12mm}
+@media print{body.contribution-printing #contributionPrint .account-statement-paper{page:individual-account}}
+
 /* Member and manager dashboards use the same surfaces, accent and badges as Pondo. */
 .member-page{max-width:1240px;min-width:0;padding:28px 12px 100px}
 .member-page-header .eyebrow,.member-section-kicker{color:var(--accent-strong);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}body.dark-mode .member-section-kicker{color:var(--accent-on-dark)}
@@ -10111,8 +10161,8 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 .school-fund-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.school-fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<link rel="stylesheet" href="./experimental-ui.css?shell=284&v=206" media="screen">
-<script src="./experimental-ui.js?shell=284&v=206"></script>
+<link rel="stylesheet" href="./experimental-ui.css?shell=285&v=206" media="screen">
+<script src="./experimental-ui.js?shell=285&v=206"></script>
 <style>.team-workspace-picker{display:none}</style>
 <style media="screen">.member-dashboard-hub,.member-contribution-archive{display:none}</style>
 <style>
@@ -10484,7 +10534,7 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <div id="accountStatementOverlay" class="statement-overlay" hidden><section class="statement-dialog" role="dialog" aria-modal="true" aria-labelledby="accountStatementTitle"><header class="statement-dialog-head"><div><p class="statement-overline">FINANCIAL STATEMENTS</p><h2 id="accountStatementTitle">Account statement</h2><p>Prepare a read-only statement from available workspace records.</p></div><button type="button" id="accountStatementClose" class="statement-close" aria-label="Close account statement">×</button></header><div class="statement-controls"><label>Workspace member<select id="accountStatementMember" class="input"></select></label><label>Another exact recorded name <small>optional</small><input id="accountStatementAlias" class="input" type="text" maxlength="160" placeholder="Name used in records"></label><label>From <small>optional</small><input id="accountStatementFrom" class="input" type="date"></label><label>To <small>optional</small><input id="accountStatementTo" class="input" type="date"></label></div><section class="statement-review"><h3>Review matching records</h3><div id="accountStatementCandidates" class="statement-candidates"></div></section><details id="statementCustomize" class="statement-customize no-print"><summary>Customize statement</summary><p>Changes apply to the preview and printed statement. Record selections stay unchanged.</p>
  <fieldset><legend>Sections to include</legend><div class="statement-option-grid">
  <label><input type="checkbox" data-statement-section="contributions" checked> Contributions</label><label><input type="checkbox" data-statement-section="death" checked> Death Aid</label><label><input type="checkbox" data-statement-section="refunds" checked> Refunds / Advances</label><label><input type="checkbox" data-statement-section="other" checked> Other Funds</label><label><input type="checkbox" data-statement-section="donations" checked> Donations</label><label><input type="checkbox" data-statement-section="transactions" checked> Independent Transactions</label><label><input type="checkbox" data-statement-section="handovers" checked> Handover Custody History</label><label><input type="checkbox" data-statement-section="voids" checked> Voided / Excluded entries</label></div></fieldset>
- <fieldset><legend>Display mode</legend><div class="statement-option-grid"><label><input type="radio" name="statementDisplay" value="detailed" checked> Detailed tables</label><label><input type="radio" name="statementDisplay" value="compact"> Compact summary</label><label><input type="checkbox" id="statementHideEmpty"> Hide empty sections</label></div></fieldset>
+ <fieldset><legend>Display mode</legend><div class="statement-option-grid"><label><input type="radio" name="statementDisplay" value="detailed" checked> Detailed tables</label><label><input type="radio" name="statementDisplay" value="compact"> Compact summary</label><label><input type="checkbox" id="statementSeparateLog"> Show separate payment log</label><label><input type="checkbox" id="statementHideEmpty"> Hide empty sections</label></div></fieldset>
  <fieldset><legend>Optional blocks</legend><div class="statement-option-grid"><label><input type="checkbox" id="statementShowOrg" checked> Organization header</label><label><input type="checkbox" id="statementBranding" checked> Logo &amp; brand colors</label><label><input type="checkbox" id="statementShowDate" checked> Statement date / period subtitle</label><label><input type="checkbox" id="statementShowNotes"> Notes / remarks</label><label><input type="checkbox" id="statementShowSignatures"> Signatory lines</label></div></fieldset>
  <label id="statementNotesField" class="statement-custom-field" hidden>Notes / remarks<textarea id="statementNotes" class="input" rows="3" maxlength="600" placeholder="Optional notes"></textarea></label>
  <div id="statementSignaturesFields" class="statement-signature-fields" hidden><p>Customize labels and optional names. Blank labels are omitted.</p><div class="statement-signature-inputs"><label>Label<input id="statementSignLabel1" class="input" maxlength="80" value="Prepared by"></label><label>Name <small>optional</small><input id="statementSignName1" class="input" maxlength="120"></label><label>Label<input id="statementSignLabel2" class="input" maxlength="80" value="Approved by"></label><label>Name <small>optional</small><input id="statementSignName2" class="input" maxlength="120"></label><label>Label<input id="statementSignLabel3" class="input" maxlength="80" value="Member signature"></label><label>Name <small>optional</small><input id="statementSignName3" class="input" maxlength="120"></label></div></div></details><div class="statement-actions"><button type="button" class="btn btn-emerald" id="accountStatementBuild">Prepare statement</button><button type="button" class="btn btn-light" id="accountStatementPrint" disabled>Print / Save as PDF</button></div><p id="accountStatementStatus" role="status" class="statement-status"></p><div id="accountStatementPreview"></div></section></div>
@@ -11094,9 +11144,9 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./identity-link-review.js?v=206"></script>
 <script src="./refund-items.js?v=206"></script>
 <script src="./unified-ledger.js?v=206"></script>
-<script src="./account-statement.js?shell=284&v=206"></script>
-<script src="./quick-share-card.js?shell=284&v=206"></script>
-<script src="./death-aid-share.js?shell=284&v=206"></script>
+<script src="./account-statement.js?shell=285&v=206"></script>
+<script src="./quick-share-card.js?shell=285&v=206"></script>
+<script src="./death-aid-share.js?shell=285&v=206"></script>
 <script src="./offline-sync.js?v=206"></script>
 <script>
 // release stays frozen for shell versioning; What's New reads the worker's live cache version.
@@ -15973,7 +16023,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v284';
+const PONDO_RECOVERY_SHELL='pondo-v285';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -15985,7 +16035,7 @@ async function recoveryOfflineShellReady(){
  const version=await new Promise(resolve=>{const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}});
  if(version!==PONDO_RECOVERY_SHELL)return false;
  const cache=await caches.open(PONDO_RECOVERY_SHELL);
- for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=284&v=206','./account-statement-ui.js?shell=284&v=206','./member-account-ui.js?shell=284&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
+ for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=285&v=206','./account-statement-ui.js?shell=285&v=206','./member-account-ui.js?shell=285&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
  return true;
 }
 async function continueRecoveryOffline(){
@@ -16140,10 +16190,10 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 });
 </script>
 <script src="./other-fund-handover-ui.js?v=206"></script>
-<script src="./account-statement-ui.js?shell=284&v=206"></script>
-<script src="./payment-qr-image.js?shell=284&v=206"></script>
-<script src="./payment-wallet-ui.js?shell=284&v=206"></script>
-<script src="./member-account-ui.js?shell=284&v=206"></script>
+<script src="./account-statement-ui.js?shell=285&v=206"></script>
+<script src="./payment-qr-image.js?shell=285&v=206"></script>
+<script src="./payment-wallet-ui.js?shell=285&v=206"></script>
+<script src="./member-account-ui.js?shell=285&v=206"></script>
 <script src="./quick-actions.js?v=206"></script>
 <script>
 // PWA updates are offered explicitly: never reload an editing window merely
@@ -16426,7 +16476,7 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 })();
 </script>
 <script type="module">
-import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=284&v=206";
+import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=285&v=206";
 import { createWorkspaceApprovalTracker } from "./workspace-approval.mjs?v=206";
 import { recoverWorkspaceMemberships } from "./workspace-membership-recovery.mjs?v=206";
 // Firebase Authentication — gates access to the Pondo fund tracker.
