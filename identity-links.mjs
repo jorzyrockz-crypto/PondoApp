@@ -40,11 +40,24 @@ export function identitySourceMatches(snapshot,type,sourceId,proof){
  return false;
 }
 export function createIdentityLinkService({db,api,getState,getUser,online=()=>true}){
- const {doc,collection,query,where,limit,getDocsFromServer,runTransaction,serverTimestamp}=api;
+ const {doc,collection,query,where,limit,getDocsFromServer,runTransaction,serverTimestamp,onSnapshot}=api;
  const ctx=()=>{const s=getState(),u=getUser();if(!online()||!s?.orgId||!u?.uid||s.uid!==u.uid||!s.memberConfirmed||!s.baselineReady||s.recoveryLocked||s.listenerError||s.syncError||s.dirty||s.pushTimer||s.pushesInFlight||s.pendingSnapshot||s.online===false)throw Error('Connect and confirm a clean workspace before managing identity links.');return {orgId:s.orgId,uid:u.uid,role:s.role};};
  const same=c=>{const n=ctx();if(n.orgId!==c.orgId||n.uid!==c.uid||n.role!==c.role)throw Error('Workspace access changed; refresh and retry.');};
  const manager=c=>{if(!['owner','disbursing'].includes(c.role))throw Error('Only owners and Administrative Officers can manage links.');};
  const member=(c,id)=>doc(db,'organizations',c.orgId,'members',id),links=c=>collection(db,'organizations',c.orgId,'identityLinks');
+ // Observe only the signed-in account's confirmed links; never infer identity by name.
+ function watchOwn(onChange,onError=()=>{}){
+  const c=ctx();if(typeof onSnapshot!=='function')return ()=>{};
+  let signature=null,stopped=false;
+  const stop=onSnapshot(query(links(c),where('targetUid','==',c.uid),limit(501)),{includeMetadataChanges:true},snap=>{
+   if(stopped)return;try{same(c);}catch{return;}
+   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+   if(snap.docs.length>500){onError(Error('Too many links to load safely.'));return;}
+   const next=JSON.stringify(snap.docs.map(d=>[d.id,d.data()]).sort((a,b)=>a[0].localeCompare(b[0])));
+   if(next!==signature){signature=next;onChange();}
+  },error=>{if(stopped)return;try{same(c);}catch{return;}onError(error);});
+  return ()=>{stopped=true;stop();};
+ }
  async function read(targetUid=null){const c=ctx(),isManager=['owner','disbursing'].includes(c.role);if(!isManager&&targetUid!==c.uid)throw Error('You may only read your own links.');const constraints=[];if(targetUid)constraints.push(where('targetUid','==',targetUid));else if(!isManager)throw Error('Choose your own account.');constraints.push(limit(501));const result=await getDocsFromServer(query(links(c),...constraints));same(c);if(result.docs.length>500)throw Error('Too many links to load safely; contact an administrator.');return result.docs.map(d=>({id:d.id,...d.data()}));}
  async function change({type,sourceId,targetUid,expectedUid=null,proof=null}){
   const c=ctx();manager(c);const id=identityLinkId(type,sourceId);if(targetUid!==null&&(typeof targetUid!=='string'||!targetUid||targetUid.includes('/')||targetUid.length>128))throw Error('Choose an active member.');if(expectedUid!==null&&(typeof expectedUid!=='string'||!expectedUid))throw Error('Invalid previous link.');if(targetUid===expectedUid)throw Error('No link change selected.');
@@ -86,5 +99,5 @@ export function createIdentityLinkService({db,api,getState,getUser,online=()=>tr
    tx.set(event,{linkId:newId,sourceType:'contributor',sourceId:copyId,action:'link',previousUid:null,targetUid,actorUid:c.uid,createdAt:serverTimestamp()});
   });}catch(e){if(['unavailable','deadline-exceeded','unknown','cancelled','aborted'].includes(e?.code))throw Error('The result was not confirmed. Review the link online before retrying.');throw e;}same(c);return {id:newId,targetUid};
  }
- return {read,change,verify,propagateRollover};
+ return {read,watchOwn,change,verify,propagateRollover};
 }
