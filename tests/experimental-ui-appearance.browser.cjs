@@ -62,7 +62,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   if(style==='flat'||style==='bordered')assert.equal(actual.shadow,'none');if(style==='glass')assert.match(actual.blur,/blur/);if(style==='softShadow')assert.notEqual(actual.shadow,'none');
  }
  for(const [density,padding] of [['comfortable','20px'],['compact','14px'],['extra-compact','12px']]){await page.evaluate(d=>setAppearance('density',d),density);assert.equal(await card.evaluate(e=>getComputedStyle(e).paddingTop),padding)}
- await page.evaluate(()=>{setAppearance('density','comfortable');setAppearance('heroSkin','vibrant');switchTab('dashboard')});assert.match(await page.locator('#tab-dashboard .hero').evaluate(e=>getComputedStyle(e).backgroundImage),/linear-gradient/);
+ await page.evaluate(()=>{setAppearance('density','comfortable');setAppearance('heroSkin','vibrant');switchTab('dashboard')});assert.equal(await page.locator('#tab-dashboard .hero').evaluate(e=>getComputedStyle(e).backgroundImage),'none','Experimental hero remains unboxed regardless of saved standard skin');
  await page.evaluate(()=>setAppearance('heroSkin','classic'));assert.equal(await page.locator('#tab-dashboard .hero').evaluate(e=>getComputedStyle(e).backgroundImage),'none');
  for(const scale of [90,115,100]){await page.evaluate(s=>setFontScale(s),scale);assert.equal(await page.locator('body').evaluate(e=>e.style.zoom),scale+'%')}
  await page.evaluate(()=>{setAppearance('matchChart',false)});assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('match-chart')),false);

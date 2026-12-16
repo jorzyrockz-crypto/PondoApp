@@ -1,0 +1,27 @@
+/* A viewport-sized canvas avoids mobile background-attachment:fixed limitations.
+   It inherits the selected theme/artwork and never intercepts input. */
+@media screen {
+ html:root:root body {isolation:isolate}
+ html:root:root body>#pondoFixedBackground {
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:inherit;background-attachment:scroll!important;
+ }
+ html[data-pondo-ui="inventory"] .standard-hero-skin-options{display:none!important}
+ /* Experimental headings and balance hero float on the canvas, not a second card.
+    Keep inner financial tiles, semantic badges and action controls intact. */
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head,.reports-page-head,.member-page-header,.hero) {
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero::before,
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero::after {display:none!important}
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero {color:var(--ink)!important}
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero :is(.hero-amount,.hero-stat-value) {color:var(--preview-heading)!important}
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero :is(.hero-label,.hero-sub,.hero-stat-label,.hero-stat-sub) {color:var(--ink2)!important}
+ html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero .hero-stat {background:var(--surface2)!important;border-color:var(--line)!important}
+ /* Respect requests for stronger separation instead of forcing transparency. */
+ @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  html:root:root:root:root:root[data-pondo-ui="inventory"] body #pondoApp :is(#tab-dashboard,#tab-funds,#tab-projects,#tab-contributions,#tab-refunds,#tab-transactions,#tab-report,#tab-myaccount,#tab-membersrecord,#tab-schoolfund) :is(.dashboard-page-head,.fund-page-head,.project-page-head,.contribution-page-head,.report-page-head,.reports-page-head,.member-page-header,.hero) {background:var(--surface)!important}
+ }
+}
+@media print {#pondoFixedBackground{display:none!important}}
