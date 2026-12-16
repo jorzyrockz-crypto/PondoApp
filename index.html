@@ -10111,8 +10111,8 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 .school-fund-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.school-fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<link rel="stylesheet" href="./experimental-ui.css?shell=283&v=206" media="screen">
-<script src="./experimental-ui.js?shell=283&v=206"></script>
+<link rel="stylesheet" href="./experimental-ui.css?shell=284&v=206" media="screen">
+<script src="./experimental-ui.js?shell=284&v=206"></script>
 <style>.team-workspace-picker{display:none}</style>
 <style media="screen">.member-dashboard-hub,.member-contribution-archive{display:none}</style>
 <style>
@@ -11094,9 +11094,9 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./identity-link-review.js?v=206"></script>
 <script src="./refund-items.js?v=206"></script>
 <script src="./unified-ledger.js?v=206"></script>
-<script src="./account-statement.js?shell=283&v=206"></script>
-<script src="./quick-share-card.js?shell=283&v=206"></script>
-<script src="./death-aid-share.js?shell=283&v=206"></script>
+<script src="./account-statement.js?shell=284&v=206"></script>
+<script src="./quick-share-card.js?shell=284&v=206"></script>
+<script src="./death-aid-share.js?shell=284&v=206"></script>
 <script src="./offline-sync.js?v=206"></script>
 <script>
 // release stays frozen for shell versioning; What's New reads the worker's live cache version.
@@ -13752,10 +13752,14 @@ function isDeathAid(a){return !!a?.deathAid && a.deathAid.version===1;}
 function deathAidCanRead(){const s=window.pondoTeamState;return !s?.orgId||!!(s.role&&s.memberConfirmed&&s.baselineReady);}
 function deathAidCanWrite(){const s=window.pondoTeamState;return deathAidCanRead()&&!document.body.classList.contains('role-reviewer')&&(!s?.orgId||(['owner','disbursing','project-manager'].includes(s.role)&&!s.recoveryLocked));}
 function deathAidCanShare(){const s=window.pondoTeamState;return deathAidCanWrite()&&(!s?.orgId||['owner','disbursing'].includes(s.role));}
-function openDeathAidShare(id){if(!deathAidCanShare())return;window.PondoQuickShare.open({allowed:deathAidCanShare,scope:deathAidContext,read:()=>{const a=deathAidActivities().find(x=>x.id===id);return a?window.PondoQuickShare.deathModel(a,window.pondoTeamState?.orgName||org.name):null}});}
+function shareIdentityContext(){
+ let identities={identityLinks:[],teamMembers:[]};const captured=deathAidContext();
+ return {get:()=>identities,prepare:async()=>{const state=window.pondoTeamState;if(!state?.orgId){identities={identityLinks:[],teamMembers:[]};return}if(!deathAidCanShare()||deathAidContext()!==captured)throw Error('Workspace access changed.');if(navigator.onLine===false)throw Error('Connect to refresh confirmed account links before sharing.');const links=await window.pondoIdentityLinks.read();if(!deathAidCanShare()||deathAidContext()!==captured)throw Error('Workspace access changed.');identities={identityLinks:links,teamMembers:window.pondoTeamState.members||[]};}};
+}
+function openDeathAidShare(id){if(!deathAidCanShare())return;const identities=shareIdentityContext();window.PondoQuickShare.open({prepare:identities.prepare,allowed:deathAidCanShare,scope:deathAidContext,read:()=>{const a=deathAidActivities().find(x=>x.id===id);return a?window.PondoQuickShare.deathModel(a,window.pondoTeamState?.orgName||org.name,new Date(),identities.get()):null}});}
 function openContributionShare(id,detailFilters=false){
- if(!deathAidCanShare())return;
- window.PondoQuickShare.open({allowed:deathAidCanShare,scope:deathAidContext,read:({viewMode,range}={})=>{const a=contributionActivities.find(x=>x.id===id&&!x.deathAid);if(!a)return null;return window.PondoQuickShare.contributionModel(a,{contributors,payments:contributionPayments,projects,viewMode,range,period:selectedContributionMonth(a),query:detailFilters?contributionSearch:'',status:detailFilters?contributionStatus:''},window.pondoTeamState?.orgName||org.name)}});
+ if(!deathAidCanShare())return;const identities=shareIdentityContext();
+ window.PondoQuickShare.open({prepare:identities.prepare,allowed:deathAidCanShare,scope:deathAidContext,read:({viewMode,range}={})=>{const a=contributionActivities.find(x=>x.id===id&&!x.deathAid);if(!a)return null;return window.PondoQuickShare.contributionModel(a,{...identities.get(),contributors,payments:contributionPayments,projects,viewMode,range,period:selectedContributionMonth(a),query:detailFilters?contributionSearch:'',status:detailFilters?contributionStatus:''},window.pondoTeamState?.orgName||org.name)}});
 }
 function appendContributionShareButton(target,id,detailFilters=false){if(!target||!deathAidCanShare())return;const button=document.createElement('button');button.type='button';button.className='btn btn-light contrib-share-update';button.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg> Share update';button.onclick=e=>{e.stopPropagation();openContributionShare(id,detailFilters)};target.appendChild(button);}
 function deathAidContext(){return JSON.stringify([window.pondoTeamState?.orgId||null,window.pondoTeamState?.uid||null,window.pondoCurrentUser?.uid||null,!!window.pondoGuestMode]);}
@@ -15969,7 +15973,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v283';
+const PONDO_RECOVERY_SHELL='pondo-v284';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -15981,7 +15985,7 @@ async function recoveryOfflineShellReady(){
  const version=await new Promise(resolve=>{const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}});
  if(version!==PONDO_RECOVERY_SHELL)return false;
  const cache=await caches.open(PONDO_RECOVERY_SHELL);
- for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=283&v=206','./account-statement-ui.js?shell=283&v=206','./member-account-ui.js?shell=283&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
+ for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=284&v=206','./account-statement-ui.js?shell=284&v=206','./member-account-ui.js?shell=284&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
  return true;
 }
 async function continueRecoveryOffline(){
@@ -16136,10 +16140,10 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 });
 </script>
 <script src="./other-fund-handover-ui.js?v=206"></script>
-<script src="./account-statement-ui.js?shell=283&v=206"></script>
-<script src="./payment-qr-image.js?shell=283&v=206"></script>
-<script src="./payment-wallet-ui.js?shell=283&v=206"></script>
-<script src="./member-account-ui.js?shell=283&v=206"></script>
+<script src="./account-statement-ui.js?shell=284&v=206"></script>
+<script src="./payment-qr-image.js?shell=284&v=206"></script>
+<script src="./payment-wallet-ui.js?shell=284&v=206"></script>
+<script src="./member-account-ui.js?shell=284&v=206"></script>
 <script src="./quick-actions.js?v=206"></script>
 <script>
 // PWA updates are offered explicitly: never reload an editing window merely
@@ -16422,7 +16426,7 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 })();
 </script>
 <script type="module">
-import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=283&v=206";
+import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=284&v=206";
 import { createWorkspaceApprovalTracker } from "./workspace-approval.mjs?v=206";
 import { recoverWorkspaceMemberships } from "./workspace-membership-recovery.mjs?v=206";
 // Firebase Authentication — gates access to the Pondo fund tracker.

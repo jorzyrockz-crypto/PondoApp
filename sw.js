@@ -7,7 +7,7 @@
 // This comment-only change exists solely to produce a new commit so Pages
 // retries the deploy from scratch.
 
-const CACHE_VERSION = 'pondo-v283';
+const CACHE_VERSION = 'pondo-v284';
 // Cache Storage is shared by every app on this origin. Only prune our own versions.
 const PONDO_CACHE_NAME = /^pondo-v\d+$/;
 // Versioned script URLs prevent a new HTML shell from loading stale cached code.
@@ -17,9 +17,9 @@ const APP_SHELL = [
   './index.html',
   './assets/fonts/inter-latin-wght-normal.woff2',
   './experimental-ui.css',
-  './experimental-ui.css?shell=283&v=206',
+  './experimental-ui.css?shell=284&v=206',
   './experimental-ui.js',
-  './experimental-ui.js?shell=283&v=206',
+  './experimental-ui.js?shell=284&v=206',
   './assets/clay-profile-avatar.png',
   './assets/clay-avatar-sunny.png',
   './assets/clay-avatar-blossom.png',
@@ -31,11 +31,11 @@ const APP_SHELL = [
   './clay-avatar.mjs',
   './clay-avatar.mjs?v=206',
   './payment-qr-image.js',
-  './payment-qr-image.js?shell=283&v=206',
+  './payment-qr-image.js?shell=284&v=206',
   './payment-wallet-ui.js',
-  './payment-wallet-ui.js?shell=283&v=206',
+  './payment-wallet-ui.js?shell=284&v=206',
   './member-account-ui.js',
-  './member-account-ui.js?shell=283&v=206',
+  './member-account-ui.js?shell=284&v=206',
   './member-payment-claims.mjs',
   './member-payment-claims.mjs?v=206',
   './member-refund-service.mjs',
@@ -45,9 +45,9 @@ const APP_SHELL = [
   './unified-ledger.js',
   './account-statement.js',
   './quick-share-card.js',
-  './quick-share-card.js?shell=283&v=206',
+  './quick-share-card.js?shell=284&v=206',
   './death-aid-share.js',
-  './death-aid-share.js?shell=283&v=206',
+  './death-aid-share.js?shell=284&v=206',
   './account-statement-ui.js',
   './quick-actions.js',
   './offline-sync.js',
@@ -63,12 +63,12 @@ const APP_SHELL = [
   './refund-receipt-sync.mjs',
   './refund-items.js?v=206',
   './unified-ledger.js?v=206',
-  './account-statement.js?shell=283&v=206',
+  './account-statement.js?shell=284&v=206',
   './offline-sync.js?v=206',
   './other-fund-handover-ui.js?v=206',
-  './account-statement-ui.js?shell=283&v=206',
+  './account-statement-ui.js?shell=284&v=206',
   './quick-actions.js?v=206',
-  './organization-firestore.mjs?shell=283&v=206',
+  './organization-firestore.mjs?shell=284&v=206',
   './workspace-approval.mjs?v=206',
   './workspace-membership-recovery.mjs?v=206',
   './member-refund-service.mjs?v=206',
