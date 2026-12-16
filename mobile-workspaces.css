@@ -1,0 +1,23 @@
+/* Targeted phone workspace fixes. Preserve compact card layouts and desktop/print styling. */
+@media screen and (max-width: 600px) {
+  html:root:root #pondoApp main.wrap :is(.dashboard-history-link, .setup-dismiss, .source-delete, .project-delete, .contrib-card-delete, .death-member-count, .tx-title.ledger-title-button) {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    touch-action: manipulation;
+  }
+  html:root:root #pondoApp main.wrap :is(.setup-dismiss, .source-delete, .project-delete, .contrib-card-delete) {
+    flex-shrink: 0;
+  }
+  #pondoApp #tab-report input[type="file"] {
+    min-height: 44px;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  /* Keep keyboard focus visible when compact card actions receive it. */
+  html:root:root #pondoApp main.wrap :is(.setup-dismiss, .source-delete, .project-delete, .contrib-card-delete, .death-member-count, .tx-title.ledger-title-button):focus-visible {
+    outline: 2px solid var(--accent-strong, #1e40af);
+    outline-offset: 2px;
+  }
+}

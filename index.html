@@ -10161,8 +10161,8 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 .school-fund-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.school-fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<link rel="stylesheet" href="./experimental-ui.css?shell=285&v=206" media="screen">
-<script src="./experimental-ui.js?shell=285&v=206"></script>
+<link rel="stylesheet" href="./experimental-ui.css?shell=289&v=206" media="screen">
+<script src="./experimental-ui.js?shell=289&v=206"></script>
 <style>.team-workspace-picker{display:none}</style>
 <style media="screen">.member-dashboard-hub,.member-contribution-archive{display:none}</style>
 <style>
@@ -10286,6 +10286,17 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 </style>
 <style>
 #workspacePaymentChannels {padding:16px 0;border-top:1px solid var(--line)}#workspacePaymentChannels h3 {margin:0 0 10px}.payment-qr-row {display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.payment-qr-row img {width:54px;height:54px;object-fit:contain;background:#fff!important;padding:5px}.payment-qr-row>div {flex:1;min-width:140px;overflow-wrap:anywhere}.payment-qr-row p {margin:4px 0;font-size:13px;color:var(--ink2)}#paymentQrManaged {font-size:12px;color:var(--ink2)}#paymentQrEditor summary {cursor:pointer;padding:12px 0;font-weight:700}.payment-qr-form {display:grid;gap:12px}.payment-qr-form label {display:grid;gap:5px;font-size:13px}#walletPayDialog {box-sizing:border-box;width:min(520px,calc(100% - 24px));max-height:92dvh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}#walletPayDialog::backdrop {background:#0f172a99;backdrop-filter:blur(4px)}#walletPayDialog header {display:flex;gap:10px;justify-content:space-between;align-items:center}#walletPayDialog h2 {font-size:20px;margin:0}#walletPayDialog p {font-size:13px;line-height:1.5;color:var(--ink2)}#walletPayDialog button {font:inherit;min-height:44px;cursor:pointer}#walletPayDialog [data-close] {border:0;background:transparent;color:var(--ink);font-size:26px}#walletPayDialog label {display:grid;gap:5px}.wallet-tabs,.wallet-actions {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.wallet-tabs [aria-pressed=true] {outline:2px solid var(--accent-strong);outline-offset:1px}.wallet-qr-white {display:flex;justify-content:center;align-items:center;background:#fff!important;padding:24px!important;border-radius:8px;margin:16px 0;min-height:180px;color:#172b3a!important}.wallet-qr-white img {display:block;width:100%;max-width:280px;max-height:320px;object-fit:contain;background:#fff!important}#walletPayDialog dl {display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px}#walletPayDialog dt {color:var(--ink2)}#walletPayDialog dd {margin:0;text-align:right;overflow-wrap:anywhere}#walletPayDialog [data-proof] {width:100%;height:auto;padding:12px}#memberWalletPay[hidden] {display:none!important}.member-wallet-row-pay {min-height:40px}.member-row:has(.member-wallet-row-pay) {cursor:default}@media print {#walletPayDialog,#workspacePaymentChannels,.member-wallet-row-pay,#memberWalletPay {display:none!important}}
+</style>
+<link rel="stylesheet" href="./modal-phone.css?shell=289&v=206" media="screen">
+<script src="./modal-phone.js?shell=289&v=206" defer></script>
+<link rel="stylesheet" href="./mobile-workspaces.css?shell=289&v=206" media="screen">
+<link rel="stylesheet" href="./experimental-mobile.css?shell=289&v=206" media="screen">
+<style>
+/* Never present organization totals as a member's personal balance during role resolution. */
+body.workspace-landing-pending #pondoApp main.wrap>.tab-section{display:none!important}
+body.workspace-landing-pending #pondoApp main.wrap::before{content:"Opening your workspace… Checking your membership and landing screen.";display:block;padding:24px;color:var(--ink2);line-height:1.6}
+body.workspace-landing-pending #pondoApp :is(.bottomnav,#fab,#sidebarFundBalance){visibility:hidden!important}
+body.role-member #pondoApp main.wrap>.tab-section:not(#tab-myaccount):not(#tab-schoolfund){display:none!important}
 </style>
 </head>
 <body>
@@ -11144,9 +11155,9 @@ body.dark-mode #tab-myaccount .member-page .member-section h2{color:#f3f7ff!impo
 <script src="./identity-link-review.js?v=206"></script>
 <script src="./refund-items.js?v=206"></script>
 <script src="./unified-ledger.js?v=206"></script>
-<script src="./account-statement.js?shell=285&v=206"></script>
-<script src="./quick-share-card.js?shell=285&v=206"></script>
-<script src="./death-aid-share.js?shell=285&v=206"></script>
+<script src="./account-statement.js?shell=289&v=206"></script>
+<script src="./quick-share-card.js?shell=289&v=206"></script>
+<script src="./death-aid-share.js?shell=289&v=206"></script>
 <script src="./offline-sync.js?v=206"></script>
 <script>
 // release stays frozen for shell versioning; What's New reads the worker's live cache version.
@@ -11427,6 +11438,19 @@ function dashboardKpiKey(event,type){if(event.key==='Enter'||event.key===' '){ev
 const CINEMA_TAB_ORDER=['dashboard','funds','projects','contributions','refunds','transactions','report'];
 function cinemaDirection(fromTab,toTab){ let i=CINEMA_TAB_ORDER.indexOf(fromTab),j=CINEMA_TAB_ORDER.indexOf(toTab); if(i<0||j<0||j===i) return 1; return j>i?1:-1; }
 function workspaceEditorAllowed(){const s=window.pondoTeamState;return !s?.orgId||!!(s.uid===window.pondoCurrentUser?.uid&&s.memberConfirmed&&s.baselineReady&&!s.recoveryLocked&&['owner','disbursing','project-manager'].includes(s.role));}
+// Resolve the landing screen before revealing workspace totals. UI routing only, not authorization.
+let workspaceLandingScope=null;
+function syncWorkspaceLanding(){
+ const s=window.pondoTeamState||{};
+ const pending=!!(s.initialWorkspacePending||(s.orgId&&!s.role));
+ document.body.classList.toggle('workspace-landing-pending',pending);
+ const member=!!s.orgId&&s.role==='member';
+ document.body.classList.toggle('role-member',member);
+ const scope=JSON.stringify([s.uid,s.orgId,s.role]);
+ const changed=scope!==workspaceLandingScope;
+ workspaceLandingScope=scope;
+ if(member&&!pending&&(changed||(document.getElementById('tab-myaccount').style.display==='none'&&document.getElementById('tab-schoolfund').style.display==='none')))switchTab('myaccount');
+}
 function switchTab(tab){
   const role=window.pondoTeamState?.role, inTeam=!!window.pondoTeamState?.orgId;
   if(inTeam && role==='member' && !['myaccount','schoolfund'].includes(tab))return;
@@ -16023,7 +16047,7 @@ window.startTabGuard=(function(){
 // overwriting a team draft. Verify the same controlled offline shell and draft
 // immediately before leaving; failures do not clear or replace any records.
 const PONDO_RECOVERY_OFFLINE_INTENT='pondo-recovery-offline-intent-v1';
-const PONDO_RECOVERY_SHELL='pondo-v285';
+const PONDO_RECOVERY_SHELL='pondo-v289';
 let recoveryOfflineBusy=false;
 function recoveryOfflineExitStillSafe(exit){
  const s=window.pondoTeamState;
@@ -16035,7 +16059,7 @@ async function recoveryOfflineShellReady(){
  const version=await new Promise(resolve=>{const channel=new MessageChannel();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(value)};const timer=setTimeout(()=>finish(null),1500);channel.port1.onmessage=e=>finish(e.data?.version);try{worker.postMessage({type:'PONDO_GET_CACHE_VERSION'},[channel.port2])}catch(e){finish(null)}});
  if(version!==PONDO_RECOVERY_SHELL)return false;
  const cache=await caches.open(PONDO_RECOVERY_SHELL);
- for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=285&v=206','./account-statement-ui.js?shell=285&v=206','./member-account-ui.js?shell=285&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
+ for(const path of ['./index.html','./member-autocomplete.js?v=206','./identity-link-review.js?v=206','./refund-items.js?v=206','./offline-sync.js?v=206','./other-fund-handover-ui.js?v=206','./other-fund-handover.mjs?v=206','./account-statement.js?shell=289&v=206','./account-statement-ui.js?shell=289&v=206','./member-account-ui.js?shell=289&v=206','./member-payment-claims.mjs?v=206','./quick-actions.js?v=206','./workspace-role-history.mjs?v=206','./identity-links.mjs?v=206'])if(!await cache.match(new URL(path,location.href).href))return false;
  return true;
 }
 async function continueRecoveryOffline(){
@@ -16190,10 +16214,10 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 });
 </script>
 <script src="./other-fund-handover-ui.js?v=206"></script>
-<script src="./account-statement-ui.js?shell=285&v=206"></script>
-<script src="./payment-qr-image.js?shell=285&v=206"></script>
-<script src="./payment-wallet-ui.js?shell=285&v=206"></script>
-<script src="./member-account-ui.js?shell=285&v=206"></script>
+<script src="./account-statement-ui.js?shell=289&v=206"></script>
+<script src="./payment-qr-image.js?shell=289&v=206"></script>
+<script src="./payment-wallet-ui.js?shell=289&v=206"></script>
+<script src="./member-account-ui.js?shell=289&v=206"></script>
 <script src="./quick-actions.js?v=206"></script>
 <script>
 // PWA updates are offered explicitly: never reload an editing window merely
@@ -16476,7 +16500,7 @@ document.getElementById('guestSignInBtn').addEventListener('click',async()=>{
 })();
 </script>
 <script type="module">
-import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=285&v=206";
+import { createOrganizationDirectory, createPaymentChannels } from "./organization-firestore.mjs?shell=289&v=206";
 import { createWorkspaceApprovalTracker } from "./workspace-approval.mjs?v=206";
 import { recoverWorkspaceMemberships } from "./workspace-membership-recovery.mjs?v=206";
 // Firebase Authentication — gates access to the Pondo fund tracker.
@@ -16825,6 +16849,7 @@ function applyRoleUI() {
   document.body.classList.toggle('role-member', pondoTeamState.role==='member'&&!!pondoTeamState.orgId);
   document.body.classList.toggle('role-manager', ['owner','disbursing'].includes(pondoTeamState.role)&&!!pondoTeamState.orgId);
   window.pondoMemberAccount?.roleChanged();
+  syncWorkspaceLanding();
   if(window.renderRefundHistory)window.renderRefundHistory();
   if(window.memberRefundService)refreshMemberRefundWatch();
   if(window.otherHandoverService)refreshOtherHandoverWatch();
@@ -17701,6 +17726,7 @@ document.getElementById('identityLinkClose').onclick=closeIdentityLinkPanel;
 document.getElementById('identityLinkReview').onclick=async()=>{const scope=identityPanelScope;if(identityPanelBusy||!identityPanelCurrent(scope)){closeIdentityLinkPanel();return;}const selected=[...document.querySelectorAll('#identityLinkList input:checked')].map(e=>({type:e.dataset.sourceType,sourceId:e.dataset.sourceId,expectedUid:null,targetUid:scope.targetUid,name:e.nextElementSibling.querySelector('strong').textContent}));if(!selected.length){document.getElementById('identityLinkStatus').textContent='Select at least one record.';return;}if(selected.length>50){document.getElementById('identityLinkStatus').textContent='Select at most 50 records at a time.';return;}identityPanelBusy=true;document.getElementById('identityLinkReview').disabled=true;try{if(!await confirmAction('Link these records to '+scope.targetUid+'?\n\n'+selected.map(x=>x.name+' ('+x.sourceId+')').join('\n')+'\n\nEach link is saved separately with an audit entry. Financial records stay unchanged.'))return;if(identityPanelScope!==scope||!identityPanelCurrent(scope))throw Error('Workspace access changed.');let done=0;for(const x of selected){try{if(identityPanelScope!==scope||!identityPanelCurrent(scope))throw Error('Workspace access changed.');await window.pondoIdentityLinks.change(x);done++}catch(e){throw Error(done+' links confirmed. '+(e.message||'A change failed.')+' Refresh and review before retrying.')}}notify(done+' identity links confirmed.');}catch(e){notify(e.message||'Could not confirm changes.');}finally{identityPanelBusy=false;if(identityPanelScope===scope&&identityPanelCurrent(scope))openIdentityLinkPanel(scope.targetUid);else closeIdentityLinkPanel();}};
 
 function renderTeamPanel() {
+  syncWorkspaceLanding();
   window.pondoWallet?.refresh();
   window.pondoMemberSuggest?.refresh();
   window.pondoLinkReview?.render();
@@ -18437,6 +18463,8 @@ onAuthStateChanged(auth, (user) => {
   const headerAvatarImg = document.getElementById('headerAvatarImg');
   const headerAvatarInitial = document.getElementById('headerAvatarInitial');
   if (user) {
+    pondoTeamState.initialWorkspacePending=true;
+    syncWorkspaceLanding();
     authGate.style.display = 'none';
     pondoApp.inert = false;
     userChip.hidden = false;

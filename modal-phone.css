@@ -1,0 +1,44 @@
+/* Phone-only modal ergonomics. Desktop and printed documents are intentionally unchanged.
+   Explicit important declarations override legacy compact per-form control rules. */
+@media screen and (max-width: 800px), screen and (max-height: 500px) and (pointer: coarse) {
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) {
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: contain;
+    scroll-padding-block: 16px max(16px, env(safe-area-inset-bottom));
+  }
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) button:not(.switch),
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) .receipt-picker-button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) label:has(input:is([type="checkbox"], [type="radio"])) {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px !important;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  /* The enclosing associated label is the full switch target; keep its visual track compact. */
+  #settingsSheetPanel label:has(> button.switch) { min-height: 44px; cursor: pointer; }
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.receipt-picker-input),
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#fabSheetPanel, [role="dialog"], [role="alertdialog"]) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.receipt-picker-input) {
+    font-size: 16px !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    scroll-margin-block: 16px;
+  }
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) input[type="file"]:not(.receipt-picker-input) { width: 100%; }
+  :is(#pondoApp [role="dialog"], #pondoApp [role="alertdialog"], #quickShareDialog, #walletPayDialog, #authGate) :is(button, label, h2, h3) { overflow-wrap: anywhere; }
+  :is(#fabSheetPanel, #payableSheetPanel, #presentSheetPanel, #settingsSheetPanel, .team-dialog, .team-action-dialog, .statement-dialog, .contribution-form-dialog, .member-refund-dialog, .fund-settings-dialog, .other-payment-dialog, .about-dialog, .app-dialog, #offlineDemoDialog, #quickActionDialog, #quickShareDialog, #walletPayDialog, #authGate) {
+    scroll-padding-block: 16px max(16px, env(safe-area-inset-bottom));
+  }
+  :is(#pondoApp [role="dialog"], #quickShareDialog, #walletPayDialog, #authGate) :is(.sheet-footer, .record-form-actions, .other-payment-footer, .offline-demo-footer, .app-dialog-actions) {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
