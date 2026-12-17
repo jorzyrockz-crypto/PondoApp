@@ -61,7 +61,7 @@ export function createMemberPaymentClaims({db,api,getState,getUser=()=>({uid:get
    if(!linked.exists()||linked.data().targetUid!==uid||linked.data().sourceType!==(payload.obligationType==='deathAid'?'deathAidMember':'contributor')||linked.data().sourceId!==payload.contributorId)throw Error('The contributor link is not confirmed.');
    if(!server.exists())throw Error('Workspace snapshot unavailable.');
    const data=server.data(),person=(data.contributors||[]).find(x=>x.id===payload.contributorId),activity=(data.contributionActivities||[]).find(x=>x.id===payload.activityId);
-   if(payload.obligationType==='deathAid'){const d=deathClaimObligation(data,payload.activityId,payload.contributorId);if(payload.amountCents>d.balance)throw Error('Claim exceeds the remaining Death Aid balance.');}else if(!person||person.activityId!==payload.activityId||!activity||activity.deathAid||activity.fundraising||activity.archived)throw Error('This obligation is unavailable for a personal payment claim.');
+   if(payload.obligationType==='deathAid'){const d=deathClaimObligation(data,payload.activityId,payload.contributorId);if(d.a.deathAid.kind!=='medical'&&payload.amountCents>d.balance)throw Error('Claim exceeds the remaining Death Aid balance.');}else if(!person||person.activityId!==payload.activityId||!activity||activity.deathAid||activity.fundraising||activity.archived)throw Error('This obligation is unavailable for a personal payment claim.');
    if(saved?.exists())throw Error('Receipt ID is already used.');
    if(!member(org,uid))throw Error('Workspace or access changed.');
    tx.set(claim,{...payload,status:'pending',createdAt:serverTimestamp()});
@@ -97,7 +97,7 @@ export function createMemberPaymentClaims({db,api,getState,getUser=()=>({uid:get
    if(_syncRevision!==revision||stableJSON(data)!==baseline)throw Error('Team snapshot changed; refresh before reviewing.');
    if(decision==='confirmed'){
     if(r.obligationType==='deathAid'){
-     const d=deathClaimObligation(data,r.activityId,r.contributorId);if(!link.exists()||link.data().targetUid!==r.uid||link.data().sourceType!=='deathAidMember'||link.data().sourceId!==r.contributorId||r.amountCents>d.balance)throw Error('Death Aid link or balance changed.');
+     const d=deathClaimObligation(data,r.activityId,r.contributorId);if(!link.exists()||link.data().targetUid!==r.uid||link.data().sourceType!=='deathAidMember'||link.data().sourceId!==r.contributorId||d.a.deathAid.kind!=='medical'&&r.amountCents>d.balance)throw Error('Death Aid link or balance changed.');
      if(!Array.isArray(data.auditLog)||data.auditLog.some(x=>x.id==='member-payment-'+id)||(d.a.deathAid.payments||[]).some(p=>p.id===id))throw Error('Claim conflicts with an existing record.');
      const by={uid,name:actorName||'Approver'},payment={id,memberId:r.contributorId,name:d.person.name,position:d.person.position||'',expectedAmount:d.expected/100,amount:r.amountCents/100,date:r.paymentDate,method:r.channel,collectedBy:actorName||'Approver',source:'personal',reference:r.reference,...(r.receiptDigest?{memberPaymentReceiptDigest:r.receiptDigest}:{}),createdBy:by};
      const activities=data.contributionActivities.map(a=>a.id===d.a.id?{...a,deathAid:{...a.deathAid,payments:[...a.deathAid.payments,payment]}}:a),entry={id:'member-payment-'+id,action:'confirm member Death Aid payment claim',timestamp:new Date().toISOString(),reason:'Confirmed member submission',record:{id,memberId:r.contributorId,description:d.a.title,amount:r.amountCents/100,claimantUid:r.uid},by};

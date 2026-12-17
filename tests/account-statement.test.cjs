@@ -22,7 +22,7 @@ test('unified ledger sorts periods then activity and preserves compact multi-pay
 });
 test('unified Death Aid status separates payment and custody, keeps zero placeholders unpaid and totals per drive',()=>{
  const r={contributions:[],death:[],deathObligations:[{activityId:'d1',title:'One',expected:5000,paid:0,outstanding:5000,payments:[{id:'1',amount:0}]},{activityId:'d2',title:'Two',expected:5000,paid:2000,outstanding:3000,payments:[{id:'2',amount:20}]},{activityId:'d3',title:'Three',expected:5000,paid:5000,outstanding:0,payments:[{id:'3',amount:50}]},{activityId:'d4',title:'Four',expected:5000,paid:5000,outstanding:0,payments:[{id:'4',amount:50,remittance:{date:'2026-01-01'}}]}]};
- const l=S.unifiedLedger(r);assert.deepEqual(l.death.map(d=>d.status),['For Payment','Partial','Paid · Awaiting handover','Paid · Handed over']);assert.deepEqual(l.deathTotals,{expected:20000,paid:12000,balance:8000});
+ const l=S.unifiedLedger(r);assert.deepEqual(l.death.map(d=>d.status),['For Payment','Partial','Paid · Awaiting remittance','Paid · Remitted']);assert.deepEqual(l.deathTotals,{expected:20000,paid:12000,balance:8000});
 });
 test('unified fallback retains standalone selected payments and unknown balances remain unavailable',()=>{
  const l=S.unifiedLedger({contributions:[{id:'c',title:'Unknown',expected:null,paid:0,balance:null,payments:[{id:'known'}]}],contributionPayments:[{id:'known'},{id:'standalone',amount:500}],death:[{id:'orphan',activityId:'missing',amount:100}]});assert.deepEqual(l.unmatchedContributions.map(p=>p.id),['standalone']);assert.equal(l.unmatchedDeath.length,1);assert.equal(l.contributionTotals.expected,null);assert.equal(l.contributionTotals.balance,null);assert.equal(l.contributions[0].status,'Review needed');
