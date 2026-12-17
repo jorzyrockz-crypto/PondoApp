@@ -15418,7 +15418,7 @@ function moveSlide(i,dir){ let arr=appSettings.presentation.slideOrder; let j=i+
      {id:sid('death-personal-2'),memberId:sid('death-member-1'),name:'Maria Santos',position:'Teacher',amount:50,date:d('03-15'),method:'Cash',collectedBy:'Ana Reyes',source:'personal',sampleData:true},
      {id:deathFundPayment,memberId:sid('death-member-2'),name:'Joel Cruz',position:'Teacher',amount:100,date:d('03-16'),method:'Fund payment',collectedBy:'Ana Reyes',source:'fund',fundId:f1,txId:sid('tx-death-fund'),sampleData:true}
    ]}});
-   txs.push({id:sid('tx-death-fund'),date:d('03-16'),fundId:f1,type:'OUT',category:aidLabel(a),description:'Death Aid: Elena Santos — Joel Cruz',amount:100,payee:'Joel Cruz',method:'Fund payment',deathAidPaymentId:deathFundPayment,deathAidActivityId:death,sampleData:true});
+   txs.push({id:sid('tx-death-fund'),date:d('03-16'),fundId:f1,type:'OUT',category:'Death Aid',description:'Death Aid: Elena Santos — Joel Cruz',amount:100,payee:'Joel Cruz',method:'Fund payment',deathAidPaymentId:deathFundPayment,deathAidActivityId:death,sampleData:true});
    // Two or more fictional examples for every record-creating workflow.
    // Server-only approvals, member requests and handovers are not fabricated.
    const fundraising2=sid('activity-fundraising-2'),monthly2=sid('activity-monthly-2'),death2=sid('activity-death-2');
