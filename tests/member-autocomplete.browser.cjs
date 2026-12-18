@@ -21,5 +21,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
  await page.evaluate(()=>{const p=contributors.find(x=>x.activityId==='a2');window.pondoIdentityLinks.read=async()=>[{sourceType:'contributor',sourceId:p.id,targetUid:'someone-else'}];openContributionForm('person-edit','a2',p.id)});await field.fill('Alice');await field.press('ArrowDown');await field.press('Enter');await page.locator('#contributionForm button[type=submit]').click();await page.waitForFunction(()=>pondoLinkReview.read({actor:'actor',orgId:'team'}).some(x=>x.name==='Alice Cruz'));assert.equal(await page.evaluate(()=>changes.length),3);assert.match(await page.locator('#identityReviewNotice').textContent(),/link not confirmed/);
  // A failed auto-link keeps the reminder and flags it for manual review.
  await page.evaluate(()=>{window.pondoIdentityLinks={read:async()=>[],change:async()=>{throw Error('link rejected')},verify:async()=>false};contributionActivities.push({id:'a3',title:'Third',amount:10});closeDetails();closeContributionForm();openContributionForm('person','a3')});await field.fill('Ben');await field.press('ArrowDown');await field.press('Enter');await page.locator('#contributionForm button[type=submit]').click();await page.waitForFunction(()=>pondoLinkReview.read({actor:'actor',orgId:'team'}).some(x=>x.autoFailed===true));assert.match(await page.locator('#identityReviewNotice').textContent(),/could not link automatically/);
+ // A busy-workspace refusal keeps a picked link retryable; the settle retry links it silently.
+ await page.evaluate(()=>{localStorage.removeItem('pondo_identity_review_v1:actor:team');window.busyCalls=0;window.pondoIdentityLinks={read:async()=>[],change:async x=>{busyCalls++;if(busyCalls===1)throw Error('Connect and confirm a clean workspace before managing identity links.');changes.push(x)},verify:async()=>false};contributionActivities.push({id:'a5',title:'Fifth',amount:10});closeDetails();closeContributionForm();openContributionForm('person','a5')});
+ await field.fill('Ben');await field.press('ArrowDown');await field.press('Enter');await page.locator('#contributionForm button[type=submit]').click();
+ await page.waitForFunction(()=>busyCalls===1&&pondoLinkReview.read({actor:'actor',orgId:'team'}).length===1);
+ const deferred=await page.evaluate(()=>pondoLinkReview.read({actor:'actor',orgId:'team'})[0]);
+ assert.equal(deferred.autoFailed,undefined);assert.match(await page.locator('#identityReviewNotice').textContent(),/link not confirmed/);assert.doesNotMatch(await page.locator('#identityReviewNotice').textContent(),/could not link automatically/);
+ assert.equal(await page.evaluate(()=>changes.length),3); // the busy refusal never wrote a link
+ await page.evaluate(()=>pondoLinkReview.retryPending());
+ await page.waitForFunction(()=>pondoLinkReview.read({actor:'actor',orgId:'team'}).length===0);
+ assert.equal(await page.evaluate(()=>changes.length),4); // exactly one settle retry, zero stray links
+ assert.equal(await page.evaluate(()=>changes[3].targetUid),'u3');
+ assert.equal(await page.evaluate(()=>changes[3].sourceId===contributors.find(x=>x.activityId==='a5').id),true);
+ assert.equal(await page.locator('#identityReviewNotice').isHidden(),true);
  assert.deepEqual(errors,[]);console.log('Member suggestions, explicit selection, bulk lines, offline reminders, workspace isolation and Death Aid link passed.');
  }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

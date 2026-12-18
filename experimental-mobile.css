@@ -98,3 +98,9 @@
     padding:var(--preview-card-padding,12px)!important;border-radius:16px!important;
   }
 }
+
+/* Consistency: the More button meets the 44px touch target in every theme,
+   without the inventory scope, so base-theme phones are measured identically. */
+@media(pointer:coarse) {
+  #headerMoreBtn { min-height:44px!important; min-width:44px!important; }
+}

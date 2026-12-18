@@ -337,6 +337,37 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // Directory corrections are display metadata. Corrections and their
+      // immutable history commit together; history is append-only.
+      match /directory/{uid} {
+        function manager() { return isMember(orgId) && roleIn(orgId) in ['owner','disbursing']; }
+        function eventPath() { return /databases/$(database)/documents/organizations/$(orgId)/memberProfileHistory/$(request.resource.data.lastEventId); }
+        allow get, list: if isMember(orgId);
+        allow create, update: if (manager() || (isMember(orgId) && uid() == uid))
+          && request.resource.data.uid == uid
+          && request.resource.data.keys().hasOnly(['uid','directoryName','position','updatedAt','lastEventId'])
+          && request.resource.data.keys().hasAll(['uid','directoryName','position','updatedAt','lastEventId'])
+          && request.resource.data.directoryName is string && request.resource.data.directoryName.size() <= 160
+          && request.resource.data.position is string && request.resource.data.position.size() <= 160
+          && request.resource.data.updatedBy == null
+          && request.resource.data.updatedAt == request.time
+          && !exists(eventPath()) && existsAfter(eventPath())
+          && getAfter(eventPath()).data.uid == uid && getAfter(eventPath()).data.by == uid();
+        allow delete: if false;
+      }
+      match /memberProfileHistory/{eventId} {
+        function manager() { return isMember(orgId) && roleIn(orgId) in ['owner','disbursing']; }
+        function directoryPath() { return /databases/$(database)/documents/organizations/$(orgId)/directory/$(request.resource.data.uid); }
+        allow read: if manager();
+        allow create: if (manager() || (isMember(orgId) && request.resource.data.uid == uid()))
+          && request.resource.data.keys().hasOnly(['kind','uid','directoryName','position','reason','by','at'])
+          && request.resource.data.keys().hasAll(['kind','uid','directoryName','position','reason','by','at'])
+          && request.resource.data.kind == 'correction' && request.resource.data.by == uid()
+          && request.resource.data.at == request.time
+          && existsAfter(directoryPath()) && getAfter(directoryPath()).data.lastEventId == eventId;
+        allow update, delete: if false;
+      }
+
       match /roleHistory/{eventId} {
         allow get: if isMember(orgId);
         allow list: if isMember(orgId) && request.query.limit != null && request.query.limit <= 101;
