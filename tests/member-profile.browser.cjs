@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   await page.route('https://www.gstatic.com/**',r=>r.abort());await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.locator('#authOfflineBtn').click();await page.waitForFunction(()=>window.trackerReady);
   await page.evaluate(()=>{if(typeof closePondoAbout==='function')closePondoAbout();
    window.pondoCurrentUser={uid:'owner'};window.pondoTeamState={orgId:'team',uid:'owner',role:'owner',memberConfirmed:true,baselineReady:true,online:true,members:[{uid:'u1',displayName:'Alice Cruz',email:'alice@example.test',role:'member',photoURL:'data:image/gif;base64,R0lGODlhAQABAAAAACw='},{uid:'u2',displayName:'Ben Santos',email:'ben@example.test',role:'reviewer'}]};
-   window.savedProfiles=[];window.pondoMemberDirectoryProfile={read:async()=>[{uid:'u1',directoryName:'Alicia Cruz-Reyes',position:'Treasurer'}],save:async x=>{savedProfiles.push(x);return x}};
+   window.savedProfiles=[];window.__profiles=[{uid:'u1',directoryName:'Alicia Cruz-Reyes',position:'Treasurer'}];window.pondoMemberDirectoryProfile={read:async()=>window.__profiles.slice(),watch:cb=>{window.__profileWatch=cb;return ()=>{}},save:async x=>{savedProfiles.push(x);return x}};
    window.pondoIdentityLinks={read:async()=>[{sourceType:'contributor',sourceId:'cp1',targetUid:'u1'},{sourceType:'deathAidMember',sourceId:'dm1',targetUid:'u1'},{sourceType:'deathAidMember',sourceId:'dm2',targetUid:'u1'},{sourceType:'deathAidMember',sourceId:'dm2',targetUid:'u2'}],change:async()=>{},verify:async()=>true};
    contributionActivities=[{id:'ca1',title:'Dues',amount:10},{id:'death',title:'Death Aid: Subject',amount:0,deathAid:{version:1,subject:'Subject',details:'',date:'',suggested:0,payments:[{id:'dp1',memberId:'dm1',name:'Alice Cruz',position:'',amount:100,date:'2026-02-01',source:'personal'},{id:'dp2',memberId:'dm2',name:'Ben Santos',position:'',amount:0,date:'',source:'personal'}]}}];
    contributors=[{id:'cp1',activityId:'ca1',name:'Alice Cruz',expected:10},{id:'cp2',activityId:'ca1',name:'Ben Santos',expected:10}];
@@ -44,6 +44,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   // Historical ledger and print names are unchanged by directory corrections.
   const ledger=await page.evaluate(()=>({contributor:currentSnapshot().contributors.find(x=>x.id==='cp1').name,receivedBy:currentSnapshot().contributionPayments[0].receivedBy,deathName:currentSnapshot().contributionActivities.find(x=>x.id==='death').deathAid.payments[0].name}));
   assert.deepEqual(ledger,{contributor:'Alice Cruz',receivedBy:'Ben Santos',deathName:'Alice Cruz'});
+  // Live directory refresh: a corrected name reaches every label without a reload.
+  await page.evaluate(()=>{pondoTeamState.role='owner';if(!window.__profileWatch)throw Error('directory watch not established');window.__renderAllCalls=0;const orig=window.renderAll;window.renderAll=function(){__renderAllCalls++;return orig.apply(this,arguments)}});
+  await page.evaluate(()=>pondoMemberProfileRefresh());
+  await page.evaluate(()=>{window.__profiles=[{uid:'u1',directoryName:'Dr. Alicia Reyes',position:'Treasurer'}];window.__profileWatch(window.__profiles.slice())});
+  await page.waitForFunction(()=>window.pondoMemberDisplayName('u1')==='Dr. Alicia Reyes');
+  assert.match(await page.evaluate(()=>[...document.querySelectorAll('.member-profile-chip')].map(n=>n.textContent).join('|')),/Dr\. Alicia Reyes/,'linked table chips update from the live stream');
+  assert.equal(await page.evaluate(()=>__renderAllCalls>=1),true,'account labels re-render on live directory changes');
   assert.deepEqual(errors,[]);
   console.log('Linked profile photo/name/position, paid action removal, correction payload, reviewer guard and unchanged ledger passed.');
  }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

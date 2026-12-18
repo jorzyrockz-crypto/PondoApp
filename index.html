@@ -7006,7 +7006,7 @@ body.dark-mode #tab-funds #fundsList .source-card-stats > div { background: #132
 #settings-data .offline-transfer-card h3{margin:0;font-size:16px}#settings-data .offline-transfer-card p{margin:0;font-size:12px;line-height:1.5;color:var(--ink2)}
 #settings-data #offlineTransferReview[hidden]{display:none}#settings-data #offlineTransferReview{display:grid;gap:10px;min-width:0}
 #settings-data .offline-transfer-destination{font-weight:800;color:var(--ink)!important}#offlineTransferRows{display:grid;gap:8px;max-height:480px;overflow:auto;min-width:0}
-.offline-transfer-row{padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}.offline-transfer-row summary{cursor:pointer;overflow-wrap:anywhere;font-weight:700;font-size:12px}.offline-transfer-row pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font:11px/1.5 monospace}.offline-transfer-row select{width:100%;margin-top:8px}.offline-transfer-row a{display:block;overflow-wrap:anywhere;font-size:12px}.offline-transfer-actions{display:flex;gap:8px;flex-wrap:wrap}.offline-transfer-actions .btn{height:auto;min-height:44px}
+.offline-transfer-row{padding:10px;border:1px solid var(--line);border-radius:10px;min-width:0}.offline-transfer-row summary{cursor:pointer;overflow-wrap:anywhere;font-weight:700;font-size:12px}.offline-transfer-compare{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0;table-layout:fixed}.offline-transfer-compare th,.offline-transfer-compare td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.offline-transfer-compare tr>th:first-child{width:22%}.offline-transfer-compare tr.offline-transfer-diff th,.offline-transfer-compare tr.offline-transfer-diff td{background:rgba(217,119,6,.14)}.offline-transfer-summary-line{font-size:11px;color:var(--ink2);margin:4px 0}.offline-transfer-row-head{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.offline-transfer-row-head>strong{font-size:12px;overflow-wrap:anywhere}.offline-transfer-row-head .offline-transfer-summary-line{grid-column:1/-1;margin:0}.offline-transfer-view{min-height:36px!important;font-size:11px;padding:6px 12px}.offline-transfer-raw>summary{cursor:pointer;font-size:11px;color:var(--ink2)}.offline-transfer-row pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font:11px/1.5 monospace}.offline-transfer-row select{width:100%;margin-top:8px}.offline-transfer-row a{display:block;overflow-wrap:anywhere;font-size:12px}.offline-transfer-actions{display:flex;gap:8px;flex-wrap:wrap}.offline-transfer-actions .btn{height:auto;min-height:44px}
 #settings-data .sample-data-card { display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px;border:1px solid #cfd9f3;border-radius:18px;background:linear-gradient(135deg,#f7f5ff,#eef6ff); }
 #settings-data .sample-data-head {display:flex;align-items:flex-start;gap:13px;min-width:0}
 #settings-data .sample-data-head > div {min-width:0}
@@ -11590,10 +11590,11 @@ function createdByBadge(record){
   const stamp=record&&record.createdBy; if(!stamp||!stamp.name) return '';
   const members=(window.pondoTeamState&&window.pondoTeamState.members)||[];
   const photoURL=stamp.photoURL||(members.find(m=>m.uid===stamp.uid)||{}).photoURL||null;
-  const initial=(stamp.name||'?').trim().charAt(0).toUpperCase();
+  const shown=(stamp.uid&&(window.pondoMemberProfileFor?.(stamp.uid)||{}).directoryName)||(members.find(m=>m.uid===stamp.uid)||{}).displayName||stamp.name;
+  const initial=(shown||'?').trim().charAt(0).toUpperCase();
   const clay=clayAvatarPath((members.find(m=>m.uid===stamp.uid)||{}).clayAvatar);
   const avatar=photoURL||clay?'<img class="created-by-avatar" src="'+escapeText(photoURL||clay)+'" alt="">':'<span class="created-by-avatar created-by-avatar-initial">'+escapeText(initial)+'</span>';
-  return '<span class="created-by-badge">'+avatar+'<span class="created-by-name">Added by '+escapeText(stamp.name)+'</span></span>';
+  return '<span class="created-by-badge">'+avatar+'<span class="created-by-name">Added by '+escapeText(shown||stamp.name)+'</span></span>';
 }
 function renderTeammateSuggestions(){ const dl=document.getElementById('teammateNameSuggestions'); if(!dl)return; dl.innerHTML=''; const seen=new Set(); teammateNames().forEach(name=>{ const key=name.trim().toLowerCase(); if(!key||seen.has(key))return; seen.add(key); const o=document.createElement('option'); o.value=name; dl.appendChild(o); }); }
 window.renderTeammateSuggestions=renderTeammateSuggestions;
@@ -11624,7 +11625,7 @@ function profileBoxHtml(closeFn){
  const state=window.pondoTeamState||{orgId:null},labels=window.ROLE_LABELS||{};
  const selected=window.clayAvatarChoice?.(user.uid);
  const src=(selected&&selected!=='account'?window.clayAvatarPath?.(selected):null)||user.photoURL||'./assets/clay-profile-avatar.png';
- const name=escapeTeamText(user.displayName||user.email||'Your account');
+ const name=escapeTeamText((window.pondoMemberDisplayName?.(user.uid,user.displayName||user.email||'Your account'))||user.displayName||user.email||'Your account');
  const position=escapeTeamText(state.orgId?(labels[state.role]||state.role||'Member'):'Personal account');
  return '<button type="button" class="header-menu-item avatar-menu-user profile-menu-box" onclick="'+closeFn+'();openProfilePhotoModal()"><img src="'+escapeTeamText(src)+'" alt=""><span class="avatar-menu-user-text"><span class="avatar-menu-name">'+name+'</span><span class="avatar-menu-position">'+position+'</span></span><span class="action-arrow" aria-hidden="true">'+workspaceIcons['arrow-right']+'</span></button>';
 }
@@ -15565,10 +15566,59 @@ function offlineTransferReady(){
 }
 async function readOfflineTransferSource(){const store=await TransactionalFundStore.open('fund-tracker-offline-guest-v1');try{return await store.load();}finally{store.close();}}
 function closeOfflineTransfer(){if(offlineTransfer?.busy)return;offlineTransferGeneration++;offlineTransfer=null;document.getElementById('offlineTransferReview').hidden=true;document.getElementById('offlineTransferRows').replaceChildren();document.getElementById('offlineTransferOpen').focus();}
+const offlineTransferFieldLabels={id:'Record ID',uid:'Member UID',name:'Name',title:'Title',label:'Label',description:'Details',details:'Details',reason:'Reason',action:'Action',type:'Type',kind:'Kind',status:'Status',subject:'Subject',position:'Position',role:'Role',email:'Email',by:'By',at:'At',timestamp:'When',createdAt:'Created',updatedAt:'Updated',date:'Date',dateReceived:'Date received',dueDate:'Due date',invoiceDate:'Invoice date',paymentDate:'Payment date',expiresAt:'Expires',amount:'Amount',initialAmount:'Initial amount',expected:'Expected',paid:'Paid',suggested:'Suggested',total:'Total',fundId:'Fund',fundName:'Fund',activityId:'Activity',contributorId:'Contributor',memberId:'Member',projectId:'Project',payableId:'Refund / payable',receivedBy:'Received by',method:'Method',channel:'Channel',reference:'Reference',source:'Source',supplier:'Supplier',reimburseTo:'Reimburse to',receiptNo:'Receipt no.',provider:'Provider',accountName:'Account name',accountNumber:'Account number',instructions:'Instructions',maxUses:'Max uses',usedCount:'Used count',revoked:'Revoked',oldRole:'Previous role',newRole:'New role',actorUid:'Actor',memberUid:'Member',previousUid:'Previously linked',targetUid:'Linked account',sourceType:'Link type',sourceId:'Linked record',linkedTransaction:'Linked transaction',purpose:'Purpose',monthly:'Monthly',fundraising:'Fundraising',archived:'Archived',record:'Record'};
+const offlineTransferMoneyFields=new Set(['amount','initialAmount','expected','paid','suggested','total']);
+function offlineTransferValueText(key,value){
+ if(value===null||value===undefined||value==='')return '—';
+ if(typeof value==='boolean')return value?'Yes':'No';
+ if(offlineTransferMoneyFields.has(key)&&typeof value==='number')return fmt(value/100);
+ if(Array.isArray(value))return value.length?value.length+' item(s)':'—';
+ if(value&&typeof value==='object'){const name=value.name||value.title||value.label;if(name)return String(name)+(value.uid?' · '+value.uid:'');try{return JSON.stringify(value)}catch(e){return '[unavailable]'}}
+ return String(value);
+}
+function offlineTransferBrief(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return value===null||value===undefined||value===''?'':String(value);
+ const bits=[],name=value.title||value.name||value.subject||value.label||value.description||value.reason;
+ if(name)bits.push(String(name));if(value.action)bits.push(String(value.action));
+ for(const k of ['amount','expected','paid','initialAmount'])if(typeof value[k]==='number')bits.push(offlineTransferValueText(k,value[k]));
+ for(const k of ['date','timestamp','dueDate','paymentDate','createdAt'])if(value[k])bits.push(String(value[k]).slice(0,10));
+ return bits.slice(0,4).join(' · ');
+}
+function offlineTransferFieldTable(value,container){
+ if(!value||typeof value!=='object'||Array.isArray(value))return;
+ const table=document.createElement('table');table.className='offline-transfer-compare';
+ const keys=Object.keys(value).filter(k=>k!=='id'&&k!=='receiptImage'&&k!=='logoData').sort((a,b)=>String(offlineTransferFieldLabels[a]||a).localeCompare(String(offlineTransferFieldLabels[b]||b)));
+ for(const k of keys){const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=offlineTransferFieldLabels[k]||k;td.textContent=offlineTransferValueText(k,value[k]);tr.append(th,td);table.appendChild(tr)}
+ if(keys.length)container.appendChild(table);
+}
+function offlineTransferCompareTable(offline,destination,container,destinationLabel,offlineLabel){
+ const a=destination&&typeof destination==='object'&&!Array.isArray(destination)?destination:{},b=offline&&typeof offline==='object'&&!Array.isArray(offline)?offline:{};
+ const differs=k=>JSON.stringify(a[k])!==JSON.stringify(b[k]);
+ const keys=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>k!=='receiptImage'&&k!=='logoData').sort((x,y)=>(differs(x)?0:1)-(differs(y)?0:1)||String(offlineTransferFieldLabels[x]||x).localeCompare(String(offlineTransferFieldLabels[y]||y)));
+ const diff=keys.filter(differs).length;
+ const note=document.createElement('p');note.className='offline-transfer-summary-line';note.textContent=diff?(diff+' field(s) differ between the versions — highlighted below.'):'Both versions are identical.';
+ const table=document.createElement('table');table.className='offline-transfer-compare';
+ const head=document.createElement('tr');for(const t of ['Field',destinationLabel,offlineLabel]){const th=document.createElement('th');th.textContent=t;head.appendChild(th)}table.appendChild(head);
+ for(const k of keys){const tr=document.createElement('tr');if(differs(k))tr.className='offline-transfer-diff';const th=document.createElement('th');th.textContent=offlineTransferFieldLabels[k]||k;tr.appendChild(th);for(const v of [a[k],b[k]]){const td=document.createElement('td');td.textContent=offlineTransferValueText(k,v);tr.appendChild(td)}table.appendChild(tr)}
+ container.append(note,table);
+ const raw=document.createElement('details');raw.className='offline-transfer-raw';const rs=document.createElement('summary');rs.textContent='Raw record data';raw.appendChild(rs);
+ for(const [labelText,v] of [[destinationLabel,a],[offlineLabel,b]]){const h=document.createElement('strong');h.textContent=labelText;raw.appendChild(h);const pre=document.createElement('pre');pre.textContent=JSON.stringify(v,offlineTransferImageReplacer(),2);raw.appendChild(pre)}
+ container.appendChild(raw);
+}
+function offlineTransferImageReplacer(){const attachments=[];const fn=(k,v)=>{if((k==='receiptImage'||k==='logoData')&&typeof v==='string'&&v.startsWith('data:')){attachments.push(v);return '[Local image '+attachments.length+': see image below]';}return v};fn.attachments=attachments;return fn}
 function offlineTransferSafeDetails(value,container){
- const attachments=[];let json=JSON.stringify(value,(k,v)=>{if((k==='receiptImage'||k==='logoData')&&typeof v==='string'&&v.startsWith('data:')){attachments.push(v);return '[Local image '+attachments.length+': see image below]';}return v;},2);
- const pre=document.createElement('pre');pre.textContent=json;container.appendChild(pre);
- attachments.forEach((data,i)=>{if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(data)&&data.length<=3000000){const image=document.createElement('img');image.src=data;image.alt='Local image '+(i+1);image.style.cssText='display:block;max-width:100%;height:auto';container.appendChild(image);}else{const note=document.createElement('p');note.textContent='Local image '+(i+1)+' cannot be displayed here.';container.appendChild(note);}});
+ const brief=offlineTransferBrief(value);if(brief){const line=document.createElement('p');line.className='offline-transfer-summary-line';line.textContent=brief;container.appendChild(line)}
+ offlineTransferFieldTable(value,container);
+ const replacer=offlineTransferImageReplacer(),json=JSON.stringify(value,replacer,2);
+ const raw=document.createElement('details');raw.className='offline-transfer-raw';const rs=document.createElement('summary');rs.textContent='Raw record data';raw.appendChild(rs);
+ const pre=document.createElement('pre');pre.textContent=json;raw.appendChild(pre);container.appendChild(raw);
+ replacer.attachments.forEach((data,i)=>{if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(data)&&data.length<=3000000){const image=document.createElement('img');image.src=data;image.alt='Local image '+(i+1);image.style.cssText='display:block;max-width:100%;height:auto';container.appendChild(image);}else{const note=document.createElement('p');note.textContent='Local image '+(i+1)+' cannot be displayed here.';container.appendChild(note);}});
+}
+function offlineTransferOpenRecordDetails(kind,title,sub,conflict,offline,destination,destinationLabel,offlineLabel){
+ openDetails(kind,title,sub,'');
+ const body=document.getElementById('detailBody');
+ if(conflict)offlineTransferCompareTable(offline,destination,body,destinationLabel,offlineLabel);
+ else offlineTransferSafeDetails(offline,body);
 }
 function offlineTransferHasSharedRef(value){
  if(!value||typeof value!=='object')return false;
@@ -15590,8 +15640,8 @@ function updateOfflineTransferPlan(){
 function renderOfflineTransferRows(m){
  const rows=document.getElementById('offlineTransferRows');rows.replaceChildren();const initial=PondoOfflineSync.plan(m.target,m.source,m.choices);
  const addRow=(entry,isConflict)=>{
-  const box=document.createElement('div');box.className='offline-transfer-row';const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=(isConflict?'Conflict: ':'Add: ')+(offlineTransferLabels[entry.field]||entry.field)+' · '+entry.id;details.appendChild(summary);
-  if(isConflict){const title=document.createElement('strong');title.textContent='Current workspace';details.appendChild(title);offlineTransferSafeDetails(entry.destination,details);const next=document.createElement('strong');next.textContent='Offline tracker';details.appendChild(next);offlineTransferSafeDetails(entry.offline,details);}else offlineTransferSafeDetails(entry.offline,details);box.appendChild(details);
+  const box=document.createElement('div');box.className='offline-transfer-row';const head=document.createElement('div');head.className='offline-transfer-row-head';const title=document.createElement('strong'),brief=offlineTransferBrief(entry.offline);title.textContent=(isConflict?'Conflict: ':'Add: ')+(offlineTransferLabels[entry.field]||entry.field)+' · '+entry.id;const line=document.createElement('p');line.className='offline-transfer-summary-line';const destBrief=isConflict?offlineTransferBrief(entry.destination):'';line.textContent=brief&&destBrief?brief+' vs '+destBrief:(brief||destBrief);const view=document.createElement('button');view.type='button';view.className='btn btn-light offline-transfer-view';view.textContent='View details';view.onclick=()=>offlineTransferOpenRecordDetails('Record details',title.textContent,line.textContent,isConflict,entry.offline,entry.destination,'Current workspace','Offline tracker');head.append(title,view,line);box.appendChild(head);
+
   if(isConflict){const select=document.createElement('select');select.setAttribute('aria-label','Choose version for '+(offlineTransferLabels[entry.field]||entry.field)+' '+entry.id);for(const [value,label] of [['','Choose which version to keep'],['destination','Keep current workspace version'],['offline','Use offline version']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.appendChild(o);}select.value=m.choices[entry.key]||'';select.onchange=()=>{m.choices[entry.key]=select.value;updateOfflineTransferPlan();};box.appendChild(select);}
   rows.appendChild(box);
  };
@@ -15644,9 +15694,8 @@ function updateTeamDraftReview(){
 }
 function renderTeamDraftReview(m){
  const rows=document.getElementById('teamDraftReviewRows');rows.replaceChildren();const p=window.pondoTeamDraftReconcile.plan(m.review.target,m.review.draft,m.choices);
- const add=(entry,conflict)=>{const box=document.createElement('div');box.className='offline-transfer-row';const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=(conflict?'Conflict: ':'Draft-only: ')+(offlineTransferLabels[entry.field]||entry.field)+' · '+entry.id;details.appendChild(summary);
-  if(conflict){const label=document.createElement('strong');label.textContent='Current team copy';details.appendChild(label);offlineTransferSafeDetails(entry.destination,details);}
-  const label=document.createElement('strong');label.textContent='Saved team draft';details.appendChild(label);offlineTransferSafeDetails(entry.offline,details);box.appendChild(details);
+ const add=(entry,conflict)=>{const box=document.createElement('div');box.className='offline-transfer-row';const head=document.createElement('div');head.className='offline-transfer-row-head';const title=document.createElement('strong'),brief=offlineTransferBrief(entry.offline);title.textContent=(conflict?'Conflict: ':'Draft-only: ')+(offlineTransferLabels[entry.field]||entry.field)+' · '+entry.id;const line=document.createElement('p');line.className='offline-transfer-summary-line';const destBrief=conflict?offlineTransferBrief(entry.destination):'';line.textContent=brief&&destBrief?brief+' vs '+destBrief:(brief||destBrief);const view=document.createElement('button');view.type='button';view.className='btn btn-light offline-transfer-view';view.textContent='View details';view.onclick=()=>offlineTransferOpenRecordDetails('Reconciliation details',title.textContent,line.textContent,conflict,entry.offline,entry.destination,'Current team copy','Saved team draft');head.append(title,view,line);box.appendChild(head);
+
   const select=document.createElement('select'),key=JSON.stringify([entry.field,entry.id]);select.setAttribute('aria-label','Choose action for '+(offlineTransferLabels[entry.field]||entry.field)+' '+entry.id);const options=conflict?[['','Choose a version'],['destination','Keep current team version'],['offline','Use saved draft version']]:[['','Choose whether to add'],['add','Add draft record'],['skip','Skip draft record']];for(const [v,t] of options){const option=document.createElement('option');option.value=v;option.textContent=t;select.appendChild(option)}select.value=m.choices[key]||'';select.onchange=()=>{m.choices[key]=select.value;updateTeamDraftReview();};box.appendChild(select);rows.appendChild(box);
  };
  p.additions.forEach(x=>add(x,false));p.conflicts.forEach(x=>add(x,true));updateTeamDraftReview();
@@ -16811,7 +16860,7 @@ async function loadWorkspaceRoleHistory(){
  const key=roleHistoryKey(),ticket=++roleHistoryGeneration;list.replaceChildren();status.textContent='Checking workspace history online…';
  try{const result=await workspaceRoleHistory.readRecent();if(ticket!==roleHistoryGeneration||key!==roleHistoryKey()||!panel.open)return;
   const labels={owner:'Owner',disbursing:'Administrative Officer / Disbursing Officer','project-manager':'Project Manager',reviewer:'Viewer / Reviewer'};
-  const name=uid=>{const m=pondoTeamState.members.find(x=>x.uid===uid);return m?.displayName||m?.email||uid||'Unknown member';};
+  const name=uid=>{const m=pondoTeamState.members.find(x=>x.uid===uid);return (window.pondoMemberDisplayName?.(uid,uid||'Unknown member'))||m?.displayName||m?.email||uid||'Unknown member';};
   for(const item of result.items){const row=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');row.className='team-role-history-entry';title.textContent=name(item.memberUid)+': '+(labels[item.oldRole]||item.oldRole)+' → '+(labels[item.newRole]||item.newRole);let date='Date unavailable';try{if(item.createdAt?.toDate)date=item.createdAt.toDate().toLocaleString()}catch(e){}detail.textContent='Changed by '+name(item.actorUid)+' · '+date;row.append(title,detail);list.appendChild(row);}
   status.textContent=result.items.length?(result.more?'Showing the latest 100 role changes.':'Showing '+result.items.length+' recorded role change'+(result.items.length===1?'':'s')+'.'):'No role changes recorded since this feature was added.';
  }catch(e){if(ticket===roleHistoryGeneration&&key===roleHistoryKey()&&panel.open)status.textContent='History could not be confirmed. Reconnect and refresh; earlier changes are not shown.';}
@@ -17918,7 +17967,7 @@ function renderTeamPanel() {
       info.style.minWidth = '0';
       const name = document.createElement('div');
       name.className = 'tm-name';
-      name.textContent = m.displayName || m.email || m.uid;
+      name.textContent = (window.pondoMemberDisplayName?.(m.uid,m.displayName||m.email||m.uid))||(m.displayName||m.email||m.uid);
       const meta = document.createElement('div');
       meta.className = 'tm-meta';
       meta.textContent = (m.uid === pondoTeamState.uid ? 'You' : (m.email || ''));

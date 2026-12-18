@@ -32,5 +32,13 @@ export function createMemberDirectoryProfileService({db,api,getState,getUser,onl
   const snap=await api.getDocsFromServer(api.query(api.collection(db,'organizations',c.orgId,'memberProfileHistory'),api.where('uid','==',uid)));
   return snap.docs.map(d=>({id:d.id,...d.data()}));
  }
- return {save,read,history};
+ // Live directory stream so corrected names reach every open tab/device.
+ // Read-only: no clean-workspace guard, matching read(); returns null when
+ // the client cannot stream, and callers keep the one-shot read() fallback.
+ function watch(onChange,onError){
+  const s=getState(),u=getUser(),orgId=s?.orgId;
+  if(!orgId||!u?.uid||typeof api.onSnapshot!=='function')return null;
+  return api.onSnapshot(api.query(api.collection(db,'organizations',orgId,'directory')),snap=>{onChange(snap.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>x.uid))},onError||(()=>{}))||null;
+ }
+ return {save,read,history,watch};
 }

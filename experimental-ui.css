@@ -492,8 +492,13 @@
  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#teamSwitcherMenu,#headerAvatarMenu) .header-menu-item {font-size:13px!important;font-weight:600!important;line-height:1.5!important;padding:12px!important;min-height:44px!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #teamActionOverlay .team-action-description {font-size:13px!important;color:var(--ink2)!important;line-height:1.6!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #teamActionOverlay .team-action-content label {font-size:13px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review,#settings-data .offline-transfer-card) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;color:var(--ink)!important;box-shadow:var(--preview-shadow)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .offline-transfer-row {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review select,.offline-transfer-row select) {font-size:14px!important;line-height:1.5!important;background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.offline-transfer-summary-line,.offline-transfer-raw>summary,.team-draft-review p) {color:var(--ink2)!important}
  @media(max-width:700px) {
   html:root:root[data-pondo-ui="inventory"] #pondoApp #teamModal :is(input.input,select.input,.team-member-row select) {font-size:16px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review select,.offline-transfer-row select) {font-size:16px!important}
  }
 }
 @media screen {
@@ -996,4 +1001,43 @@
 @media(pointer:coarse) {
  html:root:root[data-pondo-ui="inventory"] #pondoApp #donationRegister .donation-filters .input {min-height:44px!important;font-size:16px!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#contribSearch,#contribArchiveFilter,#projectSearch,#projectStatusFilter,#txSearch,#txTypeFilter,.ledger-filters .input,#memberDirectoryFilter,#settingsSearch) {font-size:16px!important}
+}
+
+/* Phase: remaining panels, registers and comparison tables join the preview. Print and office papers stay untouched. */
+@media screen {
+ /* Panel cards: theme surface, hairline, 16px radius, preview shadow. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.contribution-workspace,.fund-extras,.donation-receipts,.donation-register,.fund-allocation-card,.fund-opening-receipt,.death-aid,.death-handover-card,.member-death-diagnostics,.setup-checklist,.collection-use-section,.series-group,.report-editor,.preview-card,.role-preview-settings,.role-preview-compact,.tracker-scope-notice,#memberClaimSection) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.dashboard-history-card,.dashboard-refund-alert,.dashboard-death-aid-callout,.sidebar-balance,.workspace-status-tip,.reviewer-access-notice) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ /* Attention banners keep an accent edge instead of losing their voice. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.backup-reminder,.data-safety-banner) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:inset 3px 0 0 var(--accent-strong),var(--preview-shadow)!important;color:var(--ink)!important}
+ /* Record rows inside panels. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.member-refund-row,.member-death-row,.personal-death-entry,.refund-item-row,.allocation-row,.detail-row,.dashboard-action-row) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ /* Sub-cards and nested panels. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-leave-card,.team-choice,.team-current-summary,.team-suggestions,.other-handover-summary,.contrib-overview,.contrib-period,.project-target,.project-liabilities,.project-payables,.report-edit-details,.report-edit-content,.notif-export,.payable-context) {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.setup-steps>button,.dashboard-hero-actions,.transactions-filter-row,.funding-note,.statement-option-grid label,.statement-chip,.card-option,.card-style-sample,.card-native) {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .dashboard-refund-count {background:var(--accent-light-surface)!important;color:var(--accent-strong)!important;border:1px solid var(--line)!important;border-radius:10px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-detail-head,.member-section-head) {background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-detail-head h3,.member-section-head h2) {color:var(--preview-heading)!important}
+ /* Dialog shells that joined later stay dialog-shaped. */
+ html:root:root[data-pondo-ui="inventory"] body :is(#offlineDemoDialog,#quickShareDialog,#walletPayDialog) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:0 24px 80px #02061740!important}
+ html:root:root[data-pondo-ui="inventory"] body #pondoApp .fab-sheet-card {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:24px 24px 0 0!important;box-shadow:0 -12px 40px #02061726!important}
+ html:root:root[data-pondo-ui="inventory"] body :is(.auth-gate-card) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] body :is(.auth-error,.auth-manual-fallback,.auth-browser-help) {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:var(--ink)!important}
+ /* Presentation stage: panels and tiles, never the document prints. */
+ html:root:root[data-pondo-ui="inventory"] body #presentation :is(.ps-panel,.pres-card) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] body #presentation :is(.ps-card,.ps-stat,.ps-feature,.ps-empty,.ps-metric) {background:var(--surface2)!important;border:1px solid var(--line)!important;border-radius:14px!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] body #presentation :is(.ps-card h3,.ps-panel h2) {color:var(--preview-heading)!important}
+ /* Working comparison tables join the bounded table treatment. */
+ html:root:root[data-pondo-ui="inventory"] body .offline-transfer-compare {border-collapse:separate!important;border-spacing:0!important;background:var(--surface)!important;color:var(--ink)!important;font-size:12px!important}
+ html:root:root[data-pondo-ui="inventory"] body .offline-transfer-compare th {background:var(--surface2)!important;color:var(--ink2)!important;border:1px solid var(--line)!important;padding:8px 10px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.045em;text-transform:uppercase}
+ html:root:root[data-pondo-ui="inventory"] body .offline-transfer-compare td {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;padding:8px 10px!important;line-height:1.5}
+ html:root:root[data-pondo-ui="inventory"] body .offline-transfer-compare tr.offline-transfer-diff td {background:var(--accent-light-surface)!important}
+ @media(hover:hover) {
+  html:root:root[data-pondo-ui="inventory"] body .offline-transfer-compare tbody tr:hover td {background:var(--accent-light-surface)!important}
+ }
+ /* Helper and note copy stays quiet on the new panels. */
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.death-create-note,.death-handover-note,.death-source-help,.death-detail-report-help,.payable-cash-note,.other-payment-note,.other-payment-team-note,.contrib-archive-note,.offline-demo-note,.member-refund-warning) {color:var(--ink2)!important;line-height:1.6!important}
+ @media(max-width:700px) {
+  html:root:root[data-pondo-ui="inventory"] body :is(#offlineDemoDialog,#quickShareDialog,#walletPayDialog) {border-radius:24px 24px 0 0!important}
+ }
 }
