@@ -67,15 +67,18 @@
   const stage=awaitingHandover>0?'Awaiting remittance':handedOver>0?'Remitted':'Collecting';
   return {obligations,totalCollected,awaitingHandover,handedOver,remainingBalance,unpaidCount,review,status:stage+(review?' · Review needed':unpaidCount?' · '+unpaidCount+' unpaid':'')};
  }
- function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true}={}){
+ function deathSummary(data,member,{linksConfirmed=false,reason='',complete=true,alias=''}={}){
   const reasons=[],links=(Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid===member?.uid),entries=[],unresolved=[];
+  // Review candidates include the corrected directory name: rows are recorded
+  // under it, so the account name alone would miss them and quietly settle.
+  const nameKeys=new Set([member?.displayName,alias].map(norm).filter(Boolean));
   if(!linksConfirmed)reasons.push(reason||'Death Aid identity links have not been confirmed online.');
   if(!member?.uid)reasons.push('Your workspace member profile is not confirmed. Refresh Team after joining or switching workspaces.');
   const activities=data?.activities;
   let valid=complete&&Array.isArray(activities)&&Array.isArray(data?.identityLinks),total=0;
   const activityIds=new Set(),ids=new Set(),linked=new Set(links.map(l=>l.sourceId)),targets=new Map((Array.isArray(data?.identityLinks)?data.identityLinks:[]).filter(l=>l?.sourceType==='deathAidMember'&&l.targetUid).map(l=>[l.sourceId,l.targetUid]));
   for(const a of Array.isArray(activities)?activities:[]){if(!a||typeof a!=='object'){valid=false;continue;}if(a.deathAid==null)continue;if(typeof a.id!=='string'||!a.id||activityIds.has(a.id))valid=false;activityIds.add(a.id);if(!Array.isArray(a.deathAid?.payments)){valid=false;continue;}
-   for(const p of a.deathAid.payments){if(!p||typeof p!=='object'){valid=false;continue;}if(typeof p.id!=='string'||!p.id||typeof p.memberId!=='string'||!p.memberId)valid=false;const mine=linked.has(p.memberId),suggested=!targets.has(p.memberId)&&norm(member?.displayName)&&norm(p.name)===norm(member.displayName);if(!mine&&!suggested)continue;
+   for(const p of a.deathAid.payments){if(!p||typeof p!=='object'){valid=false;continue;}if(typeof p.id!=='string'||!p.id||typeof p.memberId!=='string'||!p.memberId)valid=false;const mine=linked.has(p.memberId),pName=norm(p.name),suggested=!targets.has(p.memberId)&&!!pName&&nameKeys.has(pName);if(!mine&&!suggested)continue;
     if(suggested)unresolved.push({activityId:a.id,paymentId:p.id,memberId:p.memberId,name:p.name});
     if(!mine)continue;entries.push({activity:a,payment:p});const n=money(p.amount),id=key(a.id,p.id);
     if(typeof a.id!=='string'||!a.id||typeof p.id!=='string'||!p.id||ids.has(id)||n===null||n<0||!Number.isSafeInteger(total+n)){valid=false;continue;}ids.add(id);total+=n;

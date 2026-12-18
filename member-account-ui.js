@@ -9,6 +9,9 @@
  const ready=()=>{const s=team();return !!(s?.orgId&&s.uid===window.pondoCurrentUser?.uid&&s.memberConfirmed&&s.baselineReady&&!s.recoveryLocked&&!s.listenerError&&!s.syncError&&s.online!==false&&navigator.onLine&&window.pondoIdentityLinks&&window.memberPaymentClaims);};
  const key=()=>{const s=team();return 'ft_member_payment_claim_v1:'+encodeURIComponent(s.uid)+':'+encodeURIComponent(s.orgId);};
  const money=c=>Number.isSafeInteger(c)?fmt(c/100):'Unavailable';
+ // Rows are recorded under the corrected directory name; review matching must
+ // know it or unlinked rows hide behind a confident All settled.
+ const aliasName=m=>String(window.pondoMemberDisplayName?.(m?.uid,m?.displayName||m?.email||'')||m?.displayName||m?.email||'');
  const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
  const button=(label,fn)=>{const b=text('button',label,'btn btn-light');b.type='button';b.onclick=fn;return b;};
  const icons={contribution:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h5"/>',death:'<path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/>',activity:'<path d="M4 12h16M14 6l6 6-6 6"/>',claim:'<path d="M5 4h14v17H5zM8 9h8M8 13h8M8 17h5"/>',person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
@@ -70,7 +73,7 @@
  }
  function projection(snapshot,links,member){
   const data=statementData(snapshot,links);
-  const candidates=window.PondoAccountStatement.candidates(data,member,'').filter(c=>c.linked&&c.linkKind==='identity');
+  const candidates=window.PondoAccountStatement.candidates(data,member,aliasName(member)).filter(c=>c.linked&&c.linkKind==='identity');
   return window.PondoAccountStatement.project(data,candidates.map(c=>c.key),'','');
  }
  function noData(target,message,claim=false){const box=document.createElement('div');box.className='member-empty';box.append(text('p',message));if(claim)box.append(button('+ Claim',openClaim));target.replaceChildren(box);}
@@ -135,7 +138,7 @@
   const contributionLinks=view.links.filter(x=>x.sourceType==='contributor'),deathLinks=view.links.filter(x=>x.sourceType==='deathAidMember');
   const contributionComplete=report.contributions.length===contributionLinks.length&&contributionLinks.every(x=>sourceSet?.has(x.sourceType+'~'+x.sourceId));
   const expected=contributionComplete?sumSafe(report.contributions,'expected'):null,paid=contributionComplete?sumSafe(report.contributions,'paid'):null,balancesValid=contributionComplete&&report.contributions.every(x=>Number.isSafeInteger(x.balance)),balance=balancesValid?sumSafe(report.contributions.map(x=>({balance:Math.max(0,x.balance)})),'balance'):null,hasCredit=balancesValid&&report.contributions.some(x=>x.balance<0);
-  const deathSummary=window.PondoAccountStatement.deathSummary(statementData(snap,view.links),mine,{linksConfirmed:true,complete:!snap.deathIncomplete&&!snap.truncated}),deathTotal=deathSummary.total,deathComplete=deathTotal!==null;
+  const deathSummary=window.PondoAccountStatement.deathSummary(statementData(snap,view.links),mine,{linksConfirmed:true,complete:!snap.deathIncomplete&&!snap.truncated,alias:aliasName(mine)}),deathTotal=deathSummary.total,deathComplete=deathTotal!==null;
   const combined=balance===null||deathSummary.deathAidOutstanding===null||!Number.isSafeInteger(balance+deathSummary.deathAidOutstanding)?null:balance+deathSummary.deathAidOutstanding;
   $('memberExpected').textContent=money(expected);$('memberPaid').textContent=money(paid);$('memberOutstanding').textContent=money(combined);
   const complete=expected!==null&&paid!==null&&balance!==null;
@@ -172,7 +175,7 @@
   if(!view||!manager(team()))return;const s=team(),snap=currentSnapshot(),sources=typeof window.pondoIdentitySources==='function'?new Set(window.pondoIdentitySources(snap).map(x=>x.type+'~'+x.id)):null,search=$('memberDirectoryFilter').value.trim().toLocaleLowerCase(),members=(s.members||[]).filter(m=>[m.displayName,m.email,m.uid,m.role].some(x=>String(x||'').toLocaleLowerCase().includes(search))).sort((a,b)=>String(a.displayName||a.email||a.uid).localeCompare(String(b.displayName||b.email||b.uid)));const pages=Math.max(1,Math.ceil(members.length/20));page=Math.min(page,pages-1);const list=$('memberDirectory');list.replaceChildren();if(!members.length)noData(list,'No members match this filter.');
   for(const m of members.slice(page*20,page*20+20)){
    const links=view.links.filter(x=>x.targetUid===m.uid),contributors=links.filter(x=>x.sourceType==='contributor'),missing=!sources||links.some(x=>!sources.has(x.sourceType+'~'+x.sourceId))||contributors.some(x=>!snap.contributors.some(p=>p.id===x.sourceId));let details=(window.ROLE_LABELS?.[m.role]||m.role||'Role unavailable')+' · '+(links.length?links.length+' confirmed link(s)':'No confirmed links · review needed');
-   const directoryReport=projection(snap,links,m),directoryDeath=window.PondoAccountStatement.deathSummary(statementData(snap,links),m,{linksConfirmed:true,complete:!snap.deathIncomplete&&!snap.truncated}),totals=directoryReport.summary;
+   const directoryReport=projection(snap,links,m),directoryDeath=window.PondoAccountStatement.deathSummary(statementData(snap,links),m,{linksConfirmed:true,complete:!snap.deathIncomplete&&!snap.truncated,alias:aliasName(m)}),totals=directoryReport.summary;
    if(missing||directoryDeath.total===null||directoryReport.contributions.length!==contributors.length)details+=' · Missing source or required amount; totals incomplete';else details+=' · Outstanding '+money(totals.outstanding)+' · Regular contributions '+money(totals.contributionOutstanding)+' · Death / Medical Aid expected '+money(directoryDeath.deathAidExpected)+' · Death / Medical Aid paid '+money(directoryDeath.deathAidPaid)+' · Death / Medical Aid outstanding '+money(directoryDeath.deathAidOutstanding);
    const avatar=m.photoURL||window.clayAvatarPath?.(m.clayAvatar)||'';
    const prof=window.pondoMemberProfileFor?.(m.uid)||{};if(prof.position)details+=' · '+prof.position;
