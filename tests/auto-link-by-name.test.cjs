@@ -129,3 +129,10 @@ test('the member dashboard passes the corrected name into Death Aid review match
  const aliased=ui.match(/deathSummary\(statementData\([^)]+\),\w+,\{linksConfirmed:true,complete:!snap\.deathIncomplete&&!snap\.truncated,alias:aliasName\(\w+\)\}\)/g)||[];
  assert.equal(aliased.length,2,'member and directory tiles both pass the alias');
 });
+
+test('detected unambiguous rows link themselves on owner sync, without any button',()=>{
+ assert.ok(/refreshLinkNameEvidence\(\);\s*\n\s*autoLinkDeathAidRows\(\);/.test(html),'workspace connect auto-links');
+ assert.ok(html.includes('window.pondoRefreshLinkNameEvidence?.();\n      window.pondoAutoLinkDeathAidRows?.();'),'push success auto-links');
+ assert.ok(html.includes('window.pondoAutoLinkDeathAidRows=autoLinkDeathAidRows;'),'the pass is callable from the sync hooks');
+ assert.ok(html.includes('reminded.has(p.memberId)'),'rows with a pending or failed reminder are never re-queued');
+});
