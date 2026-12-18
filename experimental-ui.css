@@ -983,3 +983,17 @@
  html:root:root[data-pondo-ui="inventory"] body:is([data-preview-artwork="pondo"],[data-preview-artwork="existing"][data-background="pondoArtwork"]):not([data-preview-hero="vibrant"]) #pondoApp :is(#tab-dashboard,#tab-myaccount) .hero {background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  }
 }
+
+/* Inspired consistency: coarse touch targets — navigation and toolbar rows
+   meet the shared 44px target (the inventory #navMoreMenu rows shipped at 42px). */
+@media(pointer:coarse) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #navMoreMenu#navMoreMenu button,html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav #navMoreMenu button {min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .notif-filters button {min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .topbar :is(#headerMoreBtn,.header-bell-btn) {min-height:44px!important;min-width:44px!important}
+}
+/* Inspired consistency: coarse form text — every filter input uses the shared
+   16px coarse size (donation filters shipped at 14px). */
+@media(pointer:coarse) {
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #donationRegister .donation-filters .input {min-height:44px!important;font-size:16px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#contribSearch,#contribArchiveFilter,#projectSearch,#projectStatusFilter,#txSearch,#txTypeFilter,.ledger-filters .input,#memberDirectoryFilter,#settingsSearch) {font-size:16px!important}
+}
