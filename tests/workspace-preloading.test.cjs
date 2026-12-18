@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('index.html','utf8');
-const refresh=html.slice(html.indexOf('let membershipRefreshGeneration=0;'),html.indexOf('\nasync function handleRemovedFromOrg()'));
+const refresh=html.slice(html.indexOf('let membershipRefreshGeneration=0;'),html.indexOf('\nasync function handleRemovedFromOrg('));
 const init=html.slice(html.indexOf('async function initCollaboration(user)'),html.indexOf('\nfunction teardownCollaboration()'));
 const snap=data=>({exists:()=>data!=null,data:()=>data});
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve}};
@@ -57,9 +57,9 @@ test('Team workspace list shows progress and preserves identical rows on rerende
  state.membershipsLoading=false;state.memberships=[{orgId:'a',name:'Alpha',role:'owner'}];c.renderTeamPanel();assert.equal(list.children[2].children[0].children[0].textContent,'Alpha');c.renderTeamPanel();assert.equal(list.writes,2);
 });
 test('a removal finishing after an account switch cannot switch the new account',async()=>{
- const src=html.slice(html.indexOf('async function handleRemovedFromOrg()'),html.indexOf('\nfunction randomInviteCode()'));
+ const src=html.slice(html.indexOf('async function handleRemovedFromOrg('),html.indexOf('\nfunction randomInviteCode()'));
  const wait=deferred(),state={uid:'u',initializationToken:{},orgId:'a',orgMemberships:['a','b']},calls=[];
- const c={syncWorkspaceLanding(){},pondoTeamState:state,window:{pondoCurrentUser:{uid:'u'}},doc:(_,...v)=>v,firestoreDb:{},arrayRemove:id=>id,setDoc:()=>wait.promise,switchActiveWorkspace:async()=>calls.push('switch'),refreshMemberships:async()=>calls.push('refresh')};vm.runInNewContext(src,c);const work=c.handleRemovedFromOrg();state.uid='v';state.orgId='c';state.initializationToken={};c.window.pondoCurrentUser={uid:'v'};wait.resolve();await work;assert.deepEqual(calls,[]);
+ const c={syncWorkspaceLanding(){},pondoTeamState:state,window:{pondoCurrentUser:{uid:'u'}},doc:(_,...v)=>v,firestoreDb:{},getDocFromServer:async()=>snap(null),notify:()=>{},arrayRemove:id=>id,setDoc:()=>wait.promise,switchActiveWorkspace:async()=>calls.push('switch'),refreshMemberships:async()=>calls.push('refresh')};vm.runInNewContext(src,c);const work=c.handleRemovedFromOrg();state.uid='v';state.orgId='c';state.initializationToken={};c.window.pondoCurrentUser={uid:'v'};wait.resolve();await work;assert.deepEqual(calls,[]);
 });
 test('startup keeps loading visible until both active check and list preload settle',async()=>{
  const active=deferred(),preload=deferred(),state={uid:null,orgMemberships:[],memberships:[]},calls=[];
