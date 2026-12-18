@@ -492,8 +492,13 @@
  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#teamSwitcherMenu,#headerAvatarMenu) .header-menu-item {font-size:13px!important;font-weight:600!important;line-height:1.5!important;padding:12px!important;min-height:44px!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #teamActionOverlay .team-action-description {font-size:13px!important;color:var(--ink2)!important;line-height:1.6!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #teamActionOverlay .team-action-content label {font-size:13px!important;font-weight:600!important;color:var(--ink)!important;line-height:1.5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review,#settings-data .offline-transfer-card) {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:16px!important;color:var(--ink)!important;box-shadow:var(--preview-shadow)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp .offline-transfer-row {background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--preview-shadow)!important;color:var(--ink)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review select,.offline-transfer-row select) {font-size:14px!important;line-height:1.5!important;background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line2)!important;border-radius:12px!important;min-height:44px!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.offline-transfer-summary-line,.offline-transfer-raw>summary,.team-draft-review p) {color:var(--ink2)!important}
  @media(max-width:700px) {
   html:root:root[data-pondo-ui="inventory"] #pondoApp #teamModal :is(input.input,select.input,.team-member-row select) {font-size:16px!important}
+  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.team-draft-review select,.offline-transfer-row select) {font-size:16px!important}
  }
 }
 @media screen {
