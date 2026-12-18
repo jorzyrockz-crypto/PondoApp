@@ -135,4 +135,5 @@ test('detected unambiguous rows link themselves on owner sync, without any butto
  assert.ok(html.includes('window.pondoRefreshLinkNameEvidence?.();\n      window.pondoAutoLinkDeathAidRows?.();'),'push success auto-links');
  assert.ok(html.includes('window.pondoAutoLinkDeathAidRows=autoLinkDeathAidRows;'),'the pass is callable from the sync hooks');
  assert.ok(html.includes('reminded.has(p.memberId)'),'rows with a pending or failed reminder are never re-queued');
+ assert.ok((html.match(/window\.pondoAutoLinkDeathAidRows\?\.\(\);/g)||[]).length>=4,'the pass runs on snapshot apply, members load, record open and push');
 });

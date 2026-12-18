@@ -7,10 +7,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const source=html.slice(html.indexOf('// Death Aid lives on specially tagged contribution records.'),html.indexOf('let contributionFormContext=null,'));
 assert.ok(source.length>4000,'death aid slice extracted');
-function setup({members=[],links=[],reminders=[],role='owner',dirty=false,sources=[]}={}){
+function setup({members=[],links=[],reminders=[],role='owner',dirty=false,sources=[],snapshot=null}={}){
  let seq=0;const saved=[],nodes=new Map();
  const ctx={window:{pondoTeamState:{orgId:'team',uid:'owner',role,memberConfirmed:true,baselineReady:true,members,dirty,pushesInFlight:0,pushTimer:null,pendingSnapshot:null,syncError:false,listenerError:false,recoveryLocked:false},pondoCurrentUser:{uid:'owner'},pondoIdentityLinks:{read:async()=>links},pondoLinkReview:{afterSave:(c,items)=>{saved.push(...items)},read:()=>reminders},pondoMemberDisplayName:(uid,f)=>{const m=members.find(x=>x.uid===uid);return m?.directoryName||m?.displayName||m?.email||f},pondoIdentitySources:()=>sources},
-  document:{body:{classList:{contains:()=>false}},getElementById:id=>{if(!nodes.has(id))nodes.set(id,{addEventListener(){},hidden:true,dataset:{},value:'',textContent:'',classList:{add(){},remove(){},contains:()=>false},querySelector:()=>null,querySelectorAll:()=>[],replaceChildren(){},appendChild(){},setAttribute(){},focus(){}});return nodes.get(id)}},contributionActivities:[],contributors:[],contributionPayments:[],txs:[],funds:[],auditLog:[],org:{name:'School',location:''},currentSnapshot:()=>({}),localDate:()=> '2026-12-18',cents:n=>Math.round(n*100),parseMoney:s=>/^\d+(\.\d{1,2})?$/.test(s)?Math.round(Number(s)*100):null,fmt:n=>'₱'+Number(n).toLocaleString('en-US'),escapeText:s=>String(s??''),makeId:prefix=>prefix+'-'+(++seq),currentActorStamp:()=>null,appAlert:m=>{ctx.alert=m},appConfirm:async()=>true,renderAll:()=>{}};
+  document:{body:{classList:{contains:()=>false}},getElementById:id=>{if(!nodes.has(id))nodes.set(id,{addEventListener(){},hidden:true,dataset:{},value:'',textContent:'',classList:{add(){},remove(){},contains:()=>false},querySelector:()=>null,querySelectorAll:()=>[],replaceChildren(){},appendChild(){},setAttribute(){},focus(){}});return nodes.get(id)}},contributionActivities:[],contributors:[],contributionPayments:[],txs:[],funds:[],auditLog:[],org:{name:'School',location:''},currentSnapshot:()=>snapshot||({}),localDate:()=> '2026-12-18',cents:n=>Math.round(n*100),parseMoney:s=>/^\d+(\.\d{1,2})?$/.test(s)?Math.round(Number(s)*100):null,fmt:n=>'₱'+Number(n).toLocaleString('en-US'),escapeText:s=>String(s??''),makeId:prefix=>prefix+'-'+(++seq),currentActorStamp:()=>null,appAlert:m=>{ctx.alert=m},appConfirm:async()=>true,renderAll:()=>{}};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  return {ctx,saved,run:s=>vm.runInContext(s,ctx)};
 }
@@ -59,4 +59,28 @@ test('only a clean owner or AO workspace links; members and dirty workspaces do 
   await t.ctx.autoLinkDeathAidRows();
   assert.equal(t.saved.length,0,JSON.stringify(opts));
  }
+});
+
+test('every recorded name of a linked record is evidence, not just the first',async()=>{
+ const t=setup({members:[{uid:'u1',displayName:'John Russell Guadalupe'}],
+  links:[{sourceType:'deathAidMember',sourceId:'m-old',targetUid:'u1'}],
+  sources:[{type:'deathAidMember',id:'m-old',name:'John Russell Guadalupe',conflictingNames:true}],
+  snapshot:{contributionActivities:[{id:'old',deathAid:{payments:[{id:'o1',memberId:'m-old',name:'John Russell Guadalupe'},{id:'o2',memberId:'m-old',name:'JOHN RUSSELL L. GUADALUPE'}]}}]}});
+ t.ctx.contributionActivities.push(drive([['p1','m-new','JOHN RUSSELL L. GUADALUPE']]));
+ await t.ctx.autoLinkDeathAidRows();
+ assert.equal(t.saved.length,1,'an older spelling on the same linked account must still decide the name');
+ assert.equal(t.saved[0].targetUid,'u1');
+});
+test('a name already linked in an earlier record decides a name already in Team review',async()=>{
+ const t=setup({members:[{uid:'u1',displayName:'Other Name'}],
+  links:[{sourceType:'contributor',sourceId:'c-linked',targetUid:'u1'}],
+  sources:[{type:'contributor',id:'c-linked',name:'Record Name'}],
+  reminders:[{type:'deathAidMember',sourceId:'m1',targetUid:'u1',autoFailed:true}]});
+ t.ctx.contributionActivities.push(drive([['p1','m1','Record Name']]));
+ await t.ctx.autoLinkDeathAidRows();
+ assert.equal(t.saved.length,1,'records decide; the failed attempt is superseded by linked-record evidence');
+ const rosterOnly=setup({members:[{uid:'u1',displayName:'A Name'}],reminders:[{type:'deathAidMember',sourceId:'m1',targetUid:'u1',autoFailed:true}]});
+ rosterOnly.ctx.contributionActivities.push(drive([['p1','m1','A Name']]));
+ await rosterOnly.ctx.autoLinkDeathAidRows();
+ assert.equal(rosterOnly.saved.length,0,'without record evidence a failed attempt still waits for Team');
 });
