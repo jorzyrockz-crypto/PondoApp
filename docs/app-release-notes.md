@@ -11,6 +11,9 @@ under the heading, and every older month is archived inside the collapsed
 "Earlier updates" disclosure in the same dialog. Add new entries at the top of
 the newest month's list, start a new month heading when the month changes, and
 leave older months in the collapsed archive instead of growing the open list.
+Entries do not wait for the app-shell release: every PR that ships user-visible
+changes adds its own What's New entry in that same PR, at the top of the newest
+month's list. Internal, test-only and documentation changes need no entry.
 
 On service-worker activation, the new worker records a marker only if an older
 Pondo cache was present. After the tracker is ready, the panel opens once for
