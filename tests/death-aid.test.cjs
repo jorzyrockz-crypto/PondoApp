@@ -70,14 +70,14 @@ test('funded payments create exactly one guarded expense and personal payments d
  const fields=Object.fromEntries(Object.entries(inputs).map(([k,value])=>[k,{value}]));fields['.death-receipt']={checked:false};const form={dataset:{workspace:c.deathAidContext(),activity:'a'},isConnected:true,querySelector:key=>fields[key],querySelectorAll:()=>Object.values(fields)};const submit=()=>c.saveDeathAidPayment({preventDefault(){},currentTarget:form},'a');
  await submit();assert.equal(c.txs.length,0);assert.match(c.alert,/Insufficient/);fields['.death-amount'].value='40';await submit();assert.equal(c.txs.length,1);assert.equal(a.deathAid.payments.length,1);assert.equal(c.txs[0].deathAidPaymentId,a.deathAid.payments[0].id);assert.equal(c.validateDeathAidLinks([a],c.txs,c.funds),true);
  fields['.death-source'].value='personal';fields['.death-name'].value='Member B';await submit();assert.equal(c.txs.length,1);assert.equal(a.deathAid.payments.length,2);assert.equal(a.deathAid.payments[1].source,'personal');assert.deepEqual(opened,['a','a']);
- const id=a.deathAid.payments[0].id;a.deathAid.payments[0].remittance={id:'r',date:'2026-11-09',receiver:'Officer',role:''};await c.voidDeathAidPayment('a',id);assert.equal(c.txs.length,1);delete a.deathAid.payments[0].remittance;await c.voidDeathAidPayment('a',id);assert.equal(c.txs.length,0);assert.equal(a.deathAid.payments.length,2);assert.equal(a.deathAid.payments.find(p=>p.amount===0).expectedAmount,50);assert.equal(c.auditLog[0].action,'void death aid payment');
+ const id=a.deathAid.payments[0].id;a.deathAid.payments[0].remittance={id:'r',date:'2026-11-09',receiver:'Officer',role:''};await c.voidDeathAidPayment('a',id);assert.equal(c.txs.length,1);delete a.deathAid.payments[0].remittance;await c.voidDeathAidPayment('a',id);assert.equal(c.txs.length,0);assert.equal(a.deathAid.payments.length,1);assert.ok(!a.deathAid.payments.some(p=>p.name==='Member A'),'the voided entry is deleted, not re-inserted');assert.equal(a.deathAid.payments[0].name,'Member B');assert.equal(c.auditLog[0].action,'void death aid payment');
 });
 test('backup validation requires a unique matching fund expense with no orphan links',()=>{
  const t=setup(),c=t.ctx,a=activity('a','Person',50),p={...pay('p','member','Person',30),source:'fund',fundId:'f',txId:'t'},f={id:'f',dateReceived:'2026-01-01'},tx={id:'t',type:'OUT',fundId:'f',date:p.date,amount:30,deathAidPaymentId:'p',deathAidActivityId:'a'};a.deathAid.payments.push(p);
  assert.equal(c.validateDeathAidLinks([a],[tx],[f]),true);assert.equal(c.validateDeathAidLinks([a],[{...tx,amount:31}],[f]),false);assert.equal(c.validateDeathAidLinks([a],[],[f]),false);assert.equal(c.validateDeathAidLinks([],[tx],[f]),false);assert.equal(c.validateDeathAidLinks([a],[{...tx,projectId:'project'}],[f]),false);p.source='personal';assert.equal(c.validateDeathAidLinks([a],[tx],[f]),false);
 });
 test('fund-linked expenses cannot be assigned or removed independently',()=>{
- assert.match(html,/if\(t\.deathAidPaymentId\)\{await voidDeathAidPayment/);
+ assert.match(html,/if\(t\.deathAidPaymentId&&await voidDeathAidPayment\(t\.deathAidActivityId,t\.deathAidPaymentId\)!==false\)return;/);assert.match(html,/if\(!p\)return false;if\(!deathAidCanWrite\(\)\)return;/);
  assert.match(html,/t\.projectId\|\|t\.contributionPaymentId\|\|t\.deathAidPaymentId/);
  assert.match(html,/Void fund-funded Death Aid payments individually before clearing transactions/);
  assert.match(html,/This fund has Death Aid payments/);
@@ -110,4 +110,18 @@ test('Contributions dashboard and two step modal expose the new flow',()=>{
 
 test('zero-value listed members are excluded from handover and payment reports without deletion',()=>{
  const t=setup(),c=t.ctx,a=activity('a','Subject',50);a.deathAid.payments.push(pay('zero','listed','Awaiting member',0),pay('actual','paid','Paid member',20));c.contributionActivities.push(a);t.run("deathAidSelection=new Set(['a'])");const selected=c.deathAidSelectedPayments();assert.equal(selected.length,1);assert.equal(selected[0].payment.id,'actual');c.printDeathAidIndividual('a');assert.match(c.printed,/Paid member/);assert.doesNotMatch(c.printed,/Awaiting member/);assert.equal(a.deathAid.payments.length,2);
+});
+test('voiding deletes entries and never re-inserts the member into the list',async()=>{
+ const t=setup(),c=t.ctx,a=activity('a','One',50);
+ a.deathAid.payments.push({...pay('p','m','Unpaid member',0),expectedAmount:50});
+ c.contributionActivities.push(a);
+ await c.voidDeathAidPayment('a','p');
+ assert.equal(a.deathAid.payments.length,0,'an unpaid listing is removed instead of being inserted again');
+ const b=activity('b','Two',50);
+ b.deathAid.payments.push({...pay('q','m2','Listed member',0),expectedAmount:50},{...pay('r','m2','Listed member',20),expectedAmount:50});
+ c.contributionActivities.push(b);
+ await c.voidDeathAidPayment('b','r');
+ assert.equal(b.deathAid.payments.length,1,'no duplicate row is inserted for a member with a remaining entry');
+ assert.equal(b.deathAid.payments[0].id,'q');
+ assert.ok(!b.deathAid.payments.some(p=>p.amount===0&&p.id!=='q'));
 });
