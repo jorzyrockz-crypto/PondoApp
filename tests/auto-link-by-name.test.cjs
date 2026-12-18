@@ -6,7 +6,7 @@
 // proof-checked identity link service or the reimburseToUid field.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const src=html.slice(html.indexOf('function matchMemberByName(raw){'),html.indexOf('let deathAidPrepopulateBusy=false;'));
+const src=html.slice(html.indexOf('// A typed name is not identity evidence by itself.'),html.indexOf('let deathAidPrepopulateBusy=false;'));
 assert.ok(src.length>400,'matcher extracted');
 
 function setup(members,{corrections={},orgId='team',uid='owner',userUid,memberConfirmed=true,baselineReady=true}={}){
@@ -61,8 +61,42 @@ test('every typed-name save flow falls back to the unique match',()=>{
 test('the add-online list links matched rows and shows corrected names',()=>{
  const start=html.indexOf('async function prepopulateDeathAidOnlineMembers');
  const body=html.slice(start,html.indexOf('}finally{deathAidPrepopulateBusy=false}',start));
- assert.ok(body.includes('nameUids')&&body.includes('uids.size!==1'),'a name claimed by two members matches nothing');
+ assert.ok(body.includes('nameUids')&&body.includes('linkedNameTarget(n,evidence,nameUids.get(n),activeUids)'),'rows resolve through the shared unambiguous-match rule');
  assert.ok(body.includes('added.concat(linkItems)')&&body.includes('linkItems.push({type:\'deathAidMember\''),'matched rows queue automatic links');
  assert.ok(body.includes("window.pondoMemberDisplayName?.(uid,p.name)||p.name")&&body.includes("window.pondoMemberDisplayName?.(m.uid,m.displayName||m.email||m.uid)"),'corrected names display and match');
  assert.ok(body.includes('linkedIds.has(p.memberId)'),'confirmed links are never re-linked');
+});
+
+test('previous linked records decide their recorded names',()=>{
+ const c=setup([{uid:'u1',displayName:'Maria Clara Santos'},{uid:'u2',displayName:'Aling Nena'}]);
+ c.window.pondoLinkNameEvidence=new Map([["aling nena's store",new Set(['u1'])]]);
+ assert.equal(c.matchMemberByName("Aling Nena's Store").uid,'u1','a name linked before keeps linking to the same member');
+ c.window.pondoLinkNameEvidence=new Map([['same name',new Set(['u1'])]]);
+ assert.equal(c.matchMemberByName('Same Name').uid,'u1','previous links disambiguate a shared name');
+});
+
+test('conflicting, ambiguous or stale link evidence stays manual',()=>{
+ const c=setup([{uid:'u1',displayName:'A Name'},{uid:'u2',displayName:'B Name'}]);
+ c.window.pondoLinkNameEvidence=new Map([['a name',new Set(['u2'])]]);
+ assert.equal(c.matchMemberByName('A Name'),null,'evidence conflicting with the roster is not trusted');
+ c.window.pondoLinkNameEvidence=new Map([['a name',new Set(['u1','u2'])]]);
+ assert.equal(c.matchMemberByName('A Name'),null,'two previous targets stay manual');
+ c.window.pondoLinkNameEvidence=new Map([['a name',new Set(['u9'])]]);
+ assert.equal(c.matchMemberByName('A Name'),null,'a removed member is never a target');
+});
+
+test('evidence is built from previous links and their recorded names',()=>{
+ const c=setup([{uid:'u1',displayName:'X'}]);
+ c.currentSnapshot=()=>({});
+ c.window.pondoIdentitySources=()=>[{type:'deathAidMember',id:'old-row',name:'Old Nickname'},{type:'donationDonor',id:'d1',name:'OTHER  name'}];
+ const map=c.buildLinkNameEvidence([{sourceType:'deathAidMember',sourceId:'old-row',targetUid:'u1'},{sourceType:'donationDonor',sourceId:'d1',targetUid:'u1'},{sourceType:'donationDonor',sourceId:'missing',targetUid:'u1'},{targetUid:'u2'}]);
+ assert.deepEqual([...map.get('old nickname')],['u1']);
+ assert.deepEqual([...map.get('other name')],['u1']);
+ assert.equal(map.size,2,'only linked records with names count');
+});
+
+test('the evidence map is refreshed after connects and pushes, and built before matching rows',()=>{
+ assert.ok(html.includes('window.pondoRefreshLinkNameEvidence?.();'),'push success refreshes evidence');
+ assert.ok(/handleTeamListenerError\(orgId, 'Organization data', err\);\}\);\s*\n\s*refreshLinkNameEvidence\(\);/.test(html),'workspace connect refreshes evidence');
+ assert.ok(html.includes('const evidence=buildLinkNameEvidence(links);window.pondoLinkNameEvidence=evidence;'),'add-online builds evidence before matching rows');
 });

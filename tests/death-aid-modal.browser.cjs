@@ -39,6 +39,14 @@ async function main(){
  assert.equal(await page.evaluate(()=>contributionActivities[0].deathAid.payments.length),4);assert.match(await page.evaluate(()=>testAlert),/already listed/);
  // The name-matched unlinked row queued its link automatically (no scrolling).
  assert.equal(await page.evaluate(()=>prepopIntents.length),3);assert.equal(await page.evaluate(()=>prepopIntents[2].targetUid),'u2');assert.equal(await page.evaluate(()=>prepopIntents[2].sourceId),await page.evaluate(()=>contributionActivities[0].deathAid.payments[3].memberId));assert.match(await page.evaluate(()=>prepopIntents[2].memberName),/Floyran Gumban/);
+ // Previous linked records carry their names forward: before inserting an
+ // online member, a row named like an earlier linked record is linked to that
+ // member, and the insert is skipped as already listed.
+ await page.evaluate(async()=>{const payments=contributionActivities[0].deathAid.payments;payments.push({id:'evidence-row',memberId:'evidence-member',name:'Old Nickname',position:'',expectedAmount:50,amount:0,date:'2026-11-09',method:'',collectedBy:'',source:'personal'});pondoTeamState.members=[{uid:'u1',displayName:'Renamed online member'}];window.currentSnapshot=()=>({});window.pondoIdentitySources=()=>[{type:'deathAidMember',id:'legacy-row',name:'Old Nickname'}];pondoIdentityLinks.read=async()=>[{sourceType:'deathAidMember',sourceId:'legacy-row',targetUid:'u1'}];window.prepopIntents=[];await prepopulateDeathAidOnlineMembers(contributionActivities[0].id)});
+ assert.equal(await page.evaluate(()=>contributionActivities[0].deathAid.payments.length),5,'no duplicate row is inserted for the already listed member');
+ assert.equal(await page.evaluate(()=>prepopIntents.length),1);assert.equal(await page.evaluate(()=>prepopIntents[0].targetUid),'u1');assert.equal(await page.evaluate(()=>prepopIntents[0].sourceId),'evidence-member');
+ assert.match(await page.evaluate(()=>testAlert),/already listed/);
+ await page.evaluate(()=>{contributionActivities[0].deathAid.payments.pop();openDeathAidDetail(contributionActivities[0].id)});
  await page.evaluate(async()=>{pondoTeamState.members.push({uid:'u3',displayName:'New member'});pondoIdentityLinks.read=async()=>{throw Error('offline')};await prepopulateDeathAidOnlineMembers(contributionActivities[0].id)});
  assert.equal(await page.evaluate(()=>contributionActivities[0].deathAid.payments.length),4);assert.match(await page.evaluate(()=>testAlert),/Could not validate/);
  // A list change while confirmation is open must abort rather than use the stale plan.
