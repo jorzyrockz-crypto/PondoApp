@@ -31,3 +31,29 @@ test('unmatched receipts require a selected name match or explicit link and are 
  const d={activities:[],contributors:[{id:'orphan',activityId:'removed',name:'Former name',expected:100}],payments:[{id:'orphan-pay',contributorId:'orphan',date:'2026-01-02',amount:25,method:'personal'},{id:'other-pay',contributorId:'other',name:'Somebody else',amount:40}],identityLinks:[{sourceType:'contributor',sourceId:'orphan',targetUid:'u'}]};
  const candidates=S.candidates(d,{uid:'u',displayName:'Member'});assert.equal(candidates.length,1);assert.equal(candidates[0].kind,'contributionPayment');assert.equal(candidates[0].linked,true);const r=S.project(d,candidates.map(c=>c.key),'','');assert.equal(r.contributions.length,0);assert.equal(r.contributionPayments.length,1);assert.equal(S.unifiedLedger(r).unmatchedContributions[0].amount,2500);assert.equal(S.visibleSections(r,{contributions:true,contributionPayments:true},true).visible.contributions,true);assert.equal(S.project(d,[],'','').contributionPayments.length,0);
 });
+
+test('Death Aid name candidates include the corrected directory name so the dashboard reviews instead of settling',()=>{
+ const member={uid:'u',displayName:'John Russell Guadalupe'};
+ const data={activities:[
+  {id:'old',deathAid:{kind:'death',subject:'Earlier beneficiary',payments:[{id:'op',memberId:'om',name:'Old Row',amount:50,date:'2026-12-01',source:'personal',expectedAmount:50,remittance:{date:'2026-12-05'}}]}},
+  {id:'new',deathAid:{kind:'death',subject:'Mr. Teodosio',payments:[{id:'np',memberId:'nm',name:'JOHN RUSSELL L. GUADALUPE',amount:0,date:'2026-12-18',source:'personal',expectedAmount:50}]}}
+ ],identityLinks:[{sourceType:'deathAidMember',sourceId:'om',targetUid:'u'}]};
+ // The row is recorded under the member's corrected directory name. Without the
+ // alias the dashboard cannot see it and confidently settles the older duty.
+ const missed=S.deathSummary(data,member,{linksConfirmed:true});
+ assert.deepEqual(missed.unresolved,[]);assert.equal(missed.reasons.length,0);assert.equal(missed.deathAidOutstanding,0);assert.equal(missed.total,5000,'the account name alone cannot see a row recorded under the corrected name');
+ const warned=S.deathSummary(data,member,{linksConfirmed:true,alias:'John Russell L. Guadalupe'});
+ assert.equal(warned.unresolved.length,1);assert.equal(warned.unresolved[0].paymentId,'np');
+ assert.match(warned.reasons[0],/name-match candidate/);
+ assert.equal(warned.total,null);assert.equal(warned.deathAidPaid,null);assert.equal(warned.deathAidOutstanding,null,'review is required instead of a confident All Remitted');
+});
+test('a corrected-name candidate never contributes money and linked obligations still total with the alias present',()=>{
+ const member={uid:'u',displayName:'John Russell Guadalupe'};
+ const data={activities:[{id:'d',deathAid:{kind:'death',subject:'X',payments:[{id:'p',memberId:'m',name:'JOHN RUSSELL L. GUADALUPE',amount:50,date:'2026-12-01',source:'personal',expectedAmount:50,remittance:{date:'2026-12-02'}}]}}],identityLinks:[{sourceType:'deathAidMember',sourceId:'m',targetUid:'u'}]};
+ const s=S.deathSummary(data,member,{linksConfirmed:true,alias:'John Russell L. Guadalupe'});
+ assert.deepEqual(s.unresolved,[]);assert.equal(s.reasons.length,0);assert.equal(s.total,5000);assert.equal(s.deathAidPaid,5000);assert.equal(s.deathAidOutstanding,0);
+ const unlinked={...data,identityLinks:[]};
+ const death=S.candidates(unlinked,member,'John Russell L. Guadalupe').filter(x=>x.kind==='death');
+ assert.equal(death.length,1);assert.equal(death[0].linked,false,'the corrected name surfaces the row as an unlinked review candidate');
+ assert.equal(S.candidates(unlinked,member,'').filter(x=>x.kind==='death').length,0,'without the alias the row is invisible to the dashboard');
+});

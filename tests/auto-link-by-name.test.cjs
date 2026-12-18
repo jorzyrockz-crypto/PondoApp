@@ -100,3 +100,32 @@ test('the evidence map is refreshed after connects and pushes, and built before 
  assert.ok(/handleTeamListenerError\(orgId, 'Organization data', err\);\}\);\s*\n\s*refreshLinkNameEvidence\(\);/.test(html),'workspace connect refreshes evidence');
  assert.ok(html.includes('const evidence=buildLinkNameEvidence(links);window.pondoLinkNameEvidence=evidence;'),'add-online builds evidence before matching rows');
 });
+
+test('link evidence exposes per-source targets for record-side routing visibility',()=>{
+ const c=setup([{uid:'u1',displayName:'X'}]);
+ c.currentSnapshot=()=>({});
+ c.window.pondoIdentitySources=()=>[{type:'deathAidMember',id:'old-row',name:'Old Nickname'}];
+ c.buildLinkNameEvidence([{sourceType:'deathAidMember',sourceId:'old-row',targetUid:'u1'},{sourceType:'contributor',sourceId:'c1',targetUid:'u2'},{sourceType:'deathAidMember',sourceId:'no-name-row',targetUid:'u1'}]);
+ assert.equal(c.window.pondoLinkTargetBySource.get('deathAidMember~old-row'),'u1');
+ assert.equal(c.window.pondoLinkTargetBySource.get('contributor~c1'),'u2');
+ assert.equal(c.window.pondoLinkTargetBySource.get('deathAidMember~no-name-row'),'u1','rows without resolvable names still expose their link target');
+});
+test('adding online rows explains how they reach member dashboards',()=>{
+ const start=html.indexOf('async function prepopulateDeathAidOnlineMembers');
+ const body=html.slice(start,html.indexOf('}finally{deathAidPrepopulateBusy=false}',start));
+ assert.ok(body.includes('else if(added.length)appAlert('),'added rows report routing instead of staying silent');
+ assert.ok(body.includes('queued for automatic linking'),'the insert outcome explains routing');
+ assert.ok(body.includes('only after the link is confirmed'),'the delay is stated honestly');
+ assert.ok(body.includes('open Team and review'),'a missing link names the next step');
+});
+test('the record detail marks rows that are not routed to a member account',()=>{
+ assert.ok(html.includes('deathAidMember~'),'rows resolve their link target');
+ assert.ok(html.includes('Not linked to a member account'),'unlinked rows say so on the record');
+ assert.ok(html.includes(' not linked to a member account'),'the record summary counts unlinked rows');
+});
+test('the member dashboard passes the corrected name into Death Aid review matching',()=>{
+ const ui=fs.readFileSync('member-account-ui.js','utf8');
+ assert.ok(ui.includes('candidates(data,member,aliasName(member))'),'statement candidates know the corrected name');
+ const aliased=ui.match(/deathSummary\(statementData\([^)]+\),\w+,\{linksConfirmed:true,complete:!snap\.deathIncomplete&&!snap\.truncated,alias:aliasName\(\w+\)\}\)/g)||[];
+ assert.equal(aliased.length,2,'member and directory tiles both pass the alias');
+});
