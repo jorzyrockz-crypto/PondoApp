@@ -11590,10 +11590,11 @@ function createdByBadge(record){
   const stamp=record&&record.createdBy; if(!stamp||!stamp.name) return '';
   const members=(window.pondoTeamState&&window.pondoTeamState.members)||[];
   const photoURL=stamp.photoURL||(members.find(m=>m.uid===stamp.uid)||{}).photoURL||null;
-  const initial=(stamp.name||'?').trim().charAt(0).toUpperCase();
+  const shown=(stamp.uid&&(window.pondoMemberProfileFor?.(stamp.uid)||{}).directoryName)||(members.find(m=>m.uid===stamp.uid)||{}).displayName||stamp.name;
+  const initial=(shown||'?').trim().charAt(0).toUpperCase();
   const clay=clayAvatarPath((members.find(m=>m.uid===stamp.uid)||{}).clayAvatar);
   const avatar=photoURL||clay?'<img class="created-by-avatar" src="'+escapeText(photoURL||clay)+'" alt="">':'<span class="created-by-avatar created-by-avatar-initial">'+escapeText(initial)+'</span>';
-  return '<span class="created-by-badge">'+avatar+'<span class="created-by-name">Added by '+escapeText(stamp.name)+'</span></span>';
+  return '<span class="created-by-badge">'+avatar+'<span class="created-by-name">Added by '+escapeText(shown||stamp.name)+'</span></span>';
 }
 function renderTeammateSuggestions(){ const dl=document.getElementById('teammateNameSuggestions'); if(!dl)return; dl.innerHTML=''; const seen=new Set(); teammateNames().forEach(name=>{ const key=name.trim().toLowerCase(); if(!key||seen.has(key))return; seen.add(key); const o=document.createElement('option'); o.value=name; dl.appendChild(o); }); }
 window.renderTeammateSuggestions=renderTeammateSuggestions;
@@ -11624,7 +11625,7 @@ function profileBoxHtml(closeFn){
  const state=window.pondoTeamState||{orgId:null},labels=window.ROLE_LABELS||{};
  const selected=window.clayAvatarChoice?.(user.uid);
  const src=(selected&&selected!=='account'?window.clayAvatarPath?.(selected):null)||user.photoURL||'./assets/clay-profile-avatar.png';
- const name=escapeTeamText(user.displayName||user.email||'Your account');
+ const name=escapeTeamText((window.pondoMemberDisplayName?.(user.uid,user.displayName||user.email||'Your account'))||user.displayName||user.email||'Your account');
  const position=escapeTeamText(state.orgId?(labels[state.role]||state.role||'Member'):'Personal account');
  return '<button type="button" class="header-menu-item avatar-menu-user profile-menu-box" onclick="'+closeFn+'();openProfilePhotoModal()"><img src="'+escapeTeamText(src)+'" alt=""><span class="avatar-menu-user-text"><span class="avatar-menu-name">'+name+'</span><span class="avatar-menu-position">'+position+'</span></span><span class="action-arrow" aria-hidden="true">'+workspaceIcons['arrow-right']+'</span></button>';
 }
@@ -16811,7 +16812,7 @@ async function loadWorkspaceRoleHistory(){
  const key=roleHistoryKey(),ticket=++roleHistoryGeneration;list.replaceChildren();status.textContent='Checking workspace history online…';
  try{const result=await workspaceRoleHistory.readRecent();if(ticket!==roleHistoryGeneration||key!==roleHistoryKey()||!panel.open)return;
   const labels={owner:'Owner',disbursing:'Administrative Officer / Disbursing Officer','project-manager':'Project Manager',reviewer:'Viewer / Reviewer'};
-  const name=uid=>{const m=pondoTeamState.members.find(x=>x.uid===uid);return m?.displayName||m?.email||uid||'Unknown member';};
+  const name=uid=>{const m=pondoTeamState.members.find(x=>x.uid===uid);return (window.pondoMemberDisplayName?.(uid,uid||'Unknown member'))||m?.displayName||m?.email||uid||'Unknown member';};
   for(const item of result.items){const row=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');row.className='team-role-history-entry';title.textContent=name(item.memberUid)+': '+(labels[item.oldRole]||item.oldRole)+' → '+(labels[item.newRole]||item.newRole);let date='Date unavailable';try{if(item.createdAt?.toDate)date=item.createdAt.toDate().toLocaleString()}catch(e){}detail.textContent='Changed by '+name(item.actorUid)+' · '+date;row.append(title,detail);list.appendChild(row);}
   status.textContent=result.items.length?(result.more?'Showing the latest 100 role changes.':'Showing '+result.items.length+' recorded role change'+(result.items.length===1?'':'s')+'.'):'No role changes recorded since this feature was added.';
  }catch(e){if(ticket===roleHistoryGeneration&&key===roleHistoryKey()&&panel.open)status.textContent='History could not be confirmed. Reconnect and refresh; earlier changes are not shown.';}
@@ -17918,7 +17919,7 @@ function renderTeamPanel() {
       info.style.minWidth = '0';
       const name = document.createElement('div');
       name.className = 'tm-name';
-      name.textContent = m.displayName || m.email || m.uid;
+      name.textContent = (window.pondoMemberDisplayName?.(m.uid,m.displayName||m.email||m.uid))||(m.displayName||m.email||m.uid);
       const meta = document.createElement('div');
       meta.className = 'tm-meta';
       meta.textContent = (m.uid === pondoTeamState.uid ? 'You' : (m.email || ''));

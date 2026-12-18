@@ -38,6 +38,18 @@ records, ledger names and printed names are never rewritten.
   `contributionPayments[].receivedBy`, Death Aid payment names) are unchanged
   after corrections.
 
+## Live display names (shell 300 update)
+
+`directory/{uid}` is now streamed (`watch()` over `onSnapshot`): a correction
+reaches every open tab and device without a reload. The display-name helper
+`window.pondoMemberDisplayName(uid, fallback)` resolves
+`directoryName → displayName → email → fallback`, and account labels use it:
+the Members Record directory, Team member rows, the header profile box,
+"Added by" badges, role-history names, and claims rows. **Excluded by design:**
+historical ledger/print/statement names and pickers (member suggestions keep
+the account's own name so link proof stays unambiguous). Every broadcast
+re-renders via `renderAll()` and the statement view's `snapshotChanged()`.
+
 ## Rules note
 
 `firestore.rules` adds `organizations/{orgId}/directory/{uid}` and `memberProfileHistory`
