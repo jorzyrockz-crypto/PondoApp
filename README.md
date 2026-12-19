@@ -33,17 +33,55 @@ PondoApp/
 
 ---
 
-## Running Tests
+## Local development and tests
 
-### Unit Tests
+Use Node.js 22 and serve the repository over HTTP (opening `index.html` as a
+file does not provide normal service-worker behavior):
+
 ```bash
+python3 -m http.server 8000
+# Open http://localhost:8000/ and choose the offline option for local use.
 node --test tests/*.test.cjs
 ```
 
-### Browser Tests (Playwright)
+### Browser tests
+
+Install Chromium or Chrome and the pinned Playwright client in an isolated
+directory, then set the executable path. The Python PDF dependency is needed
+by print-related suites. CI uses the same versions.
+
 ```bash
+npm install --prefix /tmp/pondo-browser playwright-core@1.51.1 axe-core@4.10.3 --no-audit --no-fund
+python3 -m pip install --target /tmp/pondo-python pypdf==7.3.1
+export NODE_PATH=/tmp/pondo-browser/node_modules
+export PYTHONPATH=/tmp/pondo-python
+export AXE_PATH=/tmp/pondo-browser/node_modules/axe-core/axe.min.js
+export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
+test -n "$CHROMIUM_PATH"
 node tests/member-account.browser.cjs
+# Run all browser suites, as CI does:
+for test_file in tests/*.browser.cjs; do node "$test_file" || exit 1; done
 ```
+
+### Security emulators
+
+The security suites require Java 21 and the Firebase emulator dependencies.
+They use the fixed `demo-pondo-security` project and loopback emulators, not a
+production project. The Storage rules are a prototype and are not configured
+for deployment by `firebase.json`.
+
+```bash
+npm ci --prefix emulator-tests --ignore-scripts --no-audit --no-fund
+npm --prefix emulator-tests run test:firestore
+npm --prefix emulator-tests run test:payment-channels
+npm --prefix emulator-tests run test:payment-channels-inline
+```
+
+For Firebase project configuration and deployment precautions, see
+[Firebase project switch](docs/firebase-project-switch.md). Public reports and
+Storage-based attachment sync are incomplete; see
+[public reports](public-report/README.md) and
+[receipt cloud sync](docs/receipt-cloud-sync.md) before considering deployment.
 
 ---
 
@@ -51,3 +89,7 @@ node tests/member-account.browser.cjs
 
 - Official workspace balances are never altered by unconfirmed member payment claims or refund requests.
 - Shared workspace snapshots are readable by workspace members; UI filtering is for presentation, while Firestore security rules enforce write permissions.
+
+- Refund requests and receipt images can currently be read by other workspace members, not only the submitter and approvers.
+- Authorized editors can replace the shared financial snapshot; revision checks guard cooperative clients, not malicious editor changes.
+- Team refund images use a separate Firestore workflow; other expense attachments, including PDFs, remain on the device where they were added. Do not assume they are synced or available on another device. See [receipt cloud sync](docs/receipt-cloud-sync.md).
