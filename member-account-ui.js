@@ -131,7 +131,65 @@
    values.forEach((label,i)=>{const li=text('li',label);const active=stage==='payment'?i===0:stage==='handover'?i===1:false;li.className=active?'is-active':label.startsWith('✓')?'is-complete':'';if(active)li.setAttribute('aria-current','step');steps.append(li)});content.append(steps);
   }
  }
- function renderMember(){
+ // Responsive pagination for the My Contributions table; paging state survives re-renders.
+let contribTableCtx=null;
+const contribPager={page:1,size:25,userSize:false,loaded:0,sig:''};
+const contribPagerMobile=()=>window.matchMedia('(max-width:767px)').matches;
+function contribPagerItems(page,pages){if(pages<=7)return Array.from({length:pages},(_,i)=>i+1);const items=[1],from=Math.max(2,page-1),to=Math.min(pages-1,page+1);if(from>2)items.push('\u2026');for(let i=from;i<=to;i++)items.push(i);if(to<pages-1)items.push('\u2026');items.push(pages);return items;}
+function contribPagerScroll(){const wrap=document.querySelector('#memberContributions .member-table-wrap');if(wrap)wrap.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+function buildContributionsTable(){
+ const ctx=contribTableCtx;if(!ctx)return;
+ const {list,rows,pending,view,s,snap}=ctx;
+ list.replaceChildren();
+ const mobile=contribPagerMobile();
+ if(!contribPager.userSize)contribPager.size=mobile?15:25;
+ const size=Math.max(1,contribPager.size),total=rows.length,pages=Math.max(1,Math.ceil(total/size));
+ const sig=rows.map(c=>c.id).join('|');
+ if(sig!==contribPager.sig){contribPager.sig=sig;contribPager.page=1;contribPager.loaded=0;}
+ contribPager.loaded=mobile?Math.min(Math.max(contribPager.loaded||size,size),total):0;
+ contribPager.page=mobile?1:Math.min(Math.max(1,contribPager.page),pages);
+ const from=mobile?0:(contribPager.page-1)*size,to=mobile?(contribPager.loaded||size):Math.min(total,from+size);
+ const wrap=document.createElement('div');wrap.className='member-table-wrap';
+ const table=document.createElement('table');table.className='member-contributions-table';
+ const head=document.createElement('thead');head.innerHTML='<tr><th scope="col">Obligation</th><th scope="col">Expected</th><th scope="col">Recorded paid</th><th scope="col">Outstanding</th><th scope="col">Pending claims</th><th scope="col">Status</th><th scope="col">Action</th></tr>';
+ const body=document.createElement('tbody');table.append(head,body);wrap.append(table);
+ for(const c of rows.slice(from,to)){const ps=pending.filter(p=>p.contributorId===c.id),p=sumSafe(ps,'amountCents'),status=ps.length?'Pending review':view.more?'Claims incomplete':c.balance===null?'Review needed':c.balance>0?'Unpaid':c.balance<0?'Credit balance':'Paid',tone=c.balance===null||view.more&&!ps.length?'':ps.length||c.balance>0?'soon':'complete',a=snap.contributionActivities.find(x=>x.id===c.activityId),eligible=!!(isMember(s)&&a&&!a.fundraising&&!a.archived&&c.balance!==null&&c.balance>0);
+  const cell=(v,cls)=>{const td=document.createElement('td');if(cls)td.className=cls;td.textContent=v;return td};
+  const r=document.createElement('tr');r.className='member-contribution-record';r.dataset.contributorId=c.id;
+  const nameCell=document.createElement('td');nameCell.append(text('strong',c.title+(c.period?' \u00b7 '+c.period:'')));if(c.archived)nameCell.append(text('small','Archived contribution','member-contribution-archive no-print'));
+  const statusCell=document.createElement('td');statusCell.append(badge(status,tone));
+  const actionCell=document.createElement('td');actionCell.className='member-row-actions';
+  if(eligible){const b=button('Report a payment',()=>openClaim(c.id,b));b.classList.add('member-add-claim');b.setAttribute('aria-label',c.title+(c.period?' '+c.period:'')+', Outstanding '+money(c.balance)+'. Report a payment');actionCell.append(b);r.classList.add('member-row-clickable');r.onclick=e=>{if(!e.target.closest('button'))openClaim(c.id,b)}};
+  r.append(nameCell,cell(money(c.expected),'member-table-money'),cell(money(c.paid),'member-table-money'),cell(money(c.balance),'member-table-money'),cell(view.claimsError?'Unavailable':view.more?'Incomplete':money(p),'member-table-money'),statusCell,actionCell);body.append(r);
+ }
+ const hideFooter=mobile?to>=total:total<=size;
+ if(!hideFooter){
+  const footer=document.createElement('div');footer.className='member-table-footer no-print';
+  const range=text('span','Showing '+(from+1)+'\u2013'+to+' of '+total+' entries','member-table-range');range.setAttribute('aria-live','polite');
+  const controls=document.createElement('nav');controls.className='member-table-controls';controls.setAttribute('aria-label','Contributions table pagination');
+  if(mobile){
+   const more=button('Load More',()=>{contribPager.loaded=Math.min(total,to+size);buildContributionsTable();});more.classList.add('member-table-more');more.setAttribute('aria-label','Load '+Math.min(size,total-to)+' more entries');controls.append(more);
+  }else{
+   const label=text('label','Rows per page','member-table-size');
+   const select=document.createElement('select');select.className='member-table-size-select';select.setAttribute('aria-label','Rows per page');
+   for(const n of [10,25,50,100]){const o=text('option',String(n));o.value=String(n);if(n===size)o.selected=true;select.append(o);}
+   select.onchange=()=>{contribPager.size=Number(select.value);contribPager.userSize=true;contribPager.page=1;buildContributionsTable();contribPagerScroll();};
+   label.append(select);
+   const prev=button('Previous',()=>{contribPager.page-=1;buildContributionsTable();contribPagerScroll();});prev.classList.add('member-table-page-btn');prev.disabled=contribPager.page<=1;
+   const nums=document.createElement('div');nums.className='member-table-pages';
+   for(const item of contribPagerItems(contribPager.page,pages)){
+    if(item==='\u2026')nums.append(text('span','\u2026','member-table-ellipsis'));
+    else{const b=button(String(item),()=>{contribPager.page=item;buildContributionsTable();contribPagerScroll();});b.classList.add('member-table-page-btn');if(item===contribPager.page){b.classList.add('is-current');b.setAttribute('aria-current','page')}nums.append(b);}
+   }
+   const next=button('Next',()=>{contribPager.page+=1;buildContributionsTable();contribPagerScroll();});next.classList.add('member-table-page-btn');next.disabled=contribPager.page>=pages;
+   controls.append(label,prev,nums,next);
+  }
+  footer.append(range,controls);wrap.append(footer);
+ }
+ list.append(wrap);
+}
+window.matchMedia('(max-width:767px)').addEventListener?.('change',()=>{if(!contribTableCtx)return;contribPager.page=1;contribPager.loaded=0;if(!contribPager.userSize)contribPager.size=contribPagerMobile()?15:25;buildContributionsTable();});
+function renderMember(){
   const s=team(),snap=currentSnapshot(),mine=(s.members||[]).find(x=>x.uid===s.uid);if(!view||!mine){resetSummary('Your workspace member profile is unavailable. Refresh Team after joining or switching workspaces.');return;}
   const report=projection(snap,view.links,mine),pending=view.claims.filter(x=>x.status==='pending');
   const sourceSet=typeof window.pondoIdentitySources==='function'?new Set(window.pondoIdentitySources(snap).map(x=>x.type+'~'+x.id)):null;
@@ -154,22 +212,8 @@
   setBadge('memberDeathStatus',!deathComplete?'Review needed':deathSummary.empty?'No payments recorded':kpiStage==='payment'?money(deathSummary.deathAidOutstanding)+' For Payment':kpiStage==='handover'?'Awaiting Remittance':kpiStage==='handed'?'All Remitted':'All settled · Waived');
   renderDeathDiagnostics(snap,deathLinks,deathSummary);
   const list=$('memberContributions');list.replaceChildren();
-  if(!report.contributions.length)noData(list,'No confirmed contribution links. Ask an Owner or AO to review your records.');
-  else{
-   const wrap=document.createElement('div');wrap.className='member-table-wrap';
-   const table=document.createElement('table');table.className='member-contributions-table';
-   const head=document.createElement('thead');head.innerHTML='<tr><th scope="col">Obligation</th><th scope="col">Expected</th><th scope="col">Recorded paid</th><th scope="col">Outstanding</th><th scope="col">Pending claims</th><th scope="col">Status</th><th scope="col">Action</th></tr>';
-   const body=document.createElement('tbody');table.append(head,body);wrap.append(table);list.append(wrap);
-   for(const c of report.contributions){const ps=pending.filter(p=>p.contributorId===c.id),p=sumSafe(ps,'amountCents'),status=ps.length?'Pending review':view.more?'Claims incomplete':c.balance===null?'Review needed':c.balance>0?'Unpaid':c.balance<0?'Credit balance':'Paid',tone=c.balance===null||view.more&&!ps.length?'':ps.length||c.balance>0?'soon':'complete',a=snap.contributionActivities.find(x=>x.id===c.activityId),eligible=!!(isMember(s)&&a&&!a.fundraising&&!a.archived&&c.balance!==null&&c.balance>0);
-    const cell=(v,cls)=>{const td=document.createElement('td');if(cls)td.className=cls;td.textContent=v;return td};
-    const r=document.createElement('tr');r.className='member-contribution-record';r.dataset.contributorId=c.id;
-    const nameCell=document.createElement('td');nameCell.append(text('strong',c.title+(c.period?' · '+c.period:'')));if(c.archived)nameCell.append(text('small','Archived contribution','member-contribution-archive no-print'));
-    const statusCell=document.createElement('td');statusCell.append(badge(status,tone));
-    const actionCell=document.createElement('td');actionCell.className='member-row-actions';
-    if(eligible){const b=button('Report a payment',()=>openClaim(c.id,b));b.classList.add('member-add-claim');b.setAttribute('aria-label',c.title+(c.period?' '+c.period:'')+', Outstanding '+money(c.balance)+'. Report a payment');actionCell.append(b);r.classList.add('member-row-clickable');r.onclick=e=>{if(!e.target.closest('button'))openClaim(c.id,b)}};
-    r.append(nameCell,cell(money(c.expected),'member-table-money'),cell(money(c.paid),'member-table-money'),cell(money(c.balance),'member-table-money'),cell(view.claimsError?'Unavailable':view.more?'Incomplete':money(p),'member-table-money'),statusCell,actionCell);body.append(r);
-   }
-  }
+  if(!report.contributions.length){noData(list,'No confirmed contribution links. Ask an Owner or AO to review your records.');contribTableCtx=null;}
+  else{contribTableCtx={list,rows:report.contributions,pending,view,s,snap};buildContributionsTable();}
   renderDeathStages(report.deathObligations);
   const activity=[];for(const c of report.contributions)for(const p of c.payments)activity.push({date:p.date,title:'Contribution · '+c.title,amount:p.amount,detail:p.method});for(const d of report.death)activity.push({date:d.date,title:d.title,amount:d.amount,detail:d.status});for(const p of report.other)activity.push({date:p.date,title:'Other Funds · '+p.title,amount:p.amount,detail:p.status});for(const r of report.refunds)activity.push({date:r.date,title:'Refund · '+r.title,amount:r.amount,detail:r.status});for(const d of report.donations)activity.push({date:d.date,title:'Donation · '+d.title,amount:d.amount,detail:d.direction});
   activity.sort((a,b)=>String(b.date).localeCompare(String(a.date)));const recent=$('memberRecentActivity');recent.replaceChildren();if(!activity.length)noData(recent,'No linked activity found. Contact an Owner or AO if records are missing.');for(const x of activity.slice(0,20))row(recent,x.title,[x.date,money(x.amount)].filter(Boolean).join(' · '),{icon:'activity',status:x.detail,tone:x.detail==='Personal payment'?'complete':''});
