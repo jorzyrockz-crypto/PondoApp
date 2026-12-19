@@ -61,6 +61,24 @@ async function main(){
   await page.waitForFunction(()=>window.autoLinked.length>0);
   assert.equal(await page.evaluate(()=>window.autoLinked[0].targetUid),'u1','the already-linked account decides');
   assert.equal(await page.evaluate(()=>window.autoLinked[0].sourceId),'late-m');
+  // Name suggestions show the corrected record name, decided by the directory.
+  await page.evaluate(()=>{
+   document.body.classList.remove('role-reviewer');
+   window.pondoTeamState={orgId:'team',uid:'owner',role:'owner',memberConfirmed:true,baselineReady:true,members:[{uid:'u1',displayName:'John Russell'}]};
+   window.pondoCurrentUser={uid:'owner'};
+   window.pondoLinkTargetBySource=new Map([['deathAidMember~m-old','u1']]);
+   window.pondoMemberDisplayName=(uid,f)=>uid==='u1'?'John Russell L. Guadalupe':(f||'');
+   contributionActivities[0].deathAid.payments=[{id:'p1',memberId:'m-old',name:'JONH RUSSEL',position:'Member',expectedAmount:50,amount:0,date:'2026-12-18',method:'',collectedBy:'',source:'personal'}];
+   const form=document.getElementById('deathPaymentForm');form.dataset.workspace=deathAidContext();form.dataset.activity=contributionActivities[0].id;
+   form.querySelector('.death-name').value='russel';
+   deathAidMemberSuggestions();
+  });
+  assert.equal(await page.evaluate(()=>document.querySelector('#deathMemberMatches .death-suggestion strong').textContent),'John Russell L. Guadalupe','suggestions show the corrected record name');
+  assert.match(await page.evaluate(()=>document.querySelector('#deathMemberMatches .death-suggestion small').textContent),/Recorded as JONH RUSSEL/,'the recorded spelling is still shown');
+  await page.evaluate(()=>{document.getElementById('deathPaymentForm').querySelector('.death-name').value='guadalupe';deathAidMemberSuggestions()});
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#deathMemberMatches .death-suggestion').length),1,'typing the corrected name finds the person too');
+  await page.evaluate(()=>{document.querySelector('#deathMemberMatches .death-suggestion').click()});
+  assert.equal(await page.evaluate(()=>document.querySelector('#deathPaymentForm .death-name').value),'John Russell L. Guadalupe','picking the suggestion records the corrected name');
   console.log('Death Aid routing visibility passed.');
  }finally{await browser.close()}
 }

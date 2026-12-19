@@ -84,3 +84,9 @@ test('a name already linked in an earlier record decides a name already in Team 
  await rosterOnly.ctx.autoLinkDeathAidRows();
  assert.equal(rosterOnly.saved.length,0,'without record evidence a failed attempt still waits for Team');
 });
+test('name suggestions show the corrected record name',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes('function deathAidMemberLabel'),'a shared label helper decides the corrected name');
+ assert.ok(html.includes("'Recorded as '+m.name"),'the recorded spelling stays visible beside the corrected name');
+ assert.ok(html.includes("form.querySelector('.death-name').value=deathAidMemberLabel(member)"),'picking a suggestion records the corrected name');
+});
