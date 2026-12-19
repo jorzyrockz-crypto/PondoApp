@@ -47,11 +47,11 @@
  html:root:root[data-pondo-ui="inventory"] body :is(button,input,select,textarea,summary,a):focus-visible {outline:3px solid var(--accent-strong)!important;outline-offset:3px!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #fab {background:var(--preview-primary,#4f46e5)!important;color:#fff!important;border-radius:18px!important;box-shadow:0 8px 22px color-mix(in srgb,var(--preview-primary) 20%,transparent)!important}
  /* Bounded working tables only: exclude statement/office/receipt print previews. */
- html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) {border-collapse:separate!important;border-spacing:0!important;background:var(--surface)!important;color:var(--ink)!important;font-size:13px!important}
- html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) th {background:var(--surface2)!important;color:var(--ink2)!important;border-color:var(--line)!important;padding:12px 16px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.045em;text-transform:uppercase}
- html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) td {background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;padding:14px 16px!important;line-height:1.5}
- html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) td :is(strong,small) {color:inherit!important}
- html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table-wrap,.death-detail-table-wrap) {border:1px solid var(--line)!important;border-radius:16px!important;background:var(--surface)!important}
+ html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) {border-collapse:separate!important;border-spacing:0!important;background:var(--surface)!important;color:var(--ink)!important;font-size:13px!important}
+ html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) th {background:var(--surface2)!important;color:var(--ink2)!important;border-color:var(--line)!important;padding:12px 16px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.045em;text-transform:uppercase}
+ html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) td {background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;padding:14px 16px!important;line-height:1.5}
+ html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) td :is(strong,small) {color:inherit!important}
+ html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table-wrap,.death-detail-table-wrap,.member-table-wrap) {border:1px solid var(--line)!important;border-radius:16px!important;background:var(--surface)!important}
  /* Keep modal dimensions, focus, scroll containers and lifecycle unchanged. */
  html:root:root[data-pondo-ui="inventory"] body :is(.team-modal,.contribution-form-overlay,.statement-overlay,.detail-overlay,.member-refund-overlay,.app-dialog-overlay) {background:rgb(15 23 42 / .55)!important;backdrop-filter:blur(5px)}
  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay .death-aid-dialog,.team-dialog,.contribution-form-dialog,.statement-dialog,.detail-dialog,.member-refund-dialog,.app-dialog,.death-aid-dialog) {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:24px!important;box-shadow:0 24px 80px #02061740!important}
@@ -61,7 +61,7 @@
  html:root:root[data-pondo-ui="inventory"] body .experimental-ui-setting {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
  @media(hover:hover){
   html:root:root[data-pondo-ui="inventory"] #pondoApp .bottomnav .nav-btn:hover {background:var(--surface2)!important}
-  html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) tbody tr:hover td {background:var(--accent-light-surface)!important}
+  html:root:root[data-pondo-ui="inventory"] body :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) tbody tr:hover td {background:var(--accent-light-surface)!important}
  }
  @media(pointer:coarse){html:root:root[data-pondo-ui="inventory"] body :is(.btn,.icon-btn,.death-icon-button) {min-height:44px!important}html:root:root[data-pondo-ui="inventory"] body :is(input.input,select.input) {min-height:44px!important;font-size:16px!important}}
  @media(max-width:700px){html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay .death-aid-dialog,.team-dialog,.contribution-form-dialog,.detail-dialog,.member-refund-dialog,.death-aid-dialog) {border-radius:24px 24px 0 0!important}}
@@ -395,10 +395,10 @@
  html:root:root[data-pondo-ui="inventory"] #pondoApp :is(.source-card-stats,.project-metrics,.dashboard-contribution-values,.refund-card-amounts) strong,
  html:root:root[data-pondo-ui="inventory"] #pondoApp .fund-amount b {font-size:var(--preview-amount-card)!important;font-weight:650!important;line-height:1.35!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums lining-nums!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp #tab-transactions .tx-amount {font-size:15px!important;font-weight:650!important;line-height:1.4!important;font-variant-numeric:tabular-nums lining-nums!important;white-space:nowrap!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) :is(th,td) {padding:var(--preview-cell-padding,12px 14px)!important;vertical-align:middle!important;line-height:1.5!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) th {font-size:11px!important;font-weight:650!important;letter-spacing:.025em!important;text-transform:none!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) td {font-size:13px!important;font-weight:400!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table) td small {font-size:12px!important;line-height:1.5!important;color:var(--ink2)!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) :is(th,td) {padding:var(--preview-cell-padding,12px 14px)!important;vertical-align:middle!important;line-height:1.5!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) th {font-size:11px!important;font-weight:650!important;letter-spacing:.025em!important;text-transform:none!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) td {font-size:13px!important;font-weight:400!important}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp :is(#deathAidFormOverlay,#detailDialog,#tab-funds,#tab-contributions) :is(.death-dashboard-table,.death-detail-table,.contrib-table,.donation-receipts-table,.member-contributions-table) td small {font-size:12px!important;line-height:1.5!important;color:var(--ink2)!important}
  /* Each table has a different schema: only its financial columns align right. */
  html:root:root[data-pondo-ui="inventory"] #pondoApp .death-dashboard-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)),
  html:root:root[data-pondo-ui="inventory"] #pondoApp .death-detail-table :is(th,td):nth-child(3),
@@ -956,21 +956,8 @@
 /* Shell 266: scannable confirmed contribution details; original prose retained
    for the standard UI and print. Pending claims are not recorded payments. */
 @media screen {
- html:root:root[data-pondo-ui="inventory"] #pondoApp #memberContributions .member-contribution-record {grid-template-columns:auto minmax(0,1fr)!important;align-items:start!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp #memberContributions .member-contribution-record>.dashboard-contribution-badge {grid-column:2;justify-self:start;white-space:normal;text-align:left}
- html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-record .member-row-main>p {display:none!important}
- html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown[hidden] {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0;min-width:0}
- html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown>div {min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
- html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown dt {margin:0 0 6px;font-size:11px;font-weight:500;line-height:1.5;color:var(--ink2)}
- html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown dd {margin:0;font-size:16px;font-weight:650;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+ html:root:root[data-pondo-ui="inventory"] #pondoApp #memberContributions .member-contributions-table .dashboard-contribution-badge {white-space:normal!important;text-align:left!important}
  html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-archive {display:block;font-size:11px;color:var(--ink2);margin:8px 0}
- @media(max-width:900px) {html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown[hidden] {grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(max-width:420px) {
-  html:root:root[data-pondo-ui="inventory"] #pondoApp #memberContributions .member-contribution-record {gap:10px!important}
-  html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown[hidden] {gap:8px}
-  html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown>div {padding:8px}
-  html:root:root[data-pondo-ui="inventory"] #pondoApp .member-contribution-breakdown dd {font-size:14px}
- }
 }
 
 /* Shell 270: softly frosted top cards, only over active Pondo Artwork.

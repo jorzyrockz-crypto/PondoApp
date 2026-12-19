@@ -29,7 +29,7 @@
   pending.innerHTML='<header><h2 id="walletPayTitle">Pay via QR / Wallet</h2><button type="button" data-close aria-label="Close payment QR">×</button></header><p role="status">Checking the latest Owner payment details…</p><p>Your payment options will appear here. No payment has been made.</p>';
   document.body.append(pending);let cancelled=false;
   pending.querySelector('[data-close]').onclick=()=>pending.close();pending.addEventListener('close',()=>{cancelled=true;pending.remove();if(origin?.isConnected)origin.focus()});pending.showModal();
-  try{const confirmed=await refresh(true,false);if(cancelled||sc!==scope()||!active())return;
+  try{const confirmed=await refresh(true,false);if(cancelled||!pending.open||sc!==scope()||!active())return;
    if(!confirmed){pending.querySelector('[role=status]').textContent='Payment QR settings could not be confirmed. No payment report has been opened. Check your connection and try again.';pending.append(button('Retry loading QR',()=>{pending.close();openPay(args)}));return;}
    // Keep the first frame immediate, but do not enable transfers using unchecked destinations.
    pending.close();pending.remove();return showPay({...args,trigger:origin});
