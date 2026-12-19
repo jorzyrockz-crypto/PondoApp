@@ -80,3 +80,14 @@ test('preview confirmation binds personal data, selected views and currency',asy
  await assert.rejects(t.api.publicReportEnable(req),{code:'failed-precondition'});
  assert.equal([...t.data.keys()].some(k=>k.startsWith('publicReports/')),false);
 });
+
+test('revocation and confirmation invalidate previously reviewed previews',async()=>{
+ const t=setup({'organizations/school/members/owner':{role:'owner'},'organizations/school/data/snapshot':snapshot()});
+ const beforeDisable=await t.api.publicReportPreview(owner);
+ await t.api.publicReportDisable(owner);
+ await assert.rejects(t.api.publicReportEnable({...owner,data:{...owner.data,previewDigest:beforeDisable.previewDigest}}),{code:'failed-precondition'});
+ const preview=await t.api.publicReportPreview(owner);
+ const request={...owner,data:{...owner.data,previewDigest:preview.previewDigest}};
+ await t.api.publicReportEnable(request);
+ await assert.rejects(t.api.publicReportEnable(request),{code:'failed-precondition'});
+});

@@ -7,7 +7,7 @@ permissions:
 jobs:
   security-emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,3 +31,7 @@ jobs:
             python -c 'import os,pathlib; raw=pathlib.Path(os.environ["RUNNER_TEMP"],"emulator-test.log").read_text(errors="replace"); import re; s="\n".join(re.findall(r"not ok .*?(?=\n  \.\.\.|\Z)",raw,re.S))[-3500:] or raw[-3500:]; print("::error::"+s.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
           fi
           exit "$result"
+      - name: Run payment channel Firestore and Storage security tests
+        run: npm --prefix emulator-tests run test:payment-channels
+      - name: Run inline payment channel security tests
+        run: npm --prefix emulator-tests run test:payment-channels-inline
