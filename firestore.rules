@@ -116,6 +116,7 @@ service cloud.firestore {
       match /settings/paymentChannels {
         function channel(c) {
           return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
+            && c.keys().hasAll(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
             && c.id is string && c.id.matches('^[A-Za-z0-9_-]{12,100}$')
             && c.provider in ['GCash','Maya','QRPh','Bank']
             && c.accountName is string && c.accountName.size()>0 && c.accountName.size()<=160
