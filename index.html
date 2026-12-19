@@ -16145,7 +16145,7 @@ function applyAppearance(){
     // current background (gradient, image, or solid) onto <html> too, so
     // any such sliver is visually seamless instead of a mismatched patch,
     // while still keeping the plain theme-color metas on a flat fallback.
-    document.documentElement.style.background=document.body.style.background||chrome;
+    document.documentElement.style.background=getComputedStyle(document.body).background||chrome;
     document.documentElement.style.backgroundColor=chrome;
   })();
   document.documentElement.style.fontSize='16px';
@@ -16257,6 +16257,8 @@ document.addEventListener('click',e=>{if(e.target.closest('button') && appSettin
   document.addEventListener('touchcancel', reset, {passive:true});
 })();
 if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',()=>{if(appSettings.appearance.mode==='system') applyAppearance();});}
+// Keep the overscroll canvas in sync when responsive artwork changes on rotation.
+window.addEventListener('resize',()=>{document.documentElement.style.background=getComputedStyle(document.body).background;});
 setInterval(()=>{if(appSettings.appearance.mode==='auto') applyAppearance();if(document.getElementById('tab-dashboard').style.display!=='none'&&!document.getElementById('dashboardContributionCards').contains(document.activeElement))renderContributionDashboard();updateBackupReminder();updateDataSafetyWarnings();if(window.checkReminderNotifications)window.checkReminderNotifications();},60000);
 
 document.addEventListener('keydown', e=>{ if(document.getElementById('presentation').style.display!=='none'){ if(e.key==='ArrowRight') nextSlide(); if(e.key==='ArrowLeft') prevSlide(); if(e.key==='Escape') closePresentation(); } });
