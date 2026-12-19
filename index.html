@@ -9291,6 +9291,10 @@ body.dark-mode :is(#otherPaymentOverlay,#otherHandoverOverlay) .other-payment-di
  body.dark-mode #tab-dashboard :is(.dashboard-rail-link,.dashboard-rail-arrow):focus-visible{outline-color:var(--accent-on-dark)}
  body.dark-mode #tab-dashboard .dashboard-death-aid-callout{background:#4b351c;border-color:#78542c;color:#ffe0a9}
  body.dark-mode #tab-dashboard #fundCards .card-open-hint,body.dark-mode #tab-dashboard #dashboardContributionCards .dashboard-contribution-open{background:rgba(15,26,48,.38);color:var(--accent-on-dark)!important}
+ /* True black keeps cards and their padded controls neutral: the navy fills
+    above would show as dark boxes on the black-based card surfaces. */
+ body.dark-mode.oled-mode #tab-dashboard #fundCards .card-open-hint,body.dark-mode.oled-mode #tab-dashboard #dashboardContributionCards .dashboard-contribution-open{background:#1b1b1b!important;border:1px solid #4b4b4b!important}
+ body.dark-mode.oled-mode .progress,body.dark-mode.oled-mode .bar-track,body.dark-mode.oled-mode .dashboard-contribution-track{background:#151515!important}
  @media(max-width:480px){#tab-dashboard .dashboard-rail-heading{gap:2px}#tab-dashboard .dashboard-rail-actions{margin-left:auto}#tab-dashboard .dashboard-rail-title h2{font-size:18px}}
 }
 
