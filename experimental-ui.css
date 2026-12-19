@@ -1028,3 +1028,28 @@
   html:root:root[data-pondo-ui="inventory"] body :is(#offlineDemoDialog,#quickShareDialog,#walletPayDialog) {border-radius:24px 24px 0 0!important}
  }
 }
+
+/* The personal timeline exists only in the device-local experimental view. */
+.member-fyp { display:none; }
+html[data-member-fyp="on"] .member-fyp { display:block !important; margin:18px 0; padding:24px; border:1px solid var(--line); border-radius:24px; background:var(--surface); }
+.member-fyp-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.member-fyp-heading h2 { margin:4px 0; font-size:clamp(1.55rem,3vw,2rem); }
+.member-fyp-heading p,.member-fyp-status,.member-fyp-footnote { color:var(--ink2); font-size:.87rem; line-height:1.5; }
+.member-fyp-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:16px; background:var(--preview-accent-light-surface, var(--tint)); color:var(--preview-accent, var(--accent)); font-size:26px; }
+.member-fyp-filters { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 12px; }
+.member-fyp-filters button { border:1px solid var(--line); background:var(--surface2); color:var(--ink); border-radius:999px; padding:9px 15px; font:inherit; font-weight:700; cursor:pointer; }
+.member-fyp-filters button[aria-pressed="true"] { background:var(--preview-accent, var(--accent)); color:var(--surface); border-color:var(--preview-accent, var(--accent)); }
+.member-fyp-feed { display:grid; gap:10px; }
+.member-fyp-card { display:flex; align-items:flex-start; gap:14px; padding:16px; border:1px solid var(--line); background:var(--surface2); border-radius:18px; }
+.member-fyp-card-icon { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:13px; background:var(--preview-accent-light-surface, var(--tint)); color:var(--preview-accent, var(--accent)); font-weight:800; }
+.member-fyp-card-main { flex:1; min-width:0; }
+.member-fyp-card-top { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+.member-fyp-card h3 { margin:0; font-size:1rem; overflow-wrap:anywhere; }
+.member-fyp-card-amount { white-space:nowrap; font-weight:800; }
+.member-fyp-card p { margin:5px 0; color:var(--ink2); font-size:.85rem; overflow-wrap:anywhere; }
+.member-fyp-card button { margin-top:5px; padding:0; border:0; color:var(--preview-accent, var(--accent)); background:transparent; font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; }
+.member-fyp button:focus-visible { outline:3px solid var(--preview-accent, var(--accent)); outline-offset:3px; }
+#memberFypMore { margin-top:14px; }
+@media(max-width:480px) { html[data-member-fyp="on"] .member-fyp { padding:18px; border-radius:20px; } .member-fyp-card-top { flex-wrap:wrap; } }
+
+.member-fyp-kicker { color:var(--preview-accent, var(--accent)); font-size:.72rem; font-weight:800; letter-spacing:.08em; }

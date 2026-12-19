@@ -2,6 +2,7 @@
 (function(){
  'use strict';
  const key='pondo_experimental_ui_v1';
+ const fypKey='pondo_member_fyp_preview_v1';
  const artworkKey='pondo_experimental_artwork_v1';
  const presetKey='pondo_inspired_blue_artwork_v1';
  let presetApplied=false;
@@ -16,7 +17,7 @@
   return true;
  }
  const artworkValue=v=>['existing','pondo','contours','none'].includes(v)?v:'existing';
- let enabled=false,artwork='existing',lastTeamMode;
+ let enabled=false,fypEnabled=false,artwork='existing',lastTeamMode;
  const managed=['--accent','--accent-strong','--accent-deep','--accent-readable','--accent-dark','--accent-soft','--accent-light-surface','--accent-dark-surface','--accent-on-dark','--tint','--tint2','--preview-primary','--preview-primary-hover'].map(k=>k.startsWith('--preview-')?k:k.replace('--','--preview-'));
  function sync(a,palette){
   const body=document.body;if(!body)return;
@@ -37,6 +38,11 @@
  function render(message=''){
   if(enabled)document.documentElement.dataset.pondoUi='inventory';
   else document.documentElement.removeAttribute('data-pondo-ui');
+  if(fypEnabled)document.documentElement.dataset.memberFyp='on';
+  else document.documentElement.removeAttribute('data-member-fyp');
+  const fypToggle=document.getElementById('experimentalFypToggle'),fypStatus=document.getElementById('experimentalFypStatus');
+  if(fypToggle)fypToggle.checked=fypEnabled;
+  if(fypStatus)fypStatus.textContent=fypEnabled?'For you preview on · this device only.':'For you preview off · original My Account.';
   const input=document.getElementById('experimentalUiToggle'),status=document.getElementById('experimentalUiStatus');
   if(input)input.checked=enabled;
   const art=document.getElementById('experimentalArtwork');if(art){art.value=artwork;art.disabled=!enabled;art.title=enabled?'Choose background artwork for the preview':'Turn on Inventory-inspired UI · Preview above to choose artwork';}
@@ -44,13 +50,18 @@
   if(lastTeamMode!==enabled){lastTeamMode=enabled;window.pondoTeam?.refreshPanel?.();}
   if(status)status.textContent=message||(enabled?'Preview on · Inventory-inspired styling on this device.':'Preview off · Original Pondo styling.');
  }
- try{enabled=localStorage.getItem(key)==='inventory';artwork=artworkValue(localStorage.getItem(artworkKey))}catch{/* Storage blocked: original UI remains the default. */}
+ try{enabled=localStorage.getItem(key)==='inventory';fypEnabled=localStorage.getItem(fypKey)==='on';artwork=artworkValue(localStorage.getItem(artworkKey))}catch{/* Storage blocked: original UI remains the default. */}
  render();
  function bind(){
   render();
   document.getElementById('experimentalArtwork')?.addEventListener('change',e=>{
    artwork=artworkValue(e.target.value);
    try{localStorage.setItem(artworkKey,artwork);render()}catch{render('Artwork changed for this session only. Your browser could not save the preference.')}
+  });
+  document.getElementById('experimentalFypToggle')?.addEventListener('change',e=>{
+   fypEnabled=e.target.checked;
+   try{if(fypEnabled)localStorage.setItem(fypKey,'on');else localStorage.removeItem(fypKey);render()}
+   catch{render();const status=document.getElementById('experimentalFypStatus');if(status)status.textContent='Changed for this session only. Your browser could not save the preview preference.';}
   });
   document.getElementById('experimentalUiToggle')?.addEventListener('change',e=>{
    enabled=e.target.checked;
@@ -59,5 +70,5 @@
   });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
- window.addEventListener('storage',e=>{if(e.key===artworkKey){artwork=artworkValue(e.newValue);render()}else if(e.key===key||e.key===null){enabled=e.key===null?false:e.newValue==='inventory';if(e.key===null)artwork='existing';render()}});
+ window.addEventListener('storage',e=>{if(e.key===fypKey){fypEnabled=e.newValue==='on';render()}else if(e.key===artworkKey){artwork=artworkValue(e.newValue);render()}else if(e.key===key||e.key===null){enabled=e.key===null?false:e.newValue==='inventory';if(e.key===null){artwork='existing';fypEnabled=false;}render()}});
 })();

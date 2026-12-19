@@ -51,10 +51,11 @@ directory, then set the executable path. The Python PDF dependency is needed
 by print-related suites. CI uses the same versions.
 
 ```bash
-npm install --prefix /tmp/pondo-browser playwright-core@1.51.1 --no-audit --no-fund
+npm install --prefix /tmp/pondo-browser playwright-core@1.51.1 axe-core@4.10.3 --no-audit --no-fund
 python3 -m pip install --target /tmp/pondo-python pypdf==7.3.1
 export NODE_PATH=/tmp/pondo-browser/node_modules
 export PYTHONPATH=/tmp/pondo-python
+export AXE_PATH=/tmp/pondo-browser/node_modules/axe-core/axe.min.js
 export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
 test -n "$CHROMIUM_PATH"
 node tests/member-account.browser.cjs
