@@ -115,7 +115,7 @@ service cloud.firestore {
     match /organizations/{orgId} {
       match /settings/paymentChannels {
         function channel(c) {
-          return c is map && c.keys() == ['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'].toSet()
+          return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
             && c.id is string && c.id.matches('^[A-Za-z0-9_-]{12,100}$')
             && c.provider in ['GCash','Maya','QRPh','Bank']
             && c.accountName is string && c.accountName.size()>0 && c.accountName.size()<=160
@@ -128,13 +128,12 @@ service cloud.firestore {
         }
         function valid() {
           let d=request.resource.data;
-          let n=d.channels.size();
           return d.keys().hasOnly(['channels','updatedBy','updatedAt']) && d.keys().hasAll(['channels','updatedBy','updatedAt'])
-            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && n<=8
-            && (n<1 || channel(d.channels[0])) && (n<2 || channel(d.channels[1]))
-            && (n<3 || channel(d.channels[2])) && (n<4 || channel(d.channels[3]))
-            && (n<5 || channel(d.channels[4])) && (n<6 || channel(d.channels[5]))
-            && (n<7 || channel(d.channels[6])) && (n<8 || channel(d.channels[7]));
+            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && d.channels.size()<=8
+            && (d.channels.size()<1 || channel(d.channels[0])) && (d.channels.size()<2 || channel(d.channels[1]))
+            && (d.channels.size()<3 || channel(d.channels[2])) && (d.channels.size()<4 || channel(d.channels[3]))
+            && (d.channels.size()<5 || channel(d.channels[4])) && (d.channels.size()<6 || channel(d.channels[5]))
+            && (d.channels.size()<7 || channel(d.channels[6])) && (d.channels.size()<8 || channel(d.channels[7]));
         }
         allow read: if isMember(orgId) && roleIn(orgId) in ['owner','disbursing','project-manager','reviewer','member'];
         allow create, update: if isOwner(orgId) && valid();
