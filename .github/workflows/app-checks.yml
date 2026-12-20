@@ -15,7 +15,7 @@ jobs:
       - name: Run app unit tests
         run: node --test tests/*.test.cjs
       - name: Install browser test dependency
-        run: npm install --prefix "$RUNNER_TEMP/app-browser" playwright-core --no-audit --no-fund
+        run: npm install --prefix "$RUNNER_TEMP/app-browser" playwright-core@1.51.1 --no-audit --no-fund
       - name: Install PDF test dependency
         run: python3 -m pip install --target "$RUNNER_TEMP/print-python" "pypdf==7.3.1"
       - name: Run app browser workflows
@@ -27,9 +27,11 @@ jobs:
             export PYTHONPATH="$RUNNER_TEMP/print-python"
             export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
             test -n "$CHROMIUM_PATH"
-            for t in tests/*.browser.cjs; do
-              echo "== $t"
-              node "$t"
+            # Run every checked-in browser suite so newly added tests are not
+            # silently omitted from CI. Each script manages its own server.
+            for test_file in tests/*.browser.cjs; do
+              echo "Running $test_file"
+              node "$test_file"
             done
           ) > "$RUNNER_TEMP/browser-test.log" 2>&1
           result=$?

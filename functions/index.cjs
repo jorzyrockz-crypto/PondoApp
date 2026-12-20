@@ -36,11 +36,14 @@ async function requireOwner(tx,ws){
 }
 const configRef=ws=>db.doc('publicShareConfig/'+ws.key);
 const publicRef=id=>db.doc('publicReports/'+id);
+// This tombstone survives revocation, invalidating earlier previews.
+const consentRef=ws=>db.doc('publicShareConsent/'+ws.key);
+function generation(snap){const value=snap.exists?snap.data().generation:0;if(!Number.isSafeInteger(value)||value<0||value>=Number.MAX_SAFE_INTEGER)throw new HttpsError('failed-precondition','Invalid share generation.');return value;}
 function publicDocument(report,currencyCode){return {report,currency:currencyCode,updatedAt:FieldValue.serverTimestamp()}}
 // A confirmation is bound to the exact sanitized report, selection and
 // currency the owner reviewed. This is not an authorization credential.
-function previewDigest(report,selection,code){
- return createHash('sha256').update(JSON.stringify({report,selection,currency:code})).digest('hex');
+function previewDigest(report,selection,code,version){
+ return createHash('sha256').update(JSON.stringify({report,selection,currency:code,generation:version})).digest('hex');
 }
 async function reportFor(tx,ws,selection,personalReport){
  if(!ws.orgId)return safeReport(personalReport,selection);
@@ -55,7 +58,8 @@ exports.publicReportPreview=onCall(async request=>{
  return db.runTransaction(async tx=>{
   await requireOwner(tx,ws);
   const report=await reportFor(tx,ws,selection,request.data?.report);
-  return {report,selection,currency:code,previewDigest:previewDigest(report,selection,code)};
+  const consent=await tx.get(consentRef(ws));
+  return {report,selection,currency:code,previewDigest:previewDigest(report,selection,code,generation(consent))};
  });
 });
 
@@ -74,13 +78,15 @@ exports.publicReportEnable=onCall(async request=>{
  return db.runTransaction(async tx=>{
   await requireOwner(tx,ws);const old=await tx.get(ref);
   const report=await reportFor(tx,ws,selection,request.data?.report);
-  if(typeof request.data?.previewDigest!=='string'||request.data.previewDigest!==previewDigest(report,selection,code))
+  const consent=await tx.get(consentRef(ws)),version=generation(consent);
+  if(typeof request.data?.previewDigest!=='string'||request.data.previewDigest!==previewDigest(report,selection,code,version))
    throw new HttpsError('failed-precondition','The report changed since preview. Review it again before publishing.');
   // Each confirmation starts a new share generation. A delayed update from
   // an earlier configuration must not overwrite the freshly approved report.
   // Changing settings therefore invalidates the old link as well.
   const previous=old.exists?old.data():null,publicId=candidate;
   if(previous && previous.publicId!==publicId)tx.delete(publicRef(previous.publicId));
+  tx.set(consentRef(ws),{generation:version+1});
   tx.set(ref,{publicId,orgId:ws.orgId,deviceId:ws.deviceId||null,ownerUid:ws.uid,selection,currency:code,status:'ready',revision:0});
   tx.set(publicRef(publicId),publicDocument(report,code));
   return {enabled:true,id:publicId,selection,currency:code,revision:0};
@@ -90,6 +96,8 @@ exports.publicReportDisable=onCall(async request=>{
  const ws=workspace(request),ref=configRef(ws);
  return db.runTransaction(async tx=>{
   await requireOwner(tx,ws);const old=await tx.get(ref);
+  const consent=await tx.get(consentRef(ws)),version=generation(consent);
+  tx.set(consentRef(ws),{generation:version+1});
   if(old.exists){tx.delete(publicRef(old.data().publicId));tx.delete(ref)}
   return {enabled:false};
  });

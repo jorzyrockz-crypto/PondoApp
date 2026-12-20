@@ -538,3 +538,25 @@ test('restore checkpoints require atomic removal and restore invites reject forw
  await seed({[base+'/removedMembers/member']:{...checkpoint,removedAt:new Date()}});await assertSucceeds(redeem(member,'member'));
  await assertFails(updateDoc(ref(member,'invites/restore'),{usedCount:2}));
 });
+
+test('snapshot writes reject outsiders, non-editors, stale revisions and impersonation',async()=>{
+ const root='organizations/snapshot-boundary',p=root+'/data/snapshot';
+ await seed({[root]:{name:'Boundary'},[root+'/members/owner']:{uid:'owner',role:'owner'},[root+'/members/editor']:{uid:'editor',role:'project-manager'},[root+'/members/member']:{uid:'member',role:'member'},[p]:{_syncRevision:1,updatedBy:'owner',funds:[{id:'fund',initialAmount:100}]}});
+ const replacement={_syncRevision:2,updatedBy:'editor',funds:[]};
+ await assertFails(setDoc(ref(client('outsider'),p),replacement));
+ await assertFails(setDoc(ref(client('member'),p),{...replacement,updatedBy:'member'}));
+ await assertFails(setDoc(ref(client('editor'),p),{...replacement,_syncRevision:1}));
+ await assertFails(setDoc(ref(client('editor'),p),{...replacement,updatedBy:'owner'}));
+ // Document the current trust boundary: an authorized editor can replace the
+ // whole snapshot. Tightening financial invariants requires a data migration.
+ await assertSucceeds(setDoc(ref(client('editor'),p),replacement));
+});
+
+test('refund records and receipts are currently readable by other members but not outsiders',async()=>{
+ const root='organizations/refund-privacy',id='refund-example-12345',request=root+'/memberRefundRequests/'+id,receipt=root+'/refundReceipts/'+id;
+ await seed({[root]:{name:'Privacy'},[root+'/members/alice']:{uid:'alice',role:'member'},[root+'/members/bob']:{uid:'bob',role:'member'},[request]:{uid:'alice',description:'Private purchase',status:'pending'},[receipt]:{uid:'alice',image:'data:image/jpeg;base64,AAAA'}});
+ await assertSucceeds(getDoc(ref(client('bob'),request)));
+ await assertSucceeds(getDoc(ref(client('bob'),receipt)));
+ await assertFails(getDoc(ref(client('outsider'),request)));
+ await assertFails(getDoc(ref(client('outsider'),receipt)));
+});
