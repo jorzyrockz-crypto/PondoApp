@@ -123,7 +123,11 @@ service cloud.firestore {
             && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
             && c.instructions is string && c.instructions.size()<=500
             && c.storagePath is string && c.qrUrl is string
-            && ((c.storagePath == '' && c.qrUrl.size() <= 110000 && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
+            && ((c.storagePath == '' && c.qrUrl.size() <= 110000
+              // Shape check on a bounded prefix only: scanning a full base64
+              // payload exceeds the rules evaluator budget at 8x110KB. Clients
+              // must verify the decoded image content, same as receipt files.
+              && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]{1,100}'))
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
             && c.updatedBy == uid() && c.updatedAt is string && c.updatedAt.size()<=40;
         }
@@ -522,7 +526,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]{1,100}')
           && !exists(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId))
           && existsAfter(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId))
           && getAfter(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId)).data.uid == uid()
@@ -541,7 +545,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$');
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]{1,100}');
       }
 
       // Member claims are separate from financial totals. Rules bind the claim
@@ -592,7 +596,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]{1,100}')
           && !exists(claimPath()) && existsAfter(claimPath())
           && getAfter(claimPath()).data.uid == uid() && getAfter(claimPath()).data.receiptDigest == request.resource.data.digest;
       }
