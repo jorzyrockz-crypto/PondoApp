@@ -32,6 +32,22 @@ jobs:
           fi
           exit "$result"
       - name: Run payment channel Firestore and Storage security tests
-        run: npm --prefix emulator-tests run test:payment-channels
+        run: |
+          set +e
+          npm --prefix emulator-tests run test:payment-channels > "$RUNNER_TEMP/payment-channel-test.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/payment-channel-test.log"
+          if [ "$result" -ne 0 ]; then
+            python -c 'import os,pathlib; raw=pathlib.Path(os.environ["RUNNER_TEMP"],"payment-channel-test.log").read_text(errors="replace"); import re; s="\n".join(re.findall(r"not ok .*?(?=\n  \.\.\.|\Z)",raw,re.S))[-3500:] or raw[-3500:]; print("::error::"+s.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
+          fi
+          exit "$result"
       - name: Run inline payment channel security tests
-        run: npm --prefix emulator-tests run test:payment-channels-inline
+        run: |
+          set +e
+          npm --prefix emulator-tests run test:payment-channels-inline > "$RUNNER_TEMP/inline-payment-channel-test.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/inline-payment-channel-test.log"
+          if [ "$result" -ne 0 ]; then
+            python -c 'import os,pathlib; raw=pathlib.Path(os.environ["RUNNER_TEMP"],"inline-payment-channel-test.log").read_text(errors="replace"); import re; s="\n".join(re.findall(r"not ok .*?(?=\n  \.\.\.|\Z)",raw,re.S))[-3500:] or raw[-3500:]; print("::error::"+s.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
+          fi
+          exit "$result"

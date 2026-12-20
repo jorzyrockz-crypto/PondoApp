@@ -114,27 +114,34 @@ service cloud.firestore {
     // ---- organizations ----
     match /organizations/{orgId} {
       match /settings/paymentChannels {
+        // Field checks below touch all nine keys, so a map of exactly nine
+        // keys must hold precisely those fields; key-count checks avoid the
+        // keys().hasOnly/hasAll cost that exceeds the evaluator budget at
+        // eight channels.
+        // Inline data-URL QRs cap at 48000 characters (about a 36KB image);
+        // larger images use the storagePath mode. Field checks touch all nine
+        // keys, so a map of exactly nine keys holds precisely those fields.
+        // One channel per provider (four max): fully validating four channels
+        // keeps each write inside the request evaluator budget. Clients must
+        // verify decoded image content.
         function channel(c) {
-          return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
-            && c.keys().hasAll(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
-            && c.id is string && c.id.matches('^[A-Za-z0-9_-]{12,100}$')
+          let p=c.qrUrl.split('base64,');
+          return c is map && c.keys().size() == 9
+            && c.id.size() >= 12 && c.id.size() <= 100
             && c.provider in ['GCash','Maya','QRPh','Bank']
-            && c.accountName is string && c.accountName.size()>0 && c.accountName.size()<=160
-            && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
-            && c.instructions is string && c.instructions.size()<=500
-            && c.storagePath is string && c.qrUrl is string
-            && ((c.storagePath == '' && c.qrUrl.size() <= 110000 && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
+            && c.accountName.size() > 0 && c.accountName.size() <= 160
+            && c.accountNumber.size() > 0 && c.accountNumber.size() <= 100
+            && c.instructions.size() <= 500
+            && ((c.storagePath == '' && c.qrUrl.size() <= 48000 && p.size() == 2 && p[0] in ['data:image/png;','data:image/webp;'])
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
-            && c.updatedBy == uid() && c.updatedAt is string && c.updatedAt.size()<=40;
+            && c.updatedBy == uid() && c.updatedAt.size() <= 40;
         }
         function valid() {
           let d=request.resource.data;
-          return d.keys().hasOnly(['channels','updatedBy','updatedAt']) && d.keys().hasAll(['channels','updatedBy','updatedAt'])
-            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && d.channels.size()<=8
+          return d.keys().size() == 3
+            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && d.channels.size()<=4
             && (d.channels.size()<1 || channel(d.channels[0])) && (d.channels.size()<2 || channel(d.channels[1]))
-            && (d.channels.size()<3 || channel(d.channels[2])) && (d.channels.size()<4 || channel(d.channels[3]))
-            && (d.channels.size()<5 || channel(d.channels[4])) && (d.channels.size()<6 || channel(d.channels[5]))
-            && (d.channels.size()<7 || channel(d.channels[6])) && (d.channels.size()<8 || channel(d.channels[7]));
+            && (d.channels.size()<3 || channel(d.channels[2])) && (d.channels.size()<4 || channel(d.channels[3]));
         }
         allow read: if isMember(orgId) && roleIn(orgId) in ['owner','disbursing','project-manager','reviewer','member'];
         allow create, update: if isOwner(orgId) && valid();
