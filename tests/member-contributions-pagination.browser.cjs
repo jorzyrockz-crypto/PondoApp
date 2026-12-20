@@ -104,6 +104,46 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   });
   await page.waitForFunction(()=>!document.querySelector('#memberContributions .member-table-footer'));
   assert.equal(await page.locator('#memberContributions .member-contribution-record').count(),10);
+  // Monthly obligations (2+ periods on one activity) group into one summary row with expandable months.
+  await page.setViewportSize({width:1200,height:900});
+  await page.evaluate(()=>{
+   const x=blankWorkspaceSnapshot();
+   x.contributionActivities=[{id:'a',title:'Dues',amount:100},{id:'mact',title:'Tanod Contribution',amount:100}];
+   x.contributors=[{id:'c1',activityId:'a',name:'Maria',expected:100,period:'2026-01'},{id:'m1',activityId:'mact',name:'Maria',expected:100,period:'2026-08'},{id:'m2',activityId:'mact',name:'Maria',expected:100,period:'2026-09'},{id:'m3',activityId:'mact',name:'Maria',expected:100,period:'2026-10'}];
+   x.contributionPayments=[{id:'mp1',contributorId:'m1',amount:100,date:'2026-08-05',receivedBy:'Treasurer',method:'personal'}];
+   applySnapshot(x);
+   window.testLinks=[{id:'contributor~c1',sourceType:'contributor',sourceId:'c1',targetUid:'m',revision:1},{id:'contributor~m1',sourceType:'contributor',sourceId:'m1',targetUid:'m',revision:1},{id:'contributor~m2',sourceType:'contributor',sourceId:'m2',targetUid:'m',revision:1},{id:'contributor~m3',sourceType:'contributor',sourceId:'m3',targetUid:'m',revision:1}];
+   pondoMemberAccount.refresh();
+  });
+  await page.waitForFunction(()=>document.querySelector('#memberContributions').textContent.includes('3 months'));
+  const summaryRow=page.locator('#memberContributions tr.member-group-row');
+  assert.equal(await summaryRow.count(),1,'one summary row per recurring obligation');
+  assert.equal(await page.locator('#memberContributions tr.member-group-month').count(),3,'each month is its own row underneath');
+  assert.equal(await page.locator('#memberContributions tr.member-group-month[hidden]').count(),3,'months start collapsed');
+  assert.match(await summaryRow.innerText(),/Tanod Contribution/);
+  assert.match(await summaryRow.innerText(),/2026 \u00b7 3 months/);
+  assert.deepEqual(await summaryRow.locator('.member-table-money').allTextContents(),['\u20b1300','\u20b1100','\u20b1200']);
+  assert.equal(await summaryRow.locator('.dashboard-contribution-badge').innerText(),'2 unpaid');
+  const toggle=summaryRow.locator('.member-group-toggle');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('#memberContributions tr.member-group-month[hidden]').count(),0,'expanding reveals the months');
+  const aug=page.locator('#memberContributions tr[data-contributor-id="m1"]');
+  assert.equal((await aug.innerText()).includes('2026-08'),true,'month rows show their period');
+  assert.equal(await aug.locator('.dashboard-contribution-badge').innerText(),'Paid');
+  await page.evaluate(()=>{window.prints=0;window.print=()=>{window.prints++}});
+  await summaryRow.locator('.member-group-print').click();
+  assert.equal(await page.evaluate(()=>window.prints),1,'summary row prints the months record');
+  const groupDoc=await page.locator('#contributionPrint').innerText();
+  assert.match(groupDoc,/Tanod Contribution/);assert.match(groupDoc,/3 months/);assert.match(groupDoc,/not an official tax receipt/);
+  await page.evaluate(()=>document.body.classList.remove('contribution-printing'));
+  await toggle.click();
+  assert.equal(await page.locator('#memberContributions tr.member-group-month[hidden]').count(),3,'collapsing hides the months again');
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('#memberContributions tr.member-group-row').isVisible(),true,'phone keeps the grouped header card');
+  assert.equal(await page.locator('#memberContributions tr.member-group-month').first().isVisible(),false,'phone months stay collapsed with the group');
   assert.deepEqual(errors,[],'no page errors');
   console.log('My Contributions pagination passed.');
  }finally{await browser.close();server.close()}

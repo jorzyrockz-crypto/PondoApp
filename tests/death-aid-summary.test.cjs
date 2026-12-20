@@ -6,9 +6,9 @@ function data(payments=[],links=[]){return {activities:[{id:'a',deathAid:{subjec
 const payment={id:'p',memberId:'dm',name:'Maria',amount:10,source:'personal',date:'2026-01-01'};
 test('online confirmed empty Death Aid is a known zero',()=>{const s=deathSummary(data(),member,confirmed);assert.equal(s.total,0);assert.equal(s.empty,true);assert.deepEqual(s.reasons,[])});
 test('linked personal and fund-supported payments sum without counting name suggestions',()=>{const s=deathSummary(data([payment,{...payment,id:'f',amount:5,source:'fund'}],[link]),member,confirmed);assert.equal(s.total,1500);assert.equal(s.empty,false);assert.equal(s.entries.length,2)});
-test('legacy zero without a required amount needs review, not an invented balance',()=>{const s=deathSummary(data([{...payment,amount:0}],[link]),member,confirmed);assert.equal(s.total,null);assert.equal(s.deathAidOutstanding,null);assert.match(s.reasons.join(' '),/required amount.*Owner or AO/);assert.equal(s.empty,false)});
+test('legacy zero without a required amount needs review, not an invented balance',()=>{const s=deathSummary(data([{...payment,amount:0}],[link]),member,confirmed);assert.equal(s.total,null);assert.equal(s.deathAidOutstanding,null);assert.match(s.reasons.join(' '),/required amount.*Owner or Administrative Officer/);assert.equal(s.empty,false)});
 test('offline or failed link confirmation never becomes a false zero',()=>{for(const reason of ['Offline: reconnect','Identity links read failed']){const s=deathSummary(data(),member,{reason});assert.equal(s.total,null);assert.ok(s.reasons.includes(reason))}});
-test('orphan links identify the exact missing source ID',()=>{const s=deathSummary(data([],[link]),member,confirmed);assert.equal(s.total,null);assert.equal(s.missing[0].sourceId,'dm');assert.match(s.reasons.join(' '),/member ID dm.*Missing \/ deleted record.*Owner or AO.*Unlink/)});
+test('orphan links identify the exact missing source ID',()=>{const s=deathSummary(data([],[link]),member,confirmed);assert.equal(s.total,null);assert.equal(s.missing[0].sourceId,'dm');assert.match(s.reasons.join(' '),/member ID dm.*Missing \/ deleted record.*Owner or Administrative Officer.*Unlink/)});
 test('unreviewed Death Aid name matches block a known zero; unrelated names do not',()=>{const s=deathSummary(data([payment]),member,confirmed);assert.equal(s.total,null);assert.equal(s.unresolved.length,1);assert.match(s.reasons.join(' '),/unreviewed.*member ID dm.*activity a/);assert.equal(deathSummary(data([{...payment,name:'Other'}]),member,confirmed).total,0)});
 test('a known different-account link is not an unresolved name match',()=>{assert.equal(deathSummary(data([payment],[{...link,targetUid:'other'}]),member,confirmed).total,0)});
 test('missing, truncated, malformed and invalid data never masquerade as zero',()=>{for(const [d,opts] of [[{identityLinks:[]},confirmed],[data(),{...confirmed,complete:false}],[{activities:[{id:'a',deathAid:{}}],identityLinks:[]},confirmed],[data([{...payment,amount:'invalid'}],[link]),confirmed],[data([payment,payment],[link]),confirmed]]){const s=deathSummary(d,member,opts);assert.equal(s.total,null);assert.match(s.reasons.join(' '),/incomplete, truncated/)} });
@@ -19,7 +19,7 @@ test('paid ₱50 plus an orphaned Death Aid identity is unavailable with an unli
  const input=data([{...payment,amount:50}],[link,orphan]);
  const s=deathSummary(input,member,confirmed);
  assert.equal(s.total,null);assert.deepEqual(s.missing,[orphan]);
- assert.match(s.reasons.join(' '),/deleted-dam.*Missing \/ deleted record.*Owner or AO.*Unlink.*exact source ID/);
+ assert.match(s.reasons.join(' '),/deleted-dam.*Missing \/ deleted record.*Owner or Administrative Officer.*Unlink.*exact source ID/);
  assert.deepEqual(missingIdentityLinks(input,member),[orphan]);assert.equal(hasDeathAidMember(input,'deleted-dam'),false);
  assert.equal(deathSummary({...input,identityLinks:[link,{...orphan,targetUid:null}]},member,confirmed).total,5000,'revoking the orphan restores the known total');
 });
