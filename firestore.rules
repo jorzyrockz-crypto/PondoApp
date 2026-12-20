@@ -114,20 +114,19 @@ service cloud.firestore {
     // ---- organizations ----
     match /organizations/{orgId} {
       match /settings/paymentChannels {
-        // Inline data-URL QRs are capped at 24000 characters (about an 18KB
-        // image): a full base64 match per channel exceeds the rules evaluator
-        // budget at 8 channels with a higher cap. Larger images use the
-        // storagePath mode. Clients must verify decoded image content.
+        // Field checks below touch all nine keys, so a map of exactly nine
+        // keys must hold precisely those fields; key-count checks avoid the
+        // keys().hasOnly/hasAll cost that exceeds the evaluator budget at
+        // eight channels.
         function channel(c) {
-          return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
-            && c.keys().hasAll(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
+          return c is map && c.keys().size() == 9
             && c.id is string && c.id.matches('^[A-Za-z0-9_-]{12,100}$')
             && c.provider in ['GCash','Maya','QRPh','Bank']
             && c.accountName is string && c.accountName.size()>0 && c.accountName.size()<=160
             && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
             && c.instructions is string && c.instructions.size()<=500
             && c.storagePath is string && c.qrUrl is string
-            && ((c.storagePath == '' && c.qrUrl.size() <= 24000
+            && ((c.storagePath == '' && c.qrUrl.size() <= 110000
               && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
             && c.updatedBy == uid() && c.updatedAt is string && c.updatedAt.size()<=40;
