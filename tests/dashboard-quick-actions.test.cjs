@@ -4,9 +4,9 @@ const html=fs.readFileSync('index.html','utf8');
 test('Overview quick actions keep their handlers and use the requested labels',()=>{
  const actions=html.slice(html.indexOf('<div class="dashboard-hero-actions no-print">'),html.indexOf('<div id="dashboardActionsHome">'));
  for(const [label,handler] of [['Refund','openRefundRequest()'],['Transaction','openTxModal()'],['Donation','openCashDonation()'],['Death Aid','openDashboardDeathAid()']]){
-  assert.ok(actions.includes(handler));assert.match(actions,new RegExp('(?:\\+|</svg>) '+label+'</button>'));
+  assert.ok(actions.includes(handler));assert.ok(actions.includes('>'+label+'</strong>'),label+' tile label');
  }
- assert.match(actions,/id="dashboardOtherFunds"[^>]*onclick="openOtherPayment\(\)"[^>]*>\+ Other Funds<\/button>/);
+ assert.ok(actions.includes('id="dashboardOtherFunds"'));assert.ok(actions.includes('openOtherPayment()'));assert.ok(actions.includes('>Other Funds</strong>'));
  assert.equal((actions.match(/<button\b/g)||[]).length,5);
 });
 test('quick actions have distinct light and dark color treatments without altering layout',()=>{
