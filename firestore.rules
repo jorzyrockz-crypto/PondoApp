@@ -121,8 +121,9 @@ service cloud.firestore {
         // Inline data-URL QRs cap at 48000 characters (about a 36KB image);
         // larger images use the storagePath mode. Field checks touch all nine
         // keys, so a map of exactly nine keys holds precisely those fields.
-        // Checks stay minimal per channel: eight channels share one request's
-        // evaluator budget. Clients must verify decoded image content.
+        // One channel per provider (four max): fully validating four channels
+        // keeps each write inside the request evaluator budget. Clients must
+        // verify decoded image content.
         function channel(c) {
           let p=c.qrUrl.split('base64,');
           return c is map && c.keys().size() == 9
@@ -138,11 +139,9 @@ service cloud.firestore {
         function valid() {
           let d=request.resource.data;
           return d.keys().size() == 3
-            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && d.channels.size()<=8
+            && d.updatedBy==uid() && d.updatedAt==request.time && d.channels is list && d.channels.size()<=4
             && (d.channels.size()<1 || channel(d.channels[0])) && (d.channels.size()<2 || channel(d.channels[1]))
-            && (d.channels.size()<3 || channel(d.channels[2])) && (d.channels.size()<4 || channel(d.channels[3]))
-            && (d.channels.size()<5 || channel(d.channels[4])) && (d.channels.size()<6 || channel(d.channels[5]))
-            && (d.channels.size()<7 || channel(d.channels[6])) && (d.channels.size()<8 || channel(d.channels[7]));
+            && (d.channels.size()<3 || channel(d.channels[2])) && (d.channels.size()<4 || channel(d.channels[3]));
         }
         allow read: if isMember(orgId) && roleIn(orgId) in ['owner','disbursing','project-manager','reviewer','member'];
         allow create, update: if isOwner(orgId) && valid();
