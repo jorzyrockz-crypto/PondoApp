@@ -7,14 +7,14 @@ async function activation(keys,{failPut=false}={}){
  vm.runInNewContext(worker,{self,caches,URL,Response:class{constructor(body){this.body=body}},Promise,console:{warn(){}}});let pending;handlers.activate({waitUntil:p=>pending=p});await pending;return {puts,deleted,claimed};
 }
 test('worker records the release marker only on an update and keeps other apps caches',async()=>{
- let fresh=await activation(['pondo-v321','other-app']);assert.equal(fresh.puts.length,0);assert.deepEqual(fresh.deleted,[]);assert.equal(fresh.claimed,1);
- let update=await activation(['pondo-v185','pondo-v321','other-app']);assert.deepEqual(update.puts,[['pondo-v321','./.pondo-update-ready-v227','updated']]);assert.deepEqual(update.deleted,['pondo-v185']);assert.equal(update.claimed,1);
+ let fresh=await activation(['pondo-v322','other-app']);assert.equal(fresh.puts.length,0);assert.deepEqual(fresh.deleted,[]);assert.equal(fresh.claimed,1);
+ let update=await activation(['pondo-v185','pondo-v322','other-app']);assert.deepEqual(update.puts,[['pondo-v322','./.pondo-update-ready-v228','updated']]);assert.deepEqual(update.deleted,['pondo-v185']);assert.equal(update.claimed,1);
 });
-test('marker storage failure never prevents update activation',async()=>{let result=await activation(['pondo-v185','pondo-v321'],{failPut:true});assert.deepEqual(result.deleted,['pondo-v185']);assert.equal(result.claimed,1)});
+test('marker storage failure never prevents update activation',async()=>{let result=await activation(['pondo-v185','pondo-v322'],{failPut:true});assert.deepEqual(result.deleted,['pondo-v185']);assert.equal(result.claimed,1)});
 test('About dialog, release version, update marker and readiness hooks stay in sync',()=>{
  assert.match(html,/id="aboutMenuItem"[^>]*onclick="closeHeaderMore\(\);openPondoAbout\(\)"/);
  assert.match(html,/id="aboutOverlay"[^>]*hidden/);assert.match(html,/role="dialog" aria-modal="true" aria-labelledby="aboutTitle"/);
- assert.match(html,/App version 220/);assert.match(worker,/CACHE_VERSION = 'pondo-v321'/);assert.match(html,/const release='227'/);assert.match(worker,/\.pondo-update-ready-v227/);
+ assert.match(html,/App version 220/);assert.match(worker,/CACHE_VERSION = 'pondo-v322'/);assert.match(html,/const release='228'/);assert.match(worker,/\.pondo-update-ready-v228/);
  assert.match(html,/<div class="about-release"><h3>What’s new<\/h3><h4>[A-Z][a-z]+ \d{4}<\/h4><ul>/);
  assert.match(html,/<details class="about-release-archive"><summary>Earlier updates<\/summary><h4>[A-Z][a-z]+ \d{4}<\/h4><ul>/);
  assert.match(html,/await navigator\.serviceWorker\.ready/);assert.match(html,/worker\.state==='activated'/);assert.match(html,/worker\.addEventListener\('statechange',changed\)/);assert.match(html,/cache\.match\(marker\)/);assert.match(html,/window\.pondoCheckWhatsNew\?\.\(\)/);
@@ -42,14 +42,14 @@ test('HTML and local module scripts are release-versioned and precached together
 
 test('artwork assets have distinct shell URLs shared by HTML and offline precache',()=>{
  for(const asset of ['experimental-ui.js','experimental-ui.css']){
-  const url='./'+asset+'?shell=321&v=227';
+  const url='./'+asset+'?shell=322&v=228';
   assert.ok(html.includes(url));assert.ok(worker.includes("'"+url+"'"));
-  assert.ok(!html.includes(asset+'?v=227"'));
+  assert.ok(!html.includes(asset+'?v=228"'));
  }
 });
 
 test('Death Aid summary and diagnostic scripts use shell-matched cache-busted URLs',()=>{
  for(const asset of ['account-statement.js','account-statement-ui.js','member-account-ui.js']){
-  const url='./'+asset+'?shell=321&v=227';assert.ok(html.includes('src="'+url+'"'));assert.ok(worker.includes("'"+url+"'"));assert.ok(!html.includes("'./"+asset+'?v=227'));
+  const url='./'+asset+'?shell=322&v=228';assert.ok(html.includes('src="'+url+'"'));assert.ok(worker.includes("'"+url+"'"));assert.ok(!html.includes("'./"+asset+'?v=228'));
  }
 });
