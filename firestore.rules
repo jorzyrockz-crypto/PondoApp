@@ -114,9 +114,10 @@ service cloud.firestore {
     // ---- organizations ----
     match /organizations/{orgId} {
       match /settings/paymentChannels {
-        // QR payload check is prefix + first char only (constant cost): full
-        // base64 scans exceed the rules evaluator budget with 8 large channels.
-        // Clients must verify decoded image content, as with receipt files.
+        // Inline data-URL QRs are capped at 24000 characters (about an 18KB
+        // image): a full base64 match per channel exceeds the rules evaluator
+        // budget at 8 channels with a higher cap. Larger images use the
+        // storagePath mode. Clients must verify decoded image content.
         function channel(c) {
           return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
             && c.keys().hasAll(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
@@ -126,8 +127,8 @@ service cloud.firestore {
             && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
             && c.instructions is string && c.instructions.size()<=500
             && c.storagePath is string && c.qrUrl is string
-            && ((c.storagePath == '' && c.qrUrl.size() <= 110000
-              && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]'))
+            && ((c.storagePath == '' && c.qrUrl.size() <= 24000
+              && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
             && c.updatedBy == uid() && c.updatedAt is string && c.updatedAt.size()<=40;
         }
@@ -526,7 +527,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]')
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
           && !exists(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId))
           && existsAfter(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId))
           && getAfter(/databases/$(database)/documents/organizations/$(orgId)/memberRefundRequests/$(requestId)).data.uid == uid()
@@ -545,7 +546,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]');
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$');
       }
 
       // Member claims are separate from financial totals. Rules bind the claim
@@ -596,7 +597,7 @@ service cloud.firestore {
           && request.resource.data.uid == uid() && request.resource.data.createdAt == request.time
           && request.resource.data.digest is string && request.resource.data.digest.matches('^[a-f0-9]{64}$')
           && request.resource.data.image is string && request.resource.data.image.size() <= 600000
-          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]')
+          && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$')
           && !exists(claimPath()) && existsAfter(claimPath())
           && getAfter(claimPath()).data.uid == uid() && getAfter(claimPath()).data.receiptDigest == request.resource.data.digest;
       }
