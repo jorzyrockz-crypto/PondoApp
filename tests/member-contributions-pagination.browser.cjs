@@ -65,8 +65,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('n
   const paid=page.locator('#memberContributions tr[data-contributor-id="c1"]');
   assert.equal(await paid.locator('.dashboard-contribution-badge').innerText(),'Paid');
   assert.ok((await paid.locator('.dashboard-contribution-badge').getAttribute('class')).includes('complete'));
-  assert.deepEqual(await paid.locator('.member-table-money').allTextContents(),['₱100','₱100','₱0','₱0']);
-  assert.equal(await page.locator('#memberContributions .member-add-claim').count(),24,'unpaid rows keep their Report a payment action');
+  assert.deepEqual(await paid.locator('.member-table-money').allTextContents(),['₱100','₱100','₱0']);
+  assert.equal(await page.locator('#memberContributions .member-add-claim').count(),25,'every row keeps a Report a payment slot');
+  assert.equal(await page.locator('#memberContributions .member-add-claim:disabled').count(),1,'inapplicable Report buttons are greyed, not removed');
+  assert.equal(await page.locator('#memberContributions .member-row-print').count(),25,'every row offers a print action');
+  assert.equal(await page.locator('#memberContributions thead th').first().evaluate(e=>getComputedStyle(e).position),'sticky','table header sticks while the rows scroll');
+  assert.equal(await page.locator('#memberContributions td.member-row-actions').first().evaluate(e=>getComputedStyle(e).position),'sticky','action column sticks while the table scrolls sideways');
+  await page.evaluate(()=>{window.prints=0;window.print=()=>{window.prints++}});
+  await page.locator('#memberContributions tr[data-contributor-id="c1"] .member-row-print').click();
+  assert.equal(await page.evaluate(()=>window.prints),1,'row print opens the print dialog');
+  const printDoc=await page.locator('#contributionPrint').innerText();
+  assert.match(printDoc,/Contribution record/);assert.match(printDoc,/Payments recorded/);assert.match(printDoc,/not an official tax receipt/);
+  await page.evaluate(()=>document.body.classList.remove('contribution-printing'));
   // Paging: range text, row window and smooth scroll back to the table top.
   await page.locator('#memberContributions .member-table-pages .member-table-page-btn').nth(1).click();
   await page.waitForFunction(()=>document.querySelectorAll('#memberContributions .member-contribution-record').length===25);
