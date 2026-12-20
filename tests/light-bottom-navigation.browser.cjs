@@ -12,7 +12,7 @@ const { chromium } = require('playwright-core');
     if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
     fs.readFile(file, (err, data) => {
       if (err) return res.writeHead(404).end();
-      res.setHeader('Content-Type', ({'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.webmanifest':'application/manifest+json'})[path.extname(file)] || 'application/octet-stream');
+      res.setHeader('Content-Type', ({'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.webmanifest':'application/manifest+json'})[path.extname(file)] || 'application/octet-stream');
       res.end(data);
     });
   });

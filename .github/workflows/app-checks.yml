@@ -27,63 +27,10 @@ jobs:
             export PYTHONPATH="$RUNNER_TEMP/print-python"
             export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
             test -n "$CHROMIUM_PATH"
-            node tests/death-aid-modal.browser.cjs
-            node tests/cash-donation-workflow.browser.cjs
-            node tests/refund-suggestions.browser.cjs
-            node tests/refund-item-layout.browser.cjs
-            node tests/refund-funding.browser.cjs
-            node tests/refund-uncommitted.browser.cjs
-            node tests/transactions-layout.browser.cjs
-            node tests/sample-data.browser.cjs
-            node tests/offline-sync.browser.cjs
-            node tests/offline-guest-workflow.browser.cjs
-            node tests/shell-version.browser.cjs
-            node tests/team-reference.browser.cjs
-            node tests/team-compact.browser.cjs
-            node tests/clay-profile.browser.cjs
-            node tests/workspace-role-history.browser.cjs
-            node tests/workspace-switcher.browser.cjs
-            node tests/workspace-refresh.browser.cjs
-            node tests/team-draft-reconcile.browser.cjs
-            node tests/team-recovery-notice.browser.cjs
-            node tests/refund-impact.browser.cjs
-            node tests/member-refund.browser.cjs
-            node tests/member-role-guards.browser.cjs
-            node tests/member-account.browser.cjs
-            node tests/member-school-fund.browser.cjs
-            node tests/my-refunds.browser.cjs
-            node tests/refund-transparency.browser.cjs
-            node tests/notification-mobile.browser.cjs
-            node tests/notification-zen.browser.cjs
-            node tests/owner-reminder.browser.cjs
-            node tests/identity-links.browser.cjs
-            node tests/identity-rollover.browser.cjs
-            node tests/member-autocomplete.browser.cjs
-            node tests/member-autocomplete-widget.browser.cjs
-            node tests/account-statement.browser.cjs
-            node tests/account-statement-customize.browser.cjs
-            node tests/account-statement-pagination.browser.cjs
-            node tests/contribution-print-pagination.browser.cjs
-            node tests/phase3-identity-statement.browser.cjs
-            node tests/tablet-dashboard-permission.browser.cjs
-            node tests/dashboard-overview-revamp.browser.cjs
-            node tests/dashboard-rails.browser.cjs
-            node tests/dashboard-quick-actions.browser.cjs
-            node tests/quick-actions.browser.cjs
-            node tests/quick-action-matching.browser.cjs
-            node tests/quick-action-synonyms.browser.cjs
-            node tests/quick-action-input-mode.browser.cjs
-            node tests/quick-action-enter.browser.cjs
-            node tests/quick-action-purpose.browser.cjs
-            node tests/quick-status-undo.browser.cjs
-            node tests/workspace-status-preview.browser.cjs
-            node tests/other-funds.browser.cjs
-            node tests/other-handover.browser.cjs
-            node tests/presentation-content.browser.cjs
-            node tests/fund-transaction.browser.cjs
-            node tests/fund-tabs.browser.cjs
-            node tests/fund-settings.browser.cjs
-            node tests/income-edit.browser.cjs
+            for t in tests/*.browser.cjs; do
+              echo "== $t"
+              node "$t"
+            done
           ) > "$RUNNER_TEMP/browser-test.log" 2>&1
           result=$?
           cat "$RUNNER_TEMP/browser-test.log"

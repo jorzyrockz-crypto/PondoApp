@@ -29,7 +29,7 @@ async function main(){
   browser=await chromium.launch({executablePath,args,headless:true});
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   await page.route('https://www.gstatic.com/firebasejs/**',route=>route.abort());
-  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});
   await page.waitForFunction(()=>typeof printContribution==='function');
   await page.evaluate(()=>{document.getElementById('authGate').style.display='none';document.getElementById('pondoApp').inert=false;window.print=()=>{};});
   async function pdf(name){await page.emulateMedia({media:'print'});const layout=await page.evaluate(()=>({root:getComputedStyle(document.documentElement).overflow,body:getComputedStyle(document.body).overflow,report:getComputedStyle(document.getElementById('contributionPrint')).position}));assert.equal(layout.root,'visible');assert.equal(layout.body,'visible');assert.equal(layout.report,'static');const file=path.join(dir,name+'.pdf');await page.pdf({path:file,format:'A4',printBackground:true,preferCSSPageSize:true});await page.emulateMedia({media:'screen'});const pages=parsePdf(file);await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));return pages;}
