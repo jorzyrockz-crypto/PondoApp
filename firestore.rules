@@ -124,13 +124,14 @@ service cloud.firestore {
         // Checks stay minimal per channel: eight channels share one request's
         // evaluator budget. Clients must verify decoded image content.
         function channel(c) {
+          let p=c.qrUrl.split('base64,');
           return c is map && c.keys().size() == 9
-            && c.id.size() >= 12 && c.id.size() <= 100 && c.id.matches('^[A-Za-z0-9_-]+$')
+            && c.id.size() >= 12 && c.id.size() <= 100
             && c.provider in ['GCash','Maya','QRPh','Bank']
             && c.accountName.size() > 0 && c.accountName.size() <= 160
             && c.accountNumber.size() > 0 && c.accountNumber.size() <= 100
             && c.instructions.size() <= 500
-            && ((c.storagePath == '' && c.qrUrl.size() <= 48000 && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$'))
+            && ((c.storagePath == '' && c.qrUrl.size() <= 48000 && p.size() == 2 && p[0] in ['data:image/png;','data:image/webp;'])
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
             && c.updatedBy == uid() && c.updatedAt.size() <= 40;
         }
