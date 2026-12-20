@@ -1,7 +1,7 @@
 /* Small, self-contained QR images stored in the Owner-only Firestore settings. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.PondoQrImage=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const MAX_LENGTH=110000;
+ const MAX_LENGTH=48000;
  function valid(value){return typeof value==='string'&&value.length<=MAX_LENGTH&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)}
  async function compress(file){
   if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||!file.size||file.size>=2097152)throw Error('Use a PNG, JPEG or WebP smaller than 2 MB.');

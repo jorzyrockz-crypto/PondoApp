@@ -27,7 +27,7 @@
   "./organization-firestore.mjs?shell=321&v=227": "ec3fe49ee5d62929119e9b2f6445054fb5418edc45842785fc37816738cc48c7",
   "./other-fund-handover-ui.js?v=227": "379f03348f58e153f46461e8d952c2570ac61a248d390568fad0876cbffb5eca",
   "./other-fund-handover.mjs?v=227": "29d7e30dbc5296ff03a9a54280a922146ac025b19b6c64486350d157b9234119",
-  "./payment-qr-image.js?shell=321&v=227": "831c2c5817cfa1560b59ec26623e29b0e9de9c363855921d0bcf9a963d410546",
+  "./payment-qr-image.js?shell=321&v=227": "bc7fe58e00dd2aaedecbeafc35db9644689094799794b766295544152b66145d",
   "./payment-wallet-ui.js?shell=321&v=227": "437b9d29b14c41a94abe4a19832e7d7af7634417ce60a936e7821c914a9c31c8",
   "./quick-actions.js?v=227": "6ebc7c96c125a63f4563dfd9b23348437244e9d932064a77e930814a725f0b61",
   "./quick-share-card.js?shell=321&v=227": "fb9a935d597218cd04fa44d071e7833775dce7297defce8596e5783496636016",
