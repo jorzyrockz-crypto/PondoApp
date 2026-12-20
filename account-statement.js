@@ -86,10 +86,10 @@
   }
   if(!valid)reasons.push('Death Aid records are incomplete, truncated, or contain invalid/duplicate payment entries. Sync and review the register before relying on a total.');
   const missing=links.filter(l=>!hasDeathAidMember(data,l.sourceId));
-  for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' is a Missing / deleted record in the loaded register. Ask an Owner or AO to review and Unlink this exact source ID in Link Accounts after syncing; confirming the link alone does not restore the record.');
+  for(const l of missing)reasons.push('Linked Death Aid member ID '+l.sourceId+' is a Missing / deleted record in the loaded register. Ask an Owner or Administrative Officer to review and Unlink this exact source ID in Link Accounts after syncing; confirming the link alone does not restore the record.');
   if(unresolved.length)reasons.push(unresolved.length+' unreviewed Death Aid name-match candidate(s): '+unresolved.map(p=>'member ID '+(p.memberId||'missing')+' in activity '+(p.activityId||'missing')).join('; ')+'. Review the recorded identity in Team; a name match is not a verified link.');
   const obligations=deathObligations(data,entries.map(e=>key('death',e.activity.id,e.payment.id)));
-  if(obligations.some(d=>d.review))reasons.push('Death Aid required amount is missing or inconsistent. Owner or AO review is required; no outstanding balance was guessed.');
+  if(obligations.some(d=>d.review))reasons.push('Death Aid required amount is missing or inconsistent. Owner or Administrative Officer review is required; no outstanding balance was guessed.');
   const summary=obligationSummary({contributions:[],deathObligations:obligations});
   if(reasons.length)for(const field of ['deathAidExpected','deathAidPaid','deathAidOutstanding','unpaidCount','outstanding'])summary[field]=null;
   return {...summary,total:reasons.length?null:total,reasons,links,missing,unresolved,entries,obligations,empty:!reasons.length&&!entries.length};
