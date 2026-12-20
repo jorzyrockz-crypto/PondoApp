@@ -114,6 +114,9 @@ service cloud.firestore {
     // ---- organizations ----
     match /organizations/{orgId} {
       match /settings/paymentChannels {
+        // QR payload check is prefix + first char only (constant cost): full
+        // base64 scans exceed the rules evaluator budget with 8 large channels.
+        // Clients must verify decoded image content, as with receipt files.
         function channel(c) {
           return c is map && c.keys().hasOnly(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
             && c.keys().hasAll(['id','provider','accountName','accountNumber','qrUrl','storagePath','instructions','updatedBy','updatedAt'])
@@ -123,10 +126,6 @@ service cloud.firestore {
             && c.accountNumber is string && c.accountNumber.size()>0 && c.accountNumber.size()<=100
             && c.instructions is string && c.instructions.size()<=500
             && c.storagePath is string && c.qrUrl is string
-            // Prefix and first-payload-char check only (constant cost): full
-            // base64 scans exceed the rules evaluator budget with 8 large
-            // channels. Clients must verify decoded image content, as with
-            // receipt files.
             && ((c.storagePath == '' && c.qrUrl.size() <= 110000
               && c.qrUrl.matches('^data:image/(png|webp);base64,[A-Za-z0-9+/]'))
               || (c.storagePath == 'organizations/'+orgId+'/payment-qr/'+c.id && c.qrUrl == c.storagePath))
